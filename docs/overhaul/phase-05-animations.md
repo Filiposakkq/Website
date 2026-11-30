@@ -101,8 +101,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | Step | Status | Commit | Notes |
 |---|---|---|---|
 | 5.1 Baseline perf numbers + tools/perf.mjs | done | 25ea115 | `tools/perf.mjs` + `tools/check-animations.mjs` (74 offenders); baseline below |
-| 5.2 Rework gfx / flash / glitch / blackout / staticBurst / corrupt | done | (this push) | transform/opacity only; `#fx` overlay for flash + slice tear; noise moved with translate3d, no blend mode; lint 74 → 65; smoke 38/38 |
-| 5.3 Boot CRT warm-up, screen tear, ghost interference, shutdown RGB split | todo | | |
+| 5.2 Rework gfx / flash / glitch / blackout / staticBurst / corrupt | done | 679d99e | transform/opacity only; `#fx` overlay for flash + slice tear; noise moved with translate3d, no blend mode; lint 74 → 65; smoke 38/38 |
+| 5.3 Boot CRT warm-up, screen tear, ghost interference, shutdown RGB split | done | (this push) | `validate-story.mjs` fixed for Windows in bce2c73; lint 65 → 58; smoke 38/38 |
 | 5.4 Trace HUD reactivity (data-trace, vignette, rain intensity) | todo | | |
 | 5.5 Trust-choice cards, board reveal, cascade() | todo | | |
 | 5.6 Performance budget + perf-lite mode | todo | | |
@@ -112,7 +112,14 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here: baseline vs after frame times, what was removed, what the owner must eyeball)_
 
-### Resume point (2026-11-30, after 5.2)
+### Resume point (2026-11-30, after 5.3)
+
+- Branch `overhaul/phase-5-animations`; 5.1 to 5.3 are done and pushed. Next: **5.4** (trace HUD reactivity: `data-trace` states, glow, red vignette, rain intensity, `onTick`; HUD must not overlap the ghost panel label on phones; TRACE PENDING / TRACE CLOSED looks; the `#hud` transition of `top`/`left`/`font-size` is a lint offender). Last green commit: the 5.3 commit (smoke 38/38, `--jobs=8`, owner's PC; `validate-story` and `check-fonts` pass).
+- Local setup (owner's Windows PC): Node `E:
+ode`, Playwright 1.63 from `E:Vektra
+ode_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:Website`; git has `core.autocrlf` (keep CRLF in the working copy).
+
+### Resume point (2026-11-30, after 5.2) (historical)
 
 - Branch `overhaul/phase-5-animations`; 5.1 and 5.2 are done and pushed. Next: **5.3** (boot CRT warm-up + scanline pulse, screen tear transition, ghost interference, shutdown RGB split). Last green commit: the 5.2 commit (smoke 38/38, `--jobs=8`, owner's PC).
 - `node tools/validate-story.mjs` fails on Windows with `ERR_UNSUPPORTED_ESM_URL_SCHEME` (it imports an absolute `E:...` path instead of a `file://` URL); it fails the same way on `9a682ae`, so it is a tool bug on Windows, not a game regression. Not fixed (unverified whether it passes in the Linux container; it did per earlier phases).
@@ -155,3 +162,14 @@ All in `js/fx-screen.js` (names and signatures unchanged, so story data and the 
 - `blackout()` (inline opacity switch) and `corrupt()` (text scramble, no CSS animation) were already compositor-safe and are unchanged.
 - Remaining lint offenders: 65 (boot/power-on, logo, glows, shutdown, HUD and others: steps 5.3 to 5.7).
 - Screenshots of every effect at t=0 and t=0.3 of its animation, 390x844 and 1280x800, were checked headless (not committed). **Owner to check the feel on a phone:** the slice tear bands, the invert color, and whether the white flash is too strong.
+
+### 5.3 boot, scene change, voices, shutdown (done)
+
+Re-verified first: the code already had a CRT warm-up (`.screen.boot-entry`, `console-entry`), a CRT-off (`crt-off` + `crt-beam`) and an animated shutdown panel, all using `filter`, `clip-path` or `backdrop-filter`; the scene changes in `story-data/intro.js` are the two `blackout()` nodes (boot → story, transmission → guest session). There is no transition node between the story and the Level 01 shell (the last lines just continue into the prompt), so none was added (that would be a story change).
+
+- **Boot CRT warm-up:** `console-entry` and `power-on` are transform/opacity (scaleY open, overshoot, two opacity flickers). **Scanline pulse:** `.screen.boot-entry::after` is one static scanline layer whose opacity pulses for 1.05 s. "Staggered reveal" already exists (the boot types line by line).
+- **Screen tear:** `blackout()` first plays a 260 ms tear (`.screen.tearing`: skew/translate in steps, fading out) with the `#fx.slice` bands and `#noise`, then cuts to black as before. Not while skipping or with reduced motion.
+- **Voice interference:** the first `say` line of each voice in a run gets `.voice-arrive` (1.1 s: opacity dips and a horizontal shift that settles; under 3 dips per second). The floating "hello" line of `<unknown>` is excluded (it has its own effect), so in practice this shows on `<watcher>`, `<???>` and `<Mr. Robot>`, and on `<unknown>` only when a route starts without the hello.
+- **Shutdown:** the title has a static red/cyan channel split (2 px, readable); `shutdown-word-in` (scaleY + jitter + opacity instead of clip-path + blur), `shutdown-frame` (scaleY instead of clip-path), `shutdown-arrive` (opacity only; the 4 px backdrop blur is gone), `crt-off` (no brightness filter; the white line is the `crt-beam` overlay).
+- `tools/validate-story.mjs` now runs on Windows (dynamic imports through `pathToFileURL`).
+- **Owner to check on a phone:** the boot warm-up flicker, the tear at the two scene changes, the watcher's first line, the shutdown title split (readable?).

@@ -40,8 +40,19 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
       window.scrollTo(0, 0);
       return;
     }
+    // Scene change (phase 5.3): a short screen tear with tear bands and static, then the cut to black.
+    const tear = isSkipping() ? 0 : Math.min(260, ms * 0.2);
+    if (tear) {
+      screen.classList.add('tearing');
+      fxEl.classList.add('slice');
+      noiseEl.classList.add('on');
+      await wait(tear);
+    }
     screen.style.opacity = '0';
-    await wait(ms * 0.78);
+    screen.classList.remove('tearing');
+    fxEl.classList.remove('slice');
+    noiseEl.classList.remove('on');
+    await wait(ms * 0.78 - tear);
     out.innerHTML = '';
     window.scrollTo(0, 0);
     screen.style.opacity = '1';
@@ -153,7 +164,7 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
 
   /** Removes the classes and the noise overlay a run may have left behind when it was cut short. */
   function reset() {
-    screen.classList.remove('glitch', 'flash', 'g-rgb', 'g-slice', 'g-roll', 'g-invert', 'g-zoom');
+    screen.classList.remove('glitch', 'flash', 'g-rgb', 'g-slice', 'g-roll', 'g-invert', 'g-zoom', 'tearing');
     noiseEl.classList.remove('on');
     fxEl.classList.remove('flash', 'slice');
   }
