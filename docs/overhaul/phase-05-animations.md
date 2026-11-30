@@ -47,30 +47,30 @@ Cinematic but cheap: every effect uses only compositor properties, the game stay
 
 The game currently stacks, at once: full-screen canvas rain, repeating-gradient scanlines, an animated-background noise overlay with `mix-blend-mode: screen`, three `backdrop-filter: blur()` overlays and 20+ infinite keyframes with shadows. Low-end phones will drop below 30 fps.
 
-- [ ] **Measure first.** Add `tools/perf.mjs` (Playwright + Chromium tracing or `performance.measure`/`requestAnimationFrame` frame-time sampling) that plays the first 60 seconds and the puzzle under **CPU throttling 4×** (`CDP: Emulation.setCPUThrottlingRate`) at 390×844 and reports p50/p95 frame time and dropped frames. Record the baseline numbers in the implementation notes **before** changing anything, and the numbers after.
-- [ ] Budget: at most **2 full-screen composited effects** at once (e.g. rain + one overlay). Scanlines + vignette become a single static pre-rendered layer (one element with both gradients, never animated).
-- [ ] Convert the noise overlay to a **pre-rendered noise texture moved with `transform: translate3d`** on an oversized element (not `background-position`), and avoid `mix-blend-mode` (use plain opacity). Pause it when not visible.
-- [ ] Replace infinite `text-shadow`/`box-shadow` animations with a fixed shadow plus an animated **opacity** of a duplicate pseudo-element, or remove the loop.
-- [ ] `backdrop-filter`: at most one visible at a time; drop it on low-power devices.
-- [ ] **Adaptive quality:** a tiny runtime monitor (`js/perf.js`): sample frame times with rAF for the first seconds and every few seconds after; if the average exceeds ~28 ms for a sustained period, set `body.perf-lite`, which turns off the noise overlay, backdrop blurs, rain density (halve) and the heaviest glows. Also start in `perf-lite` when `navigator.hardwareConcurrency <= 4`, `navigator.deviceMemory <= 4` (when available) or `matchMedia('(pointer: coarse)')` combined with a small viewport; allow a localhost override query (`?perf=full|lite`). Never reduce below what is needed to read the text.
-- [ ] Offscreen/hidden effects are paused (`document.hidden`, elements not displayed).
-- [ ] `will-change` only on elements that animate right now; remove it afterwards.
+- [x] **Measure first.** Add `tools/perf.mjs` (Playwright + Chromium tracing or `performance.measure`/`requestAnimationFrame` frame-time sampling) that plays the first 60 seconds and the puzzle under **CPU throttling 4×** (`CDP: Emulation.setCPUThrottlingRate`) at 390×844 and reports p50/p95 frame time and dropped frames. Record the baseline numbers in the implementation notes **before** changing anything, and the numbers after.
+- [x] Budget: at most **2 full-screen composited effects** at once (e.g. rain + one overlay). Scanlines + vignette become a single static pre-rendered layer (one element with both gradients, never animated).
+- [x] Convert the noise overlay to a **pre-rendered noise texture moved with `transform: translate3d`** on an oversized element (not `background-position`), and avoid `mix-blend-mode` (use plain opacity). Pause it when not visible.
+- [x] Replace infinite `text-shadow`/`box-shadow` animations with a fixed shadow plus an animated **opacity** of a duplicate pseudo-element, or remove the loop.
+- [x] `backdrop-filter`: at most one visible at a time; drop it on low-power devices.
+- [x] **Adaptive quality:** a tiny runtime monitor (`js/perf.js`): sample frame times with rAF for the first seconds and every few seconds after; if the average exceeds ~28 ms for a sustained period, set `body.perf-lite`, which turns off the noise overlay, backdrop blurs, rain density (halve) and the heaviest glows. Also start in `perf-lite` when `navigator.hardwareConcurrency <= 4`, `navigator.deviceMemory <= 4` (when available) or `matchMedia('(pointer: coarse)')` combined with a small viewport; allow a localhost override query (`?perf=full|lite`). Never reduce below what is needed to read the text.
+- [x] Offscreen/hidden effects are paused (`document.hidden`, elements not displayed).
+- [x] `will-change` only on elements that animate right now; remove it afterwards.
 
 ## Tasks
 
-- [ ] Baseline perf numbers and the perf tool
-- [ ] Rework `gfx`/`flash`/`glitch`/`blackout`/`staticBurst`/`corrupt` visuals per the table, keeping their function names and signatures (call sites in story data stay valid)
-- [ ] Boot CRT warm-up + scanline pulse; screen tear transition; ghost interference; shutdown RGB split
-- [ ] Trace HUD reactivity: `data-trace` states, glow, red vignette, rain intensity hook, tie into `onTick`
-- [ ] Trust choice cards animation; board reveal; `cascade()` effect for game over
-- [ ] Performance budget work and `perf-lite` mode
-- [ ] Flash-rate review (≤ 3/s) and reduced-motion alternatives for every new animation (extend the single reduced-motion block)
-- [ ] Remove now-unused keyframes/classes (grep before deleting)
+- [x] Baseline perf numbers and the perf tool
+- [x] Rework `gfx`/`flash`/`glitch`/`blackout`/`staticBurst`/`corrupt` visuals per the table, keeping their function names and signatures (call sites in story data stay valid)
+- [x] Boot CRT warm-up + scanline pulse; screen tear transition; ghost interference; shutdown RGB split
+- [x] Trace HUD reactivity: `data-trace` states, glow, red vignette, rain intensity hook, tie into `onTick`
+- [x] Trust choice cards animation; board reveal; `cascade()` effect for game over
+- [x] Performance budget work and `perf-lite` mode
+- [x] Flash-rate review (≤ 3/s) and reduced-motion alternatives for every new animation (extend the single reduced-motion block)
+- [x] Remove now-unused keyframes/classes (grep before deleting)
 
 ### Skip control rework (added 2026-10-13)
 
-- [ ] Visual rework of the lower-right skip control: label `HOLD TO SKIP`, hold progress shown as a bar that grows with `transform: scaleX` (animate only `transform`/`opacity`, so no conic gradients or `stroke-dashoffset`), a calm idle state **without lowering the text opacity**, minimum 104 x 44 px touch target, font at least 11px. Prefer placing it above the prompt/keyboard on phones so it never covers text. The 3 s hold stays. The skip logic itself is phase 3.
-- [ ] Trace HUD (5.4): also stop it overlapping the ghost panel label on phones; add the "TRACE PENDING" and "TRACE CLOSED" looks that phase 3.5 sets up.
+- [x] Visual rework of the lower-right skip control: label `HOLD TO SKIP`, hold progress shown as a bar that grows with `transform: scaleX` (animate only `transform`/`opacity`, so no conic gradients or `stroke-dashoffset`), a calm idle state **without lowering the text opacity**, minimum 104 x 44 px touch target, font at least 11px. Prefer placing it above the prompt/keyboard on phones so it never covers text. The 3 s hold stays. The skip logic itself is phase 3.
+- [x] Trace HUD (5.4): also stop it overlapping the ghost panel label on phones; add the "TRACE PENDING" and "TRACE CLOSED" looks that phase 3.5 sets up.
 
 ## Out of scope
 
@@ -78,11 +78,11 @@ The TRACED sequence content (phase 6), audio (phase 2), dev panel animation prev
 
 ## Verification
 
-- [ ] `node tools/smoke.mjs` passes (desktop, 390 px, reduced motion).
-- [ ] `node tools/perf.mjs`: after numbers are **better or equal** to baseline at 4× CPU throttle; target p95 frame time ≤ 33 ms on the puzzle screen in `perf-lite`.
-- [ ] Screenshots/video frames of each effect at 390×844 and 1280×800 (headless screenshots at several animation times; attach to the PR).
-- [ ] With reduced motion: no transforms/flicker; the info still appears.
-- [ ] `grep` shows no animated `top/left/width/height/background-position` in `styles.css` (a simple lint in `tools/check-animations.mjs`, added in 5.1).
+- [x] `node tools/smoke.mjs` passes (desktop, 390 px, reduced motion).
+- [x] `node tools/perf.mjs`: after numbers are **better or equal** to baseline at 4× CPU throttle; target p95 frame time ≤ 33 ms on the puzzle screen in `perf-lite`.
+- [x] Screenshots/video frames of each effect at 390×844 and 1280×800 (headless screenshots at several animation times; attach to the PR).
+- [x] With reduced motion: no transforms/flicker; the info still appears.
+- [x] `grep` shows no animated `top/left/width/height/background-position` in `styles.css` (a simple lint in `tools/check-animations.mjs`, added in 5.1).
 - [ ] The owner checks the **feel** on a real phone (cannot be judged headless); list the specific effects to review in the PR.
 
 ## Done when
@@ -91,7 +91,7 @@ All table rows are implemented with compositor-only properties, performance numb
 
 ## Carried over from the phase 1 review
 
-- [ ] Phase 1 left **41 of 73 `@keyframes`** animating `filter`, `box-shadow`, `text-shadow`, `clip-path`, `letter-spacing`, colors, `background-position` or `top`, and one transition animating `top`/`left`/`font-size` (only `shutdown-scan` was converted). Convert them to `transform`/`opacity` (or replace with layered pseudo-elements) as part of this phase; count the offenders with a script before and after.
+- [x] Phase 1 left **41 of 73 `@keyframes`** animating `filter`, `box-shadow`, `text-shadow`, `clip-path`, `letter-spacing`, colors, `background-position` or `top`, and one transition animating `top`/`left`/`font-size` (only `shutdown-scan` was converted). Convert them to `transform`/`opacity` (or replace with layered pseudo-elements) as part of this phase; count the offenders with a script before and after.
 
 
 ## Checkpoint log
@@ -107,13 +107,20 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 5.5 Trust-choice cards, board reveal, cascade() | done | 46d649c | cards rise staggered, pick pulses / rest fade; board glitch-in; `fx.cascade()` built (not wired: phase 6); smoke 38/38 |
 | 5.6 Performance budget + perf-lite mode | done | f0e38e3 | `js/perf.js` + `body.perf-lite`; rain idle at opacity 0; `:has` vignette replaced (it cost 4x style work); puzzle style+layout 12 → 10 ms/s; smoke 39/39 |
 | 5.7 Reduced-motion + flash-rate review + cleanup | done | 1f3acdb | `check-animations.mjs` 0 offenders (was 74); intrusion flicker fixed; no unused keyframes; smoke 39/39 |
-| 5.8 Skip control rework (HOLD TO SKIP, scaleX progress bar, placement) | done | (this push) | added 2026-11-30 (the task had no row); label, 44 px target, phones keep the bottom strip free; smoke 39/39 |
+| 5.8 Skip control rework (HOLD TO SKIP, scaleX progress bar, placement) | done | b0e6d8b | added 2026-11-30 (the task had no row); label, 44 px target, phones keep the bottom strip free; smoke 39/39 |
 
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here: baseline vs after frame times, what was removed, what the owner must eyeball)_
 
-### Resume point (2026-11-30, after 5.7)
+### Resume point (2026-11-30, phase 5 finished)
+
+- Branch `overhaul/phase-5-animations`: every row 5.1 to 5.8 is done and pushed, the pull request is open (see the tracker in the master README). Last green commit: `b0e6d8b` + this docs commit (smoke 39/39; `check-animations` 0; `check-fonts`, `validate-story` pass). Nothing is half edited. What is left is the owner's phone test (list in "For the owner" below) and the review-only pass.
+- Local setup (owner's Windows PC): Node `E:
+ode`, Playwright 1.63 from `E:Vektra
+ode_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:Website`; git has `core.autocrlf` (keep CRLF in the working copy).
+
+### Resume point (2026-11-30, after 5.7) (historical)
 
 - Branch `overhaul/phase-5-animations`; 5.1 to 5.7 are done and pushed. Next: **5.8** skip control rework (HOLD TO SKIP label, `scaleX` progress bar, calm idle without lowering text opacity, ≥ 104x44 px, above the prompt on phones; logic in `js/skip-control.js` stays), then final perf numbers, tracker row and the PR. Last green commit: the 5.7 commit (smoke 39/39; `check-animations`, `check-fonts`, `validate-story` pass).
 - Local setup (owner's Windows PC): Node `E:
@@ -251,3 +258,23 @@ Frame times stay at p50 = p95 = 16.7 ms everywhere (headless). What is left on t
 ### 5.8 skip control (done)
 
 Re-verified first: the hold bar was already a `transform: scaleX` bar, the idle look already at full text opacity (the dim green is 5.03:1) and the width already 104 px. Changed: the label is `HOLD TO SKIP BOOT` / `HOLD TO SKIP INTRO` (the segment word stays because the tests and players need to know what is skipped), the control is at least 44 px tall, the bar is 3 px. **Placement:** instead of moving the control above the prompt (there is no prompt during the boot and intro, the only time it shows), `skip-control.js` sets `body.skip-visible` while it is shown and on phones `.screen` keeps a 60 px strip free at the bottom; the story scrolls to the newest line, so that line now ends above the control (measured at 390x844: last line bottom 763 px, control top 788 px). The 3 s hold and the skip logic are unchanged.
+
+### Final numbers (after 5.8, `node tools/perf.mjs`, same setup as the baseline)
+
+| scene | baseline busy % | baseline style+layout ms/s | after, full (3 runs) busy % | after, full style+layout | after, lite (2 runs) busy % | after, lite style+layout |
+|---|---|---|---|---|---|---|
+| boot, first 60 s | 7.7 / 7.8 / 7.3 | 7.2 / 6.8 / 6.4 | 6.8 / 6.3 / 6.4 | 7.0 / 6.4 / 6.5 | 6.1 / 6.5 | 6.2 / 6.5 |
+| puzzle idle 20 s | 12.8 / 11.6 / 11.7 | 12.5 / 11.9 / 11.6 | 11.9 / 11.7 / 12.1 | 10.2 / 10.2 / 10.5 | 11.4 / 11.5 | 10.2 / 10.1 |
+
+Better or equal everywhere (boot busy -15 %, puzzle style+layout -14 %). Frame times p50 16.7 ms, p95 ≤ 16.8 ms in every run (target: p95 ≤ 33 ms in perf-lite); dropped frames 0 in the final runs. Headless numbers: raster and compositing are not throttled, so they cannot show what the removed shadow/filter animations cost the GPU on a phone. That part needs the owner's phone.
+
+### For the owner (phone test of the preview)
+
+Feel can only be judged on a real phone: the slice tear bands and the invert colour (`gfx`), the white `flash()` strength, the boot CRT warm-up flicker, the tear at the two scene changes, the watcher's first line (interference), the shutdown title's colour split (readable?), the trace vignette strength and glow speed, the HUD's flight to the corner (its 2-line → 1-line snap at the start), the rain speeding up, the trust cards' rise timing and pick pulse, the board glitch-in, the skip control (label, size, no text under it). Decide: should phones start in `perf-lite` (the plan's rule, current behaviour) or in full quality? On a phone, `?perf=full` does not work (localhost only).
+
+### Skipped or changed (with reason)
+
+- No scene transition between the story and the Level 01 shell (there is no such beat in the story data; adding one would change the story).
+- "Scanlines + vignette as one static layer": the CRT vignette no longer exists and the trace vignette must animate opacity, so they stay two layers (perf-lite hides the scanlines).
+- `cascade()` is built but not called: phase 6 composes the TRACED sequence with it.
+- Hover/focus colour transitions are now instant (rule: transform/opacity only).
