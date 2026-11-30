@@ -68,7 +68,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 | Step | Status | Commit | Notes |
 |---|---|---|---|
-| 9.1 Quick-action bar (extra 4) | todo | | |
+| 9.1 Quick-action bar (extra 4) | done | (this push) | `js/quickbar.js` + `registry.chips(env)`; chips run through the terminal, argument rows for cat/dump/decrypt, `unlock` only fills; touch devices or `?quickbar=1` on dev hosts; smoke |
 | 9.2 Virtual keyboard handling, touch targets, command history | todo | | |
 | 9.3 Source viewer (extra 5) | todo | | |
 | 9.4 Hidden clues | todo | | |
@@ -79,3 +79,19 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
+
+### Resume point (2026-11-30, after 9.1)
+
+- Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, **stacked on `overhaul/phase-7-devpanel`** (PR #18, on #17, on #16; nothing merged; the owner has not tested phases 5 to 7). The owner works on the main site in `E:\Website` at the same time: stay in the worktree. 9.1 done and pushed. Next: **9.2** (`visualViewport` keyboard handling, touch targets, command history with ↑/↓ and buttons). Last green: the 9.1 commit (full smoke).
+- Phase 9 depends on every phase being merged, including phase 8 (main site, not done): 9.5–9.7's "everything merged" parts wait for the owner.
+- Local setup: see "Working locally" in the master README.
+
+### 9.1 quick-action bar (done)
+
+Re-verified first: the registry (`js/commands.js`) already knows which commands are valid now (`available(env)`, `listed(env)`), and the terminal (`tty.js`) has one input with `enterkeyhint=go`, `autocapitalize=off`, `autocorrect=off`, `spellcheck=false`. The trust choice and the `./ghost.sh` prompt already use tappable buttons (`choices.js`), so they get no chips.
+
+- **`commands.js`**: an optional `chip` field (`{ label?, text?, args?(env), fill?, show?(env) }`) and **`registry.chips(env)`** (commands with a chip that are available and listed now). Chips: `help`, `ls`, `cat ▸` (this route's files; the page layers only after `source map` ran, tracked in `env.play.sourceMapped`, so the bar never skips that hint step), `unlock` (**fill only**: types `unlock ` and focuses the input; the key is never a chip), `hint`, `trace` (`trace --status`), `board`, `source map`, `verify relay` / `isolate watcher` (their route only), `scan`, `intercept`, `dump ▸` (known files), `decrypt ▸` (locked encrypted records' codes), `connect` (fill). No chip for the watcher route's `abort` (it is a trap; a one-tap trap would change the game).
+- **`js/quickbar.js` `createQuickBar({ run, fill })`**: a `role="toolbar"` bar (`aria-label` "Quick commands"), real `<button type="button">` chips, one tab stop with arrow/Home/End navigation, a second row with `◂ back` for arguments. Chips prevent `pointerdown` focus, so a tap never opens or closes the on-screen keyboard; the run goes through the terminal (`tty.submitText`: same echo, same `command-submit` sound). With no argument to offer, the command runs bare and explains its usage.
+- **`tty.js`** owns it: `readCommand({ chips })` shows the bar while the command is awaited and every settle (submit, abort, session abort, close) hides it, so a reboot or game over leaves no bar. New `submitText(text)` and `fill(text)`. `story.js` turns it on for `(pointer: coarse)` devices, or with `?quickbar=1` on developer hosts (desktop testing); its session wrapper now passes `readCommand` options through.
+- **CSS** `.quickbar`: fixed to the bottom, one row that scrolls sideways itself (the page never does: `scrollWidth` 390 at 390 px), chips 44 px tall, 14 px text; `body.quickbar-visible .screen` keeps the prompt above it. Keyboard-aware positioning is 9.2.
+- New smoke scenarios `mobile: quick-action bar runs commands, offers arguments, never the key` and `desktop: no quick-action bar without a touch screen`. Screenshot checked at 390x844. **Unverified on a real phone.**

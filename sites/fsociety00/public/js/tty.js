@@ -1,3 +1,5 @@
+import { createQuickBar } from './quickbar.js';
+
 const INTERACTIVE = 'button, a, input, textarea, select, summary, [contenteditable], [tabindex]';
 
 // True for the page itself or anything inside #screen that is not a control.
@@ -13,10 +15,15 @@ const modalOpen = () => !!document.querySelector('dialog[open], [aria-modal="tru
 const isTypingKey = (event) => !event.ctrlKey && !event.metaKey && !event.altKey
   && (event.key.length === 1 || event.key === 'Backspace' || event.key === 'Enter');
 
-export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {} }) {
+/**
+ * @param {object} options
+ * @param {boolean} [options.quickBar]  show the quick-action bar (phones; see quickbar.js) while a command is awaited
+ */
+export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {}, quickBar = false }) {
   const tty = { resolve: null };
   let input = null;
   let typed = null;
+  const bar = quickBar ? createQuickBar({ run: (text) => submitText(text), fill: (text) => fill(text) }) : null;
 
   function init() {
     if (input) return;
@@ -68,9 +75,10 @@ export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {} 
   /**
    * Waits for the next typed line. Resolves with the line, or null after abort().
    * With a `signal` it rejects with the signal's reason when the session aborts, so the awaiting
-   * code unwinds instead of leaking a promise that never settles.
+   * code unwinds instead of leaking a promise that never settles. `chips` (registry.chips(env)) fill the
+   * quick-action bar while this command is awaited.
    */
-  function readCommand({ signal } = {}) {
+  function readCommand({ signal, chips = [] } = {}) {
     init();
     return new Promise((resolve, reject) => {
       if (signal?.aborted) {
@@ -79,10 +87,12 @@ export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {} 
       }
       let onSignal = null;
       const settle = (value) => {
+        bar?.hide();
         signal?.removeEventListener('abort', onSignal);
         resolve(value);
       };
       onSignal = () => {
+        bar?.hide();
         if (tty.resolve === settle) {
           tty.resolve = null;
           input.value = '';
@@ -93,6 +103,7 @@ export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {} 
       signal?.addEventListener('abort', onSignal, { once: true });
       tty.resolve = settle;
       promptLine.hidden = false;
+      bar?.show(chips);
       scroll();
       if (matchMedia('(pointer: fine)').matches) input.focus();
     });
@@ -124,11 +135,31 @@ export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {} 
     resolve(null);
   }
 
+  /** Runs a line as if typed and submitted (the quick-action bar). False when no command is awaited. */
+  function submitText(text) {
+    if (!tty.resolve) return false;
+    input.value = text;
+    typed.textContent = text;
+    onKeyPress('Enter');
+    submit();
+    return true;
+  }
+
+  /** Puts text in the prompt for the player to finish (`unlock `); focuses the input, which opens the keyboard. */
+  function fill(text) {
+    if (!tty.resolve) return;
+    input.value = text;
+    typed.textContent = text;
+    input.focus();
+    scroll();
+  }
+
   function close() {
+    bar?.hide();
     tty.resolve = null;
     promptLine.hidden = true;
     if (input) input.blur();
   }
 
-  return { readCommand, abort, close };
+  return { readCommand, abort, close, submitText, fill };
 }

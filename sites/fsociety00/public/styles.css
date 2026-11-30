@@ -2268,6 +2268,43 @@ body.perf-lite .screen, body.perf-lite .output .warn, body.perf-lite .output .ok
 body.perf-lite .output .voice-blue { text-shadow: none; }
 body.perf-lite .elliot-echo img { mix-blend-mode: normal; filter: none; }
 
+/* The quick-action bar (js/quickbar.js, phase 9.1): one row of command chips fixed to the bottom on phones while the
+   Level 01 shell waits; it scrolls sideways itself so the page never does. */
+.quickbar {
+  position: fixed;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 6px;
+  padding: 8px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-top: 1px solid rgba(51, 255, 102, 0.35);
+  background: rgba(0, 6, 2, 0.96);
+  scrollbar-width: none;
+}
+.quickbar[hidden] { display: none; }
+.quickbar-chip {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(51, 255, 102, 0.45);
+  background: #031008;
+  color: #c9ffd5;
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.quickbar-chip:active { background: #0b2a14; }
+.quickbar-chip:focus-visible { outline: 2px solid #8bffa1; outline-offset: -2px; }
+/* the newest line and the prompt stay above the bar */
+body.quickbar-visible .screen { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+
 /* Reduced motion: the single block for the whole file (phases 5 and 6 append here). */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

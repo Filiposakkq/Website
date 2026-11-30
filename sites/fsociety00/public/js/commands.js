@@ -14,6 +14,10 @@
 //   available  (env) => boolean   false: the word is "command not found" (a command of the other route)
 //   listed     (env) => boolean   false: not shown in `help` although it works (default: same as available)
 //   run        async (args, env) => void
+//   chip       optional, the quick-action bar on phones (quickbar.js, phase 9.1):
+//              { label?, text?, args?: (env) => string[], fill?: true, show?: (env) => boolean }
+//              text (default: name) runs as typed; args opens a row of argument chips; fill only types the text
+//              into the prompt (unlock: the key must be typed); show hides the chip in some states.
 //
 // `env` is whatever the caller passes to `dispatch`/`help` (the level gives it the route, the trace and its state).
 
@@ -81,8 +85,17 @@ export function createRegistry() {
     return rows;
   }
 
+  /** The quick-action chips valid right now: commands with a `chip` that are available and listed for `env`. */
+  function chips(env) {
+    return defs.filter((def) => def.chip && def.available(env) && def.listed(env) && (def.chip.show?.(env) ?? true))
+      .map((def) => {
+        const text = def.chip.text ?? def.name;
+        return { label: def.chip.label ?? text, text, fill: !!def.chip.fill, args: def.chip.args && (() => def.chip.args(env)) };
+      });
+  }
+
   /** The registered definitions (name, group, needs, ...), in order: for tests and the validator. */
   const definitions = () => defs.map((def) => ({ ...def }));
 
-  return { register, find, definitions, dispatch, helpLines, names: () => [...byWord.keys()] };
+  return { register, find, definitions, dispatch, helpLines, chips, names: () => [...byWord.keys()] };
 }

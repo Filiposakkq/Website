@@ -129,7 +129,7 @@ export function registerHackingCommands(registry, deps, io) {
   }
 
   registry.register({
-    name: 'scan', group, needs: 'link', usage: 'scan', summary: 'map the network',
+    name: 'scan', group, needs: 'link', usage: 'scan', summary: 'map the network', chip: {},
     async run(_args, env) {
       if (!linked()) return;
       await exclusive(() => runScan(env));
@@ -160,7 +160,7 @@ export function registerHackingCommands(registry, deps, io) {
   }
 
   registry.register({
-    name: 'intercept', group, needs: 'link', usage: 'intercept', summary: 'capture packets',
+    name: 'intercept', group, needs: 'link', usage: 'intercept', summary: 'capture packets', chip: {},
     async run(_args, env) {
       if (!linked()) return;
       await exclusive(() => runIntercept(env));
@@ -169,6 +169,7 @@ export function registerHackingCommands(registry, deps, io) {
 
   registry.register({
     name: 'dump', group, needs: 'link', usage: 'dump <file>', summary: 'read a scanned file',
+    chip: { args: () => caseFile.knownFiles().map((file) => file.file) },
     run(args) {
       if (!linked()) return;
       audio.play('file-read');
@@ -243,6 +244,7 @@ export function registerHackingCommands(registry, deps, io) {
 
   registry.register({
     name: 'decrypt', group, needs: 'link', usage: 'decrypt <id>', summary: 'open an encrypted node',
+    chip: { args: () => EVIDENCE.filter((item) => item.encrypted && stateOf(item) === 'locked').map((item) => item.code) },
     async run(args, env) {
       if (!linked()) return;
       const token = args[0];
@@ -262,7 +264,7 @@ export function registerHackingCommands(registry, deps, io) {
   });
 
   registry.register({
-    name: 'connect', group, needs: 'link', usage: 'connect <a> <b>', summary: 'link two clues',
+    name: 'connect', group, needs: 'link', usage: 'connect <a> <b>', summary: 'link two clues', chip: { fill: true },
     run(args) {
       if (!linked()) return;
       if (args.length < 2) {

@@ -1642,6 +1642,56 @@ scenarios.push({
   },
 });
 
+// Phase 9.1: the quick-action bar on a phone: context chips from the registry, argument chips, `unlock` only fills
+// the prompt, never a key part as a chip; a desktop gets no bar.
+scenarios.push({
+  name: 'mobile: quick-action bar runs commands, offers arguments, never the key',
+  contextOptions: { ...MOBILE, reducedMotion: 'reduce' },
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    await page.waitForSelector('#quickbar[role="toolbar"]:not([hidden]) .quickbar-chip');
+    const labels = () => page.$$eval('#quickbar .quickbar-chip', (chips) => chips.map((chip) => chip.textContent));
+    const top = await labels();
+    for (const needed of ['help', 'ls', 'cat ▸', 'unlock', 'hint', 'board', 'source map', 'scan', 'verify relay']) {
+      if (!top.includes(needed)) throw new Error(`quick bar lacks "${needed}": ${top.join(' | ')}`);
+    }
+    if (top.includes('isolate watcher') || top.includes('abort')) throw new Error(`watcher-route chips on the unknown route: ${top}`);
+    const tap = (label) => page.locator('#quickbar .quickbar-chip', { hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).click();
+    await tap('help');
+    await waitOutput(page, 'commands:');
+    await page.waitForSelector('#quickbar:not([hidden]) .quickbar-chip');
+    await tap('cat ▸');
+    let row = await labels();
+    if (!row.includes('readme.txt') || row.some((label) => label.startsWith('page/'))) throw new Error(`cat chips before source map: ${row}`);
+    await tap('readme.txt');
+    await waitOutput(page, 'sdb9 is sealed with a three-part key.');
+    await page.waitForSelector('#quickbar:not([hidden]) .quickbar-chip');
+    await tap('source map');
+    await waitOutput(page, 'SOURCE MAP :: /page');
+    await page.waitForSelector('#quickbar:not([hidden]) .quickbar-chip');
+    await tap('cat ▸');
+    row = await labels();
+    if (!row.includes('page/index.html')) throw new Error(`cat chips after source map: ${row}`);
+    await tap('◂ back');
+    await tap('unlock');
+    const typed = await page.inputValue('.tty-input');
+    if (typed !== 'unlock ') throw new Error(`unlock chip should only fill the prompt, got "${typed}"`);
+    const everything = [...top, ...row].join(' ').toLowerCase();
+    if (/ghost|shell|1337/.test(everything.replace('ghost.sh', ''))) throw new Error(`a chip shows a key part: ${everything}`);
+  },
+});
+
+scenarios.push({
+  name: 'desktop: no quick-action bar without a touch screen',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    await sleep(500);
+    const shown = await page.evaluate(() => !!document.querySelector('#quickbar:not([hidden])'));
+    if (shown) throw new Error('the quick-action bar showed on a desktop');
+  },
+});
+
 // Phase 5.6: ?perf=lite|full (localhost and preview hosts) forces the adaptive quality mode; lite still plays.
 scenarios.push({
   name: 'reduced: ?perf=lite sets body.perf-lite, ?perf=full keeps it off, the story still starts',
