@@ -102,8 +102,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 |---|---|---|---|
 | 5.1 Baseline perf numbers + tools/perf.mjs | done | 25ea115 | `tools/perf.mjs` + `tools/check-animations.mjs` (74 offenders); baseline below |
 | 5.2 Rework gfx / flash / glitch / blackout / staticBurst / corrupt | done | 679d99e | transform/opacity only; `#fx` overlay for flash + slice tear; noise moved with translate3d, no blend mode; lint 74 → 65; smoke 38/38 |
-| 5.3 Boot CRT warm-up, screen tear, ghost interference, shutdown RGB split | done | (this push) | `validate-story.mjs` fixed for Windows in bce2c73; lint 65 → 58; smoke 38/38 |
-| 5.4 Trace HUD reactivity (data-trace, vignette, rain intensity) | todo | | |
+| 5.3 Boot CRT warm-up, screen tear, ghost interference, shutdown RGB split | done | e77acf7 | `validate-story.mjs` fixed for Windows in bce2c73; lint 65 → 58; smoke 38/38 |
+| 5.4 Trace HUD reactivity (data-trace, vignette, rain intensity) | done | (this push) | data-trace looks, pulsing glow, red vignette, rain speed, transform-only dock, phone overlap fixed; lint 58 → 53; smoke 38/38 |
 | 5.5 Trust-choice cards, board reveal, cascade() | todo | | |
 | 5.6 Performance budget + perf-lite mode | todo | | |
 | 5.7 Reduced-motion + flash-rate review + cleanup | todo | | |
@@ -112,7 +112,14 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here: baseline vs after frame times, what was removed, what the owner must eyeball)_
 
-### Resume point (2026-11-30, after 5.3)
+### Resume point (2026-11-30, after 5.4)
+
+- Branch `overhaul/phase-5-animations`; 5.1 to 5.4 are done and pushed. Next: **5.5** (trust-choice cards slide up and settle, chosen card pulses / other fades; evidence board glitch-in with staggered `--i` node reveals; reusable `cascade()` effect for phase 6). Last green commit: the 5.4 commit (smoke 38/38, `audio-lint --only=trace` ok, `validate-story` ok).
+- Local setup (owner's Windows PC): Node `E:
+ode`, Playwright 1.63 from `E:Vektra
+ode_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:Website`; git has `core.autocrlf` (keep CRLF in the working copy).
+
+### Resume point (2026-11-30, after 5.3) (historical)
 
 - Branch `overhaul/phase-5-animations`; 5.1 to 5.3 are done and pushed. Next: **5.4** (trace HUD reactivity: `data-trace` states, glow, red vignette, rain intensity, `onTick`; HUD must not overlap the ghost panel label on phones; TRACE PENDING / TRACE CLOSED looks; the `#hud` transition of `top`/`left`/`font-size` is a lint offender). Last green commit: the 5.3 commit (smoke 38/38, `--jobs=8`, owner's PC; `validate-story` and `check-fonts` pass).
 - Local setup (owner's Windows PC): Node `E:
@@ -173,3 +180,15 @@ Re-verified first: the code already had a CRT warm-up (`.screen.boot-entry`, `co
 - **Shutdown:** the title has a static red/cyan channel split (2 px, readable); `shutdown-word-in` (scaleY + jitter + opacity instead of clip-path + blur), `shutdown-frame` (scaleY instead of clip-path), `shutdown-arrive` (opacity only; the 4 px backdrop blur is gone), `crt-off` (no brightness filter; the white line is the `crt-beam` overlay).
 - `tools/validate-story.mjs` now runs on Windows (dynamic imports through `pathToFileURL`).
 - **Owner to check on a phone:** the boot warm-up flicker, the tear at the two scene changes, the watcher's first line, the shutdown title split (readable?).
+
+### 5.4 trace HUD reactivity (done)
+
+- `trace.js` sets `#hud[data-trace]` to `calm` (over 120 s), `warn` (120 s or less), `critical` (under 60 s), `pending` (TRACE PENDING), `held` (frozen or halted), `closed` (TRACE CLOSED) or `expired`; the attribute is only written when it changes. Thresholds match `trace-sound.js`.
+- **Glow:** `#hud::after` carries a fixed red shadow; only its opacity pulses (2.4 s when `warn`, 1 s when `critical`). The old `#hud.hot` opacity blink is gone (the `hot` class is still toggled, nothing styles it now).
+- **Vignette:** `body::before` is one fixed radial-gradient layer; `body:has(#hud[data-trace=…])` sets its opacity (0.35 warn, 0.7 critical with a slow 2 s pulse, 1 expired) with a 1.2 s transition. Because it keys off the HUD, removing the HUD (reboot, dev jump, abort) also removes the vignette. Browsers without `:has` simply show no vignette.
+- **TRACE PENDING** is amber (`#ffb347`, 11.4:1) with a dashed border; TRACE HELD dashed; TRACE CLOSED keeps the existing green `.dead` look.
+- **Dock:** the centre → corner move was a `top/left/font-size` transition (a lint offender). Now the class switches at once and `dock()` plays a 1 s transform-only FLIP animation (Web Animations API); none with reduced motion. The 2-line centre layout snaps to the 1-line corner layout at the start of the flight (owner: check if that reads well).
+- **Expired** pulse: scale + opacity instead of a brightness filter.
+- **Rain:** `story.js` `createTrace` speeds the rain up with the trace (1.3x while it runs, 1.8x at 120 s or less, 2.4x under 60 s; through `rain.setIntensity`). Game over already stops the rain; every session abort resets it to 1x.
+- **Phone overlap:** on phones the ghost panel now starts 52 px lower so the docked HUD (8 to 40 px from the top, measured) no longer covers its label.
+- Checked with headless screenshots of every look at 390x844 and 1280x800 (not committed). **Owner to check on a phone:** the vignette strength, the critical glow speed, the dock flight, the rain speed-up.
