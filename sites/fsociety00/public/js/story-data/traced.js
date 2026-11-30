@@ -5,7 +5,7 @@
 // (192.0.2.x, 198.51.100.x, 203.0.113.x) or redacted with █. Nothing in this sequence may read the player's real IP,
 // location, timezone or device. tools/validate-story.mjs enforces both.
 
-import { line, blank, bar, cmd, sfx, scene, wait, flash, gfx, rain } from './dsl.js';
+import { line, blank, bar, cmd, sfx, scene, wait, flash, gfx, rain, run } from './dsl.js';
 
 const REMOTE = 'guest@fsociety00:~$ ';
 
@@ -31,7 +31,8 @@ export const TRACED = {
     wait(450),
     line('  COORDINATES LOCKED', 'warn'),
     wait(900),
-    // 3. takeover
+    // 3. takeover: from here the player's keys are ignored (a one-time notice, focus is never trapped)
+    run((host) => host.lockInput(true), 'ignore the player\'s keys while the remote host has the terminal'),
     blank(),
     line('> INITIATING REMOTE TAKEOVER...', 'warn'),
     sfx('system-takeover'),
@@ -60,6 +61,8 @@ export const TRACED = {
     blank(),
     sfx('session-kill'),
     line('CONNECTION SEVERED BY REMOTE HOST.', 'warn'),
+    run((host) => host.lockInput(false), 'stop listening for the ignored keys'),
     wait(1200),
   ],
+  inputLocked: '[input locked // remote host has control]',
 };

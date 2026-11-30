@@ -18,8 +18,9 @@ import { TRACE } from './story-data/constants.js';
  * @param {(opacity: number, immediate?: boolean) => void} deps.setRain
  * @param {(dialog: HTMLDialogElement) => void} deps.openModal
  * @param {(nodes: object[], options: { id: string, skippable?: string|false, extras?: object }) => Promise<void>} deps.runSequence
+ * @param {() => { onAbort: (fn: () => void) => void }} deps.getSession
  */
-export function createEndings({ screen, line, audio, wait, caseFile, closePrompt, stopAmbient, setRain, openModal, runSequence }) {
+export function createEndings({ screen, line, audio, wait, caseFile, closePrompt, stopAmbient, setRain, openModal, runSequence, getSession }) {
   const byId = (id) => document.getElementById(id);
   const powerPanel = byId('powerPanel');
   const restartControl = byId('restartControl');
@@ -49,11 +50,29 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     audio.play('trace-expire');
     line();
     line(`*** ${TRACED.reason} ***`, 'warn');
-    await runSequence(TRACED.nodes, { id: 'traced' });
+    await runSequence(TRACED.nodes, { id: 'traced', extras: { lockInput } });
     audio.setScene('shutdown');
     document.body.classList.add('powering-down');
     setRain(0, true);
     await powerDown();
+  }
+
+  // While the remote host types, the player's keys do nothing (the prompt is closed). The first typing key prints
+  // one quiet notice. No focus is moved or trapped; the listener ends with the beat or with the session.
+  let unlockInput = null;
+  function lockInput(on) {
+    unlockInput?.abort();
+    unlockInput = null;
+    if (!on) return;
+    const controller = new AbortController();
+    unlockInput = controller;
+    getSession().onAbort(() => controller.abort());
+    addEventListener('keydown', (event) => {
+      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+      controller.abort();
+      audio.play('cmd-fail');
+      line(TRACED.inputLocked, 'dim');
+    }, { signal: controller.signal });
   }
 
   /** The remote session ends; the local terminal then powers down. */

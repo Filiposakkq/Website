@@ -218,6 +218,12 @@ async function loseByLockout(page) {
 }
 
 async function loseByTraceExpiry(page) {
+  await spendHints(page);
+  await waitOutput(page, '*** TRACE COMPLETE ***', 150000);
+  await waitShown(page, '#powerPanel', 90000);
+}
+
+async function spendHints(page) {
   // Each hint costs 30 s and is typed out slowly; commands sent while it types are dropped,
   // so wait for the full hint text before sending the next one.
   // (Two hints only: the third one reveals the console part and has its own scenario.)
@@ -230,8 +236,6 @@ async function loseByTraceExpiry(page) {
     await waitOutput(page, tail, 30000);
     await sleep(500);
   }
-  await waitOutput(page, '*** TRACE COMPLETE ***', 150000);
-  await waitShown(page, '#powerPanel', 60000);
 }
 
 // Reboot and check that the new run is clean: one BIOS stream, one HUD, no leftovers.
@@ -329,7 +333,21 @@ scenarios.push({
   contextOptions: DESKTOP,
   async run({ page }) {
     await playToShell(page, { who: 'unknown', how: 'type', reduced: false });
-    await loseByTraceExpiry(page);
+    // Phase 6: the TRACED sequence. While the remote host types, a key prints one "input locked" notice.
+    await spendHints(page);
+    await waitOutput(page, 'INITIATING REMOTE TAKEOVER', 200000);
+    await page.keyboard.press('x');
+    await page.keyboard.press('y');
+    await waitOutput(page, '[input locked', 10000);
+    await waitShown(page, '#powerPanel', 90000);
+    const order = await page.evaluate(() => {
+      const text = document.getElementById('output').textContent;
+      return ['*** TRACE COMPLETE ***', 'CONNECTION SOURCE IDENTIFIED', 'COORDINATES LOCKED', 'INITIATING REMOTE TAKEOVER',
+        'echo "I can see you."', 'ACCESS GRANTED', 'CONNECTION SEVERED BY REMOTE HOST.'].map((needle) => text.indexOf(needle));
+    });
+    if (order.some((pos, i) => pos < 0 || (i > 0 && pos < order[i - 1]))) throw new Error(`TRACED beats missing or out of order: ${order}`);
+    const notices = await page.evaluate(() => document.getElementById('output').textContent.split('[input locked').length - 1);
+    if (notices !== 1) throw new Error(`expected one input-locked notice, got ${notices}`);
     const hud = await page.evaluate(() => ({
       text: document.querySelector('#hud .num')?.textContent,
       label: document.querySelector('#hud .lbl')?.textContent,

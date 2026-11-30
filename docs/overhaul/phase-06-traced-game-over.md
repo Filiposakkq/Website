@@ -111,8 +111,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 | Step | Status | Commit | Notes |
 |---|---|---|---|
-| 6.1 Sequence as story-engine data | done | (this push) | `story-data/traced.js`, run by `runSequence` (own engine, same session); validated + dry-run in `validate-story`; smoke expiry scenarios pass |
-| 6.2 Input lock + remote typing beats | todo | | |
+| 6.1 Sequence as story-engine data | done | 3e34d98 | `story-data/traced.js`, run by `runSequence` (own engine, same session); validated + dry-run in `validate-story`; smoke expiry scenarios pass |
+| 6.2 Input lock + remote typing beats | done | (this push) | prompt already closed at expiry; one quiet `[input locked ...]` notice on the first key during the takeover, no focus moved; smoke checks order + one notice |
 | 6.3 Cascade, hard cut, aftermath panel | todo | | |
 | 6.4 Shared panel for all failure reasons + stats | todo | | |
 | 6.5 Skip after first view + reduced-motion version | todo | | |
@@ -122,7 +122,12 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 6.1)
+### Resume point (2026-11-30, after 6.2)
+
+- Branch `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, PR #16). 6.1 and 6.2 done and pushed. Next: **6.3** (cascade → hard cut with ~1.2 s of silence → aftermath panel, reboot clean). Last green: the 6.2 commit (`validate-story` pass, smoke `--only=expiry` 2/2; full smoke not run since phase 5).
+- Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
+
+### Resume point (2026-11-30, after 6.1) (historical)
 
 - Branch `overhaul/phase-6-traced`, **stacked on `overhaul/phase-5-animations`** (PR #16, not merged; owner decision: phases 5, 6, 7, 9 as stacked PRs). When #16 is merged, merge `main` into this branch (no rebase). 6.1 is done and pushed. Next: **6.2** (input lock while the remote types: ignore the player's keys with a subtle notice, no focus trap).
 - Last green: the 6.1 commit (`validate-story` all pass, smoke `--only=expiry` 2/2; full smoke not run in 6.1).
@@ -137,3 +142,11 @@ Re-verified first: `gameOver(trace, reason)` lives in `js/endings.js` (not `stor
 - **`endings.js gameOver`**: `'TRACE COMPLETE'` → `traced()` (keeps the HUD at 00:00, `trace-expire`, `*** TRACE COMPLETE ***`, the sequence, then for now the old power-down line and the power panel); every other reason → `shutdown()` (the old overlay, unchanged). The old `GAME_OVER.traceExpired` data ("SIGNAL LOCATED") and its `.shutdown-sequence.trace-expired` CSS are removed.
 - `tools/validate-story.mjs` validates `TRACED.nodes` against the registries and dry-runs it, checking the beat order.
 - Not yet: input lock notice (6.2), cascade / hard cut / aftermath panel (6.3), shared panel + stats (6.4), skip + reduced motion (6.5), safety test + cue doc (6.6).
+
+### 6.2 input lock and the remote typing (done)
+
+Re-verified: at expiry `level01.js` `trace.onEnd` already calls `abortCommand()` (the pending `readCommand` resolves null) and `gameOver` calls `closePrompt()` (the prompt line is hidden and the input blurred), so the player's keys already go nowhere; the remote typing (`cmd` nodes with the guest prompt) was done in 6.1.
+
+- **Notice:** `run` nodes in `traced.js` call `host.lockInput(true)` before the takeover and `lockInput(false)` after `CONNECTION SEVERED`. `endings.js lockInput` adds a `keydown` listener (aborted by the beat, by the first key, or by the session) that prints `[input locked // remote host has control]` (dim) and plays `cmd-fail` once. It never moves or traps focus, so Tab and screen readers keep working (the power panel dialog handles focus afterwards).
+- `endings.js` gets `getSession` from `story.js`.
+- Smoke `desktop: trace expiry -> game over` now waits for the takeover, presses two keys, and checks exactly one notice and the beat order on screen (`spendHints` was split out of `loseByTraceExpiry`).

@@ -186,6 +186,7 @@ const logo = createLogo({
 const { gameOver, watcherTakeover } = createEndings({
   screen, line, audio, wait, caseFile, closePrompt, stopAmbient, setRain, openModal,
   runSequence: (nodes, options) => runSequence(nodes, options),
+  getSession: () => session,
 });
 const reveal = createReveal({
   out, screen, audio, getSession: () => session, sleep, motionReduced, setRain, gfx, staticBurst, scroll, helloSlots,
