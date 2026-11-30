@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // End-to-end smoke test for the fsociety00 game. See tools/README.md.
 //
-//   node tools/smoke.mjs [--only=<substring>] [--list] [--serial] [--jobs=<n>] [--headed]
+//   node tools/smoke.mjs [--only=<substring>] [--list] [--serial] [--jobs=<n>] [--headed] [--browser=chromium|firefox|webkit] [--viewport=WxH]
 
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -1786,10 +1786,20 @@ scenarios.push({
 
 // --------------------------------------------------------------------- runner
 
+// Phase 9.5: --viewport=WxH runs the phone scenarios (viewport under 600 px wide) at that size, e.g. 360x740; the
+// desktop scenarios keep theirs (they assert the wide board layout on purpose). Firefox has no `isMobile`.
+function contextFor(options = {}) {
+  const out = { ...options };
+  const size = option('viewport')?.match(/^(\d+)x(\d+)$/);
+  if (size && (out.viewport?.width ?? 1280) < 600) out.viewport = { width: Number(size[1]), height: Number(size[2]) };
+  if (option('browser') === 'firefox') delete out.isMobile;
+  return out;
+}
+
 async function runScenario(browser, server, scenario) {
   const started = Date.now();
   const problems = [];
-  const context = await browser.newContext(scenario.contextOptions);
+  const context = await browser.newContext(contextFor(scenario.contextOptions));
   const page = await context.newPage();
   page.setDefaultTimeout(45000);
   watch(page, problems, scenario.allowConsole);
@@ -1840,13 +1850,21 @@ if (!AFTER_TRUST.test(await readFile(path.join(siteDir, 'js/story-data/constants
   process.exit(2);
 }
 
-const { chromium } = loadPlaywright();
+// Phase 9.5: --browser=chromium|firefox|webkit (Firefox and WebKit must be installed: see tools/README.md).
+const browserName = option('browser') ?? 'chromium';
+const engines = loadPlaywright();
+if (!engines[browserName]?.launch) {
+  console.error(`unknown --browser=${browserName} (chromium, firefox or webkit)`);
+  process.exit(2);
+}
 const server = await startServer();
-const browser = await chromium.launch({
+const browser = await engines[browserName].launch({
   headless: !flag('headed'),
-  args: ['--autoplay-policy=no-user-gesture-required'],
+  ...(browserName === 'chromium' ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}),
+  // muted: unlike headless Chromium, Firefox (and WebKit, which has no such switch) play the game's audio out loud
+  ...(browserName === 'firefox' ? { firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.volume_scale': '0.0' } } : {}),
 });
-console.log(`serving ${siteDir} at ${server.url}\nrunning ${selected.length} scenario(s)${flag('serial') ? ' serially' : ' in parallel'}\n`);
+console.log(`serving ${siteDir} at ${server.url}\nrunning ${selected.length} scenario(s)${flag('serial') ? ' serially' : ' in parallel'} in ${browserName}${option('viewport') ? ` at ${option('viewport')}` : ''}\n`);
 
 let results;
 if (flag('serial')) {

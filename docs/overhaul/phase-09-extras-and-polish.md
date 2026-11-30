@@ -71,16 +71,25 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 9.1 Quick-action bar (extra 4) | done | 3203f57 | `js/quickbar.js` + `registry.chips(env)`; chips run through the terminal, argument rows for cat/dump/decrypt, `unlock` only fills; touch devices or `?quickbar=1` on dev hosts; smoke |
 | 9.2 Virtual keyboard handling, touch targets, command history | done | 82992e3 | `visualViewport` lifts the bar above the keyboard (`--keyboard`); every game control ≥ 44 px on touch (audited at 360x740); ↑/↓ history + ↑ ↓ ⏎ chips; smoke |
 | 9.3 Source viewer (extra 5) | done | 824fd39 | `source <file>` pager (`js/source-viewer.js`): real source, line numbers, tint; key values redacted before the DOM until found; closes on q/Esc/[CLOSE], abort, trace end; validate-story + smoke |
-| 9.4 Hidden clues | done | (this push) | three [!] margin notes (index.html, styles.css, js/source.js) → SIGNAL records e20–e22 via the viewer; fixed a 9.3 leak (the styles.css comment named the second key part); stricter leak checks; story bible updated (also the phase 6 ending) |
-| 9.5 Full regression + cross-browser | todo | | |
-| 9.6 Accessibility audit + edge cases | todo | | |
+| 9.4 Hidden clues | done | 51e863e | three [!] margin notes (index.html, styles.css, js/source.js) → SIGNAL records e20–e22 via the viewer; fixed a 9.3 leak (the styles.css comment named the second key part); stricter leak checks; story bible updated (also the phase 6 ending) |
+| 9.5 Full regression + cross-browser | wip | (this push) | smoke `--browser` and `--viewport` added; Chromium at 360x740 green for the phone scenarios; Firefox/WebKit runs stopped (they played audio out loud), not finished |
+| 9.6 Accessibility audit + edge cases | wip | (this push) | `tools/a11y.mjs` (axe-core) added and run: 11 findings, fixes worked out but NOT applied yet (see Resume point) |
 | 9.7 README/docs update + cleanup + deploy check | todo | | |
 
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 9.4)
+### Resume point (2026-11-30, 9.5/9.6 in progress (wip))
+
+- Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, stacked on phase 7 (PR #18 ← #17 ← #16; nothing merged; the owner has not tested phases 5 to 7). 9.1–9.4 done (last green: `51e863e`, full smoke 50/50). This wip commit adds tooling only; **no game code changed since `51e863e`**.
+- Downloads (owner OK, 2026-11-30): Playwright Firefox 1543 + WebKit 2359 in `E:\pw-browsers` (run with `PLAYWRIGHT_BROWSERS_PATH=E:\pw-browsers`), `axe-core` in `E:\node-tools\node_modules`.
+- **9.5 status:** `node tools/smoke.mjs --viewport=360x740` (phone-sized scenarios only are resized): the phone scenarios passed; the desktop board scenarios must keep their size (they assert the wide layout). Firefox and WebKit runs were **stopped** because they played the game's audio through the owner's speakers; Firefox is now muted (`media.volume_scale`), **WebKit cannot be muted**: ask the owner before running it (or run it when they are away). No browser results recorded yet.
+- **9.6 findings (`node tools/a11y.mjs`), fixes to apply next:** (1) `.logo.done::after` (5.7's sweep layer) ends below the logo, invisible but still catching clicks/selection, and makes axe read a false 3.72:1 contrast on the lines after the logo: add `pointer-events: none` and `visibility: hidden` in the last `logo-sweep` keyframe; (2) label-in-name: `casefile.js updateTrigger` aria-label → `CASE FILE ${pad2(n)}: open the evidence board, n evidence items`; `developer-menu.js` DEV aria-label must start with "DEV"; `board-ui.js` map node aria-label must start with its visible text (code, title, state) then the hint; (3) scrollable-region-focusable: in `board-ui.js pane()`, give the `trace` and `intercept` pane bodies `tabIndex = 0` + `aria-labelledby` their heading, and `.case-detail` `tabIndex = 0` + a name. Then rerun `tools/a11y.mjs` (also at `--viewport=390x844`).
+- **Edge-case bug found, not fixed:** `audio.js unlock()` throws synchronously when the browser has no Web Audio (`ensureContext`), so INITIALIZE would fail there: catch it, run silently. Then add smoke scenarios: no Web Audio + blocked mp3 still playable; resize/rotate during boot; hidden tab mid-trace keeps counting; reload mid-game; rapid REBOOT clicks.
+- Then 9.7: root README (fsociety section), docs/tools README for `a11y.mjs`, `--browser`, `--viewport`, cleanup, open the stacked PR (base `overhaul/phase-7-devpanel`).
+
+### Resume point (2026-11-30, after 9.4) (historical)
 
 - Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, stacked on `overhaul/phase-7-devpanel` (PR #18, on #17, on #16; nothing merged; the owner has not tested phases 5 to 7). The owner works on the main site in `E:\Website` at the same time: stay in the worktree. 9.1 to 9.4 done and pushed. Next: **9.5** full regression (desktop, 390x844, 360x740, reduced motion; Firefox/WebKit need a download: ask the owner first, install on E:), then 9.6 (accessibility audit, `axe-core` needs a download too; edge cases) and 9.7 (README/docs, cleanup, deploy check with the owner). Phase 9's "every phase merged" parts wait for the owner. Last green: the 9.4 commit (full smoke).
 - Local setup: see "Working locally" in the master README.
