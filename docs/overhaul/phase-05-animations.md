@@ -106,8 +106,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 5.4 Trace HUD reactivity (data-trace, vignette, rain intensity) | done | 32499ac | data-trace looks, pulsing glow, red vignette, rain speed, transform-only dock, phone overlap fixed; lint 58 → 53; smoke 38/38 |
 | 5.5 Trust-choice cards, board reveal, cascade() | done | 46d649c | cards rise staggered, pick pulses / rest fade; board glitch-in; `fx.cascade()` built (not wired: phase 6); smoke 38/38 |
 | 5.6 Performance budget + perf-lite mode | done | f0e38e3 | `js/perf.js` + `body.perf-lite`; rain idle at opacity 0; `:has` vignette replaced (it cost 4x style work); puzzle style+layout 12 → 10 ms/s; smoke 39/39 |
-| 5.7 Reduced-motion + flash-rate review + cleanup | done | (this push) | `check-animations.mjs` 0 offenders (was 74); intrusion flicker fixed; no unused keyframes; smoke 39/39 |
-| 5.8 Skip control rework (HOLD TO SKIP, scaleX progress bar, placement) | todo | | added 2026-11-30: the "Skip control rework" task had no row |
+| 5.7 Reduced-motion + flash-rate review + cleanup | done | 1f3acdb | `check-animations.mjs` 0 offenders (was 74); intrusion flicker fixed; no unused keyframes; smoke 39/39 |
+| 5.8 Skip control rework (HOLD TO SKIP, scaleX progress bar, placement) | done | (this push) | added 2026-11-30 (the task had no row); label, 44 px target, phones keep the bottom strip free; smoke 39/39 |
 
 ## Implementation notes
 
@@ -247,3 +247,7 @@ Frame times stay at p50 = p95 = 16.7 ms everywhere (headless). What is left on t
 - **Reduced motion:** every new animation of this phase is either skipped in JS when motion is reduced (`gfx`, `flash`, `staticBurst`, the tear in `blackout`, `cascade`, `voice-arrive`, the HUD `dock` flight) or collapsed by the single reduced-motion block / `body.quiet-motion` rule (cards, board, glow, vignette, warm-up). Smoke runs its reduced-motion scenarios green.
 - **Unused keyframes:** none left (every `@keyframes` is referenced; `blink` is still used by the cursor).
 - Checked visually: the power panel after the conversion (dev route `shutdown`, 390 px).
+
+### 5.8 skip control (done)
+
+Re-verified first: the hold bar was already a `transform: scaleX` bar, the idle look already at full text opacity (the dim green is 5.03:1) and the width already 104 px. Changed: the label is `HOLD TO SKIP BOOT` / `HOLD TO SKIP INTRO` (the segment word stays because the tests and players need to know what is skipped), the control is at least 44 px tall, the bar is 3 px. **Placement:** instead of moving the control above the prompt (there is no prompt during the boot and intro, the only time it shows), `skip-control.js` sets `body.skip-visible` while it is shown and on phones `.screen` keeps a 60 px strip free at the bottom; the story scrolls to the newest line, so that line now ends above the control (measured at 390x844: last line bottom 763 px, control top 788 px). The 3 s hold and the skip logic are unchanged.
