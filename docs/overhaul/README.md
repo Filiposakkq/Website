@@ -73,7 +73,7 @@ Update this table in every phase's pull request. Status values: `todo`, `in prog
 | 2 | Audio | merged | 1 | `overhaul/phase-02-audio` | PR #7, squash commit `b0ea8ee` | all rows done, smoke 20/20, audio-lint 0 problems; **not yet listened to**: owner checklist "Phase 2 only" |
 | 3 | Story & boot | merged | 1 | `overhaul/phase-3-story` | PR #10, squash commit `1bbc40d` | all rows 3.1–3.10 done, smoke 21/21, validate-story ok; **not heard/seen**: new boot sounds and length (~38 s est.), phone layout of the new boot; see the handoff report |
 | 4 | Evidence board | merged | 1, 3 (2 optional) | `overhaul/phase-4-evidence` | PR #12, squash commit `c976821` | rows 4.1 to 4.7 done; handoff report in the phase file; owner test on the preview pending (touch, sounds, screen reader, tuning feel) |
-| 5 | Animations | todo | 1 (3 recommended) | `overhaul/phase-5-animations` | | |
+| 5 | Animations | in progress | 1 (3 recommended) | `overhaul/phase-5-animations` | | started 2026-11-30 |
 | 6 | TRACED game over | todo | 1, 2, 3, 5 | `overhaul/phase-6-traced` | | |
 | 7 | Developer panel | todo | 1; best after 2–6 | `overhaul/phase-7-devpanel` | | |
 | 8 | Main site | todo | — (independent) | `overhaul/phase-8-main-site` | | |
