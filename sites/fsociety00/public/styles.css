@@ -1130,7 +1130,7 @@ body.quiet-motion *, body.quiet-motion *::before, body.quiet-motion *::after {
   transition-duration: 0.001ms !important;
 }
 body.quiet-motion .elliot-echo img { animation: none; opacity: 0.48; }
-body.quiet-motion .case-panel.is-opening [data-reveal-index] { animation: none; }
+body.quiet-motion .case-panel.is-opening, body.quiet-motion .case-panel.is-opening [data-reveal-index] { animation: none; }
 
 
 .screen.shutdown {
@@ -1661,12 +1661,32 @@ body.quiet-motion .case-panel.is-opening [data-reveal-index] { animation: none; 
 .case-event.evidence, .case-event.intel { border-left-color: var(--case-ok); }
 .case-footer { display: flex; justify-content: space-between; gap: 12px; color: #9bb3a1; font-size: 11px; }
 
-/* the first draw fades in, opacity only; reduced motion and body.quiet-motion remove it */
-.case-panel.is-opening [data-reveal-index] {
-  animation: case-reveal 240ms ease-out both;
-  animation-delay: calc(var(--i, 0) * 28ms);
+/* The first draw glitches in (phase 5.5): the panel jitters into place, then every entry flickers in, staggered
+   by its --i. Transform/opacity only; reduced motion and body.quiet-motion remove it. */
+.case-panel.is-opening { animation: case-glitch-in 420ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes case-glitch-in {
+  0% { opacity: 0; transform: translateX(-6px) scaleY(0.96); }
+  20% { opacity: 0.7; transform: translateX(5px); }
+  35% { opacity: 0.3; transform: translateX(-3px); }
+  55% { opacity: 1; transform: translateX(2px); }
+  100% { opacity: 1; transform: none; }
 }
-@keyframes case-reveal { from { opacity: 0; } to { opacity: 1; } }
+.case-panel.is-opening [data-reveal-index] {
+  animation: case-reveal 300ms steps(3, jump-none) both;
+  animation-delay: calc(120ms + var(--i, 0) * 28ms);
+}
+@keyframes case-reveal {
+  0% { opacity: 0; transform: translateX(-4px); }
+  50% { opacity: 0.6; transform: translateX(2px); }
+  100% { opacity: 1; transform: none; }
+}
+/* map nodes are centred with a transform, so their reveal keeps it */
+.case-panel.is-opening .case-node[data-reveal-index] { animation-name: case-node-reveal; }
+@keyframes case-node-reveal {
+  0% { opacity: 0; transform: translate(calc(-50% - 4px), -50%); }
+  50% { opacity: 0.6; transform: translate(calc(-50% + 2px), -50%); }
+  100% { opacity: 1; transform: translate(-50%, -50%); }
+}
 
 /* phone: the four panes become tabs (board-ui.js hides the inactive panes) */
 @media (max-width: 720px) {
@@ -1963,6 +1983,31 @@ body.powering-down #rain {
   100% { opacity: 0; transform: none; }
 }
 
+/* cascade() (phase 5.5): the picture slips and skews harder and harder while red/green corrupted bands pour down
+   over it; the hard cut to black is done by the script. Under 3 opacity dips in 1.6 s. */
+.screen.cascading { animation: cascade-screen 1.6s cubic-bezier(.5,0,.9,.4) both; }
+@keyframes cascade-screen {
+  0% { opacity: 1; transform: none; }
+  25% { transform: translateX(-3px) skewX(-2deg); }
+  45% { opacity: 0.85; transform: translate(4px, 1%) skewX(3deg); }
+  65% { opacity: 1; transform: translate(-6px, 3%) skewX(-5deg) scaleY(1.02); }
+  85% { opacity: 0.7; transform: translate(8px, 7%) skewX(6deg) scaleY(1.05); }
+  100% { opacity: 0.6; transform: translate(-10px, 12%) skewX(-8deg) scaleY(1.1); }
+}
+#fx.cascade {
+  visibility: visible;
+  inset: -100% 0 0; /* twice the screen height: the bands fall one full screen */
+  background: repeating-linear-gradient(to bottom,
+    transparent 0 30px, rgba(255, 40, 40, 0.35) 30px 33px, transparent 33px 52px,
+    rgba(51, 255, 102, 0.25) 52px 54px, transparent 54px 90px);
+  animation: fx-cascade 1.6s cubic-bezier(.55,0,1,.45) both;
+}
+@keyframes fx-cascade {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(50%); }
+}
+
 /* noise like a lost signal: a pre-rendered tile on an oversized layer, moved with transform (no blend mode) */
 #noise {
   position: fixed;
@@ -2099,6 +2144,26 @@ body:has(#hud[data-trace="expired"])::before { opacity: 1; }
 .choice.locked { pointer-events: none; opacity: 0.4; }
 .choice:disabled { cursor: default; }
 .choice.picked { opacity: 1; border-color: var(--fg); }
+/* Phase 5.5: the cards rise from below one after another (--i from choices.js) and settle; the picked card
+   pulses, the others fade. Transform/opacity only. */
+.choice {
+  animation: choice-rise 760ms cubic-bezier(.16,1,.3,1) both;
+  animation-delay: calc(var(--i, 0) * 180ms);
+  transition: opacity 0.5s ease;
+}
+@keyframes choice-rise {
+  0% { opacity: 0; transform: translateY(32px); }
+  65% { opacity: 1; transform: translateY(-3px); }
+  100% { opacity: 1; transform: none; }
+}
+.choice.locked.picked { animation: choice-pick 620ms cubic-bezier(.2,.8,.2,1) 1; }
+.choice.locked:not(.picked) { animation: none; } /* drop the rise's fill so the fade to 0.4 shows */
+@keyframes choice-pick {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.06); }
+  60% { transform: scale(0.99); }
+  100% { transform: none; }
+}
 
 /* terminál: psaní přímo do promptu (skrytý input jen pro klávesnici) */
 #promptLine { position: relative; }
@@ -2163,6 +2228,6 @@ body:has(#hud[data-trace="expired"])::before { opacity: 1; }
   .power-panel.rebooting .reboot { animation: none; }
   .breach-sequence { animation: none; }
   .breach-track span { transition-duration: 0.001ms; }
-  .case-panel.is-opening [data-reveal-index] { animation: none; }
+  .case-panel.is-opening, .case-panel.is-opening [data-reveal-index] { animation: none; }
   .case-trigger--revealed { animation-duration: 1ms; }
 }

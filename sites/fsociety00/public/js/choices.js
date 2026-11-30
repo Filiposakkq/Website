@@ -20,10 +20,11 @@ export function renderChoices({ container, options, onPick, className = 'choices
   box.className = className;
   container.appendChild(box);
 
-  const buttons = options.map((option) => {
+  const buttons = options.map((option, index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'choice';
+    button.style.setProperty('--i', String(index)); // stagger of the rise-in animation (styles.css .choice)
     if (option.id !== undefined) button.dataset.id = option.id;
     button.textContent = option.key ? `[${option.key}] ${option.label}` : option.label;
     button.addEventListener('click', (event) => onPick(option, event));

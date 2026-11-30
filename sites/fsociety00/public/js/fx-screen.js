@@ -109,10 +109,7 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
     noiseEl.classList.remove('on');
   }
 
-  // Data corruption: random characters all over the screen are destroyed for a moment.
-  async function corrupt(rounds = 6) {
-    if (isSkipping() || motionReduced()) return;
-    audio.play('corrupt');
+  function textNodes() {
     const walker = document.createTreeWalker(out, NodeFilter.SHOW_TEXT);
     const nodes = [];
     const orig = [];
@@ -120,6 +117,14 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
       nodes.push(walker.currentNode);
       orig.push(walker.currentNode.nodeValue);
     }
+    return { nodes, orig };
+  }
+
+  // Data corruption: random characters all over the screen are destroyed for a moment.
+  async function corrupt(rounds = 6) {
+    if (isSkipping() || motionReduced()) return;
+    audio.play('corrupt');
+    const { nodes, orig } = textNodes();
     for (let r = 0; r < rounds; r++) {
       nodes.forEach((n, i) => {
         n.nodeValue = scrambleText(orig[i], { intensity: 0.18 });
@@ -127,6 +132,35 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
       await wait(70);
     }
     nodes.forEach((n, i) => { n.nodeValue = orig[i]; });
+  }
+
+  /**
+   * Game-over corruption cascade (phase 5.5; phase 6 composes the TRACED sequence from it): the text decays faster
+   * and faster while the picture slips and corrupted bands pour down, then a hard cut to black. It leaves `#screen`
+   * black (opacity 0) for the caller's aftermath panel; the text itself is restored. Reduced motion or skipping:
+   * just the cut.
+   */
+  async function cascade(ms = 1600) {
+    if (isSkipping() || motionReduced()) {
+      screen.style.opacity = '0';
+      return;
+    }
+    audio.play('corrupt');
+    const { nodes, orig } = textNodes();
+    screen.classList.add('cascading');
+    fxEl.classList.add('cascade');
+    noiseEl.classList.add('on');
+    const rounds = Math.max(1, Math.round(ms / 80));
+    for (let r = 0; r < rounds; r++) {
+      const intensity = 0.1 + 0.6 * (r / rounds);
+      nodes.forEach((n, i) => { n.nodeValue = scrambleText(orig[i], { intensity }); });
+      await wait(ms / rounds);
+    }
+    screen.style.opacity = '0'; // the hard cut
+    nodes.forEach((n, i) => { n.nodeValue = orig[i]; });
+    screen.classList.remove('cascading');
+    fxEl.classList.remove('cascade');
+    noiseEl.classList.remove('on');
   }
 
   // The dramatic glitch for "hello, friend.": the text breaks, noise, slice, roll, strobe.
@@ -164,10 +198,10 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
 
   /** Removes the classes and the noise overlay a run may have left behind when it was cut short. */
   function reset() {
-    screen.classList.remove('glitch', 'flash', 'g-rgb', 'g-slice', 'g-roll', 'g-invert', 'g-zoom', 'tearing');
+    screen.classList.remove('glitch', 'flash', 'g-rgb', 'g-slice', 'g-roll', 'g-invert', 'g-zoom', 'tearing', 'cascading');
     noiseEl.classList.remove('on');
-    fxEl.classList.remove('flash', 'slice');
+    fxEl.classList.remove('flash', 'slice', 'cascade');
   }
 
-  return { glitch, blackout, flash, gfx, staticBurst, corrupt, glitchHello, wipe, reset };
+  return { glitch, blackout, flash, gfx, staticBurst, corrupt, cascade, glitchHello, wipe, reset };
 }

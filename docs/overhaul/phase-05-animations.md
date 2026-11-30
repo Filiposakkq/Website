@@ -103,8 +103,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 5.1 Baseline perf numbers + tools/perf.mjs | done | 25ea115 | `tools/perf.mjs` + `tools/check-animations.mjs` (74 offenders); baseline below |
 | 5.2 Rework gfx / flash / glitch / blackout / staticBurst / corrupt | done | 679d99e | transform/opacity only; `#fx` overlay for flash + slice tear; noise moved with translate3d, no blend mode; lint 74 → 65; smoke 38/38 |
 | 5.3 Boot CRT warm-up, screen tear, ghost interference, shutdown RGB split | done | e77acf7 | `validate-story.mjs` fixed for Windows in bce2c73; lint 65 → 58; smoke 38/38 |
-| 5.4 Trace HUD reactivity (data-trace, vignette, rain intensity) | done | (this push) | data-trace looks, pulsing glow, red vignette, rain speed, transform-only dock, phone overlap fixed; lint 58 → 53; smoke 38/38 |
-| 5.5 Trust-choice cards, board reveal, cascade() | todo | | |
+| 5.4 Trace HUD reactivity (data-trace, vignette, rain intensity) | done | 32499ac | data-trace looks, pulsing glow, red vignette, rain speed, transform-only dock, phone overlap fixed; lint 58 → 53; smoke 38/38 |
+| 5.5 Trust-choice cards, board reveal, cascade() | done | (this push) | cards rise staggered, pick pulses / rest fade; board glitch-in; `fx.cascade()` built (not wired: phase 6); smoke 38/38 |
 | 5.6 Performance budget + perf-lite mode | todo | | |
 | 5.7 Reduced-motion + flash-rate review + cleanup | todo | | |
 
@@ -112,7 +112,14 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here: baseline vs after frame times, what was removed, what the owner must eyeball)_
 
-### Resume point (2026-11-30, after 5.4)
+### Resume point (2026-11-30, after 5.5)
+
+- Branch `overhaul/phase-5-animations`; 5.1 to 5.5 are done and pushed. Next: **5.6** (performance budget + `js/perf.js` adaptive `body.perf-lite`, `?perf=full|lite` on localhost, scanlines + vignette layer rules, backdrop-filter at most one, `will-change` hygiene, pause hidden effects) and then **5.7** (reduced-motion and flash-rate review, convert the remaining lint offenders, remove unused keyframes such as `blink`, skip control rework). Last green commit: the 5.5 commit.
+- Local setup (owner's Windows PC): Node `E:
+ode`, Playwright 1.63 from `E:Vektra
+ode_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:Website`; git has `core.autocrlf` (keep CRLF in the working copy).
+
+### Resume point (2026-11-30, after 5.4) (historical)
 
 - Branch `overhaul/phase-5-animations`; 5.1 to 5.4 are done and pushed. Next: **5.5** (trust-choice cards slide up and settle, chosen card pulses / other fades; evidence board glitch-in with staggered `--i` node reveals; reusable `cascade()` effect for phase 6). Last green commit: the 5.4 commit (smoke 38/38, `audio-lint --only=trace` ok, `validate-story` ok).
 - Local setup (owner's Windows PC): Node `E:
@@ -192,3 +199,11 @@ Re-verified first: the code already had a CRT warm-up (`.screen.boot-entry`, `co
 - **Rain:** `story.js` `createTrace` speeds the rain up with the trace (1.3x while it runs, 1.8x at 120 s or less, 2.4x under 60 s; through `rain.setIntensity`). Game over already stops the rain; every session abort resets it to 1x.
 - **Phone overlap:** on phones the ghost panel now starts 52 px lower so the docked HUD (8 to 40 px from the top, measured) no longer covers its label.
 - Checked with headless screenshots of every look at 390x844 and 1280x800 (not committed). **Owner to check on a phone:** the vignette strength, the critical glow speed, the dock flight, the rain speed-up.
+
+### 5.5 trust cards, board reveal, cascade() (done)
+
+- **Trust cards** (and the `./ghost.sh` prompt, same builder `choices.js renderChoices`): each `.choice` rises 32 px from below and settles (760 ms, overshoot), staggered 180 ms by `--i` (set by `renderChoices`). On `lock()` the picked card pulses (scale 1.06 → settle) and the others fade to 0.4 (opacity transition; their rise animation is dropped so the fade can show).
+- **Board reveal:** re-verified, phase 4 already staggered every entry with `--i` (opacity only). Now the panel jitters in (`case-glitch-in`, 420 ms) and each entry flickers in with a small sideways shift in `steps(3)`, starting 120 ms after the panel. Map nodes keep their centring `translate(-50%, -50%)` inside their own keyframes. Off with reduced motion and quiet-motion.
+- **`fx.cascade(ms = 1600)`** in `fx-screen.js`: the text is scrambled faster and harder (intensity 0.1 → 0.7, a round every ~80 ms), `.screen.cascading` slips and skews harder, red/green corrupted bands (`#fx.cascade`) pour down a full screen height, `#noise` is on; then a hard cut (`#screen` opacity 0, left black for the caller's aftermath panel) and the text is restored. Reduced motion or skipping: only the cut. **Not wired into the game yet**: phase 6 composes the TRACED sequence with it (it is on the `fx` object in `story.js`). Checked in a headless page (screenshot at 1 s, opacity 0 afterwards).
+- Lint: still 53 (the new keyframes are all transform/opacity).
+- **Owner to check on a phone:** the card rise timing (too slow?), the pick pulse, the board glitch-in.
