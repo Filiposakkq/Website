@@ -273,9 +273,19 @@ Sessions end without warning: a usage limit, a closed tab, or a cloud container 
 4. Continue at the first row that is not `done`. Verify the last `done` row quickly instead of redoing it.
 5. If the previous branch is badly broken, say so and either fix forward on the same branch or ask the owner; do not delete it.
 
+## Working locally (Claude Code on the owner's PC, since 2026-11-30)
+
+The owner now works with Claude Code (desktop app) on a Windows PC; the cloud-chat notes below still apply if a claude.ai cloud session is used again.
+
+1. **The repo** is at `E:\Website` (it was at `D:\Coding stuff\Website`). Anything installed for it goes on **E:** too (owner request).
+2. **Node** is `E:\node\node.exe` (not on the bash PATH: `export PATH="/e/node:$PATH"`). **Playwright** 1.63 is used from `E:\Vektra\node_modules`: `export PLAYWRIGHT_MODULE_PATH=/e/Vektra/node_modules`; its Chromium is already in the user's Playwright cache. Firefox/WebKit are not installed (ask before downloading them, and put them on E:).
+3. **Line endings:** git has `core.autocrlf`, so the working copy uses CRLF. Scripted edits must match `\r\n` (or normalise and write back CRLF); the committed blobs stay LF.
+4. **Two chats at once:** each needs its own folder. Give the second one a **git worktree** (`git worktree add -b <branch> .claude/worktrees/<name> <base>`; `.claude/worktrees/` is in `.git/info/exclude`), otherwise a branch switch or a `git add -A` in one chat changes or captures the other chat's files. Phase 9 runs in `E:\Website\.claude\worktrees\phase-9`.
+5. **Testing:** the owner still tests on a phone and on desktop through **Cloudflare preview deploys** of the pushed branch/PR. Commit and push after every sub-step as before: sessions can still end (usage limits), and a pushed branch is what the next session continues from.
+
 ## Working in a cloud chat session
 
-The owner works in claude.ai chat sessions, not in a local editor. Every session starts in a **fresh, ephemeral Linux container**: only what is pushed to GitHub survives. Read this before touching git.
+The owner used to work in claude.ai chat sessions (until 2026-11), not in a local editor. In such a session every session starts in a **fresh, ephemeral Linux container**: only what is pushed to GitHub survives. Read this before touching git.
 
 1. **Get the repo.** Attach `Filiposakkq/Website` through the GitHub connection your session offers (an "add repo" style tool) and clone it **once**: `git clone --depth 1 https://github.com/Filiposakkq/Website /home/claude/fsociety00-dat` (the git proxy allows about 2 concurrent git operations; on an HTTP 429 wait 10 s and retry once, never in a loop). Give the clone a generous timeout. If you cannot access the repository, **stop and tell the owner** (the Claude GitHub app must be installed on the repo and the GitHub connection linked); never recreate the project from memory or from the docs.
 2. **The clone is shallow and single-branch.** `git fetch --all` or `git checkout origin/<branch>` may not see other branches. Use `git fetch origin '+refs/heads/*:refs/remotes/origin/*'` (add `--depth=50` when you need history). To start work: `git checkout -b overhaul/phase-N-<slug>` then `git push -u origin overhaul/phase-N-<slug>`.
@@ -283,7 +293,7 @@ The owner works in claude.ai chat sessions, not in a local editor. Every session
 4. **Commit identity:** if git has no `user.name`/`user.email`, use `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit …`, and add any attribution lines your environment asks for.
 5. **Tools:** Chromium is preinstalled for Playwright (`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`; never run `playwright install`; launch with `executablePath: '/opt/pw-browsers/chromium'` if needed). npm and pip reach their registries; almost every other website is blocked from the shell, so tests must not depend on CDNs or external fonts (the game's CSS imports a Google Font; tests must tolerate that request failing). If the `playwright` npm package is missing, install it outside the deployed folders (`npm install --no-save playwright` in `tools/` or a scratch dir) and never commit `node_modules`.
 6. **The owner tests on a phone through Cloudflare preview deploys** of your pushed branch/PR, not locally. You cannot hear audio or judge animation feel; say what the owner should check (the phase files list it).
-7. **Usage limits.** The owner is on the free plan, so a session can end mid-phase. That is why the Checkpoints rules exist. Prefer finishing and pushing one numbered step over starting two.
+7. **Usage limits.** A session can end mid-phase (the owner was on the free plan until 2026-11; limits still exist on any plan). That is why the Checkpoints rules exist. Prefer finishing and pushing one numbered step over starting two.
 
 ## Merging, conflicts, questions, size
 
@@ -389,7 +399,7 @@ None of these is a regression and none blocks the game; each has a home phase.
 | 2026-10-13 | Developer panel is available on `localhost` and on Cloudflare preview URLs, never on production. **Open:** the exact preview hostname pattern (assumed `*.workers.dev`, unverified) and whether the production Workers' own `workers.dev` URLs are disabled (otherwise the panel would show there too) | Decided by owner; confirmed again 2026-11-30 ("allowed on *.workers.dev, never on production"); implemented in phase 7.6. **Still open:** the real preview hostname and whether the production Worker's own `workers.dev` URL is disabled |
 | 2026-10-13 | "hello, friend." was off-screen in the real reveal and the ghost panel was painted under the terminal text; fixed on branch `fix/hello-center-ghost-mobile` (not part of any phase) | Done, owner to merge |
 | 2026-10-11 | Extras 1, 2, 3, 7 are out of scope; extras 4, 5, 6, 8 are in | Decided by owner |
-| 2026-10-12 | The owner uses claude.ai chat sessions (no local editor); tests happen on Cloudflare preview deploys; see "Working in a cloud chat session" | Decided by owner |
+| 2026-10-12 | The owner uses claude.ai chat sessions (no local editor); tests happen on Cloudflare preview deploys; see "Working in a cloud chat session". **Superseded 2026-11-30:** the owner works locally in Claude Code (see "Working locally"); previews are still how the owner tests | Decided by owner |
 | 2026-10-11 | Delivery: one branch + PR per phase (owner had not yet answered "PR vs straight to main"; PR is the safe default) | Confirmed by owner 2026-11-30 |
 | 2026-10-11 | Review item 12 (`--dim` contrast on fsociety00) is wrong: measured 5.03:1 | Verified |
 | 2026-10-11 | Review items 16 and 19 (main site) appear already fixed in `8ea680b` | Verify in phase 8 |
