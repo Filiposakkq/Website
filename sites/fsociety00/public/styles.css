@@ -1298,6 +1298,10 @@ body.quiet-motion .case-panel.is-opening, body.quiet-motion .case-panel.is-openi
 }
 .developer-chip:hover, .developer-chip:focus-visible { outline: 1px solid #88ff9e; color: #e1ffe7; }
 .developer-toggle { display: inline-flex; align-items: center; gap: 6px; color: #a8ffba; font-size: 11px; cursor: pointer; }
+/* the sound preview (js/dev/sounds.js, phase 7.4): one collapsible list per cue category */
+.developer-gain { width: 140px; accent-color: #62e984; }
+.developer-cues { margin-top: 8px; }
+.developer-cues summary { min-height: 32px; padding: 6px 0; color: #a8ffba; font-size: 11px; letter-spacing: 0.1em; cursor: pointer; }
 @keyframes developer-panel-in {
   from { opacity: 0; transform: translateY(10px) scale(.985); }
   to { opacity: 1; transform: none; }

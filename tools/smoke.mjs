@@ -1542,6 +1542,32 @@ scenarios.push({
   },
 });
 
+// Phase 7.4: every cue and scene of the registry plays from the console without a warning; "now playing" follows.
+scenarios.push({
+  name: 'desktop: developer sound preview plays every cue and scene from the registry',
+  contextOptions: DESKTOP,
+  async run({ page }) {
+    await initialize(page);
+    await page.click('.developer-trigger');
+    await page.waitForSelector('dialog.developer-panel[open] .developer-sounds');
+    const counts = await page.evaluate(async () => {
+      const { createAudioController } = await import('/js/audio.js');
+      const registry = createAudioController().list().filter((entry) => entry.kind === 'cue' || entry.kind === 'alias').length;
+      document.querySelectorAll('.developer-cues').forEach((details) => { details.open = true; });
+      return { registry, buttons: document.querySelectorAll('.developer-chip[data-cue]').length };
+    });
+    if (counts.buttons !== counts.registry || counts.buttons < 50) throw new Error(`cue buttons ${counts.buttons} vs registry ${counts.registry}`);
+    const cues = await page.$$eval('.developer-chip[data-cue]', (chips) => chips.map((chip) => chip.dataset.cue));
+    for (const cue of cues) await page.click(`.developer-chip[data-cue="${cue}"]`);
+    const scenes = await page.$$eval('.developer-chip[data-scene]', (chips) => chips.map((chip) => chip.dataset.scene));
+    for (const scene of scenes) {
+      await page.click(`.developer-chip[data-scene="${scene}"]`);
+      await page.waitForFunction((name) => document.querySelector('.developer-sounds .developer-stage-status').textContent === `NOW PLAYING: ${name}`, scene);
+    }
+    await sleep(800);
+  },
+});
+
 // Phase 5.6: ?perf=lite|full (localhost only) forces the adaptive quality mode; lite still plays.
 scenarios.push({
   name: 'reduced: ?perf=lite sets body.perf-lite, ?perf=full keeps it off, the story still starts',

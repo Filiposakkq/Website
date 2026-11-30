@@ -9,7 +9,7 @@ const CEILING = 0.89;
 export const OUTPUT_PEAK = CEILING * Math.tanh(1 / CEILING);
 
 /**
- * The game's audio controller: `{ unlock, setScene, play, list, duration, stopAll, dispose, pendingNodes, prepare }`.
+ * The game's audio controller: `{ unlock, setScene, scene, play, list, duration, stopAll, dispose, pendingNodes, prepare }`.
  * The sounds themselves are data in `audio/patches.js`; `audio/render.js` turns them into Web Audio nodes.
  *
  * @param {{ context?: BaseAudioContext, random?: () => number, now?: () => number }} [options]
@@ -259,6 +259,8 @@ export function createAudioController({
   return {
     unlock,
     setScene,
+    /** The current scene name (read-only; the developer console shows it as "now playing"). */
+    scene: () => currentScene,
     play,
     list,
     duration,

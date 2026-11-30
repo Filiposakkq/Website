@@ -98,8 +98,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 |---|---|---|---|
 | 7.1 Native dialog + focus + fonts | done | 373232f | `js/dev/panel.js` (dynamic import) as a native `<dialog>` + `showModal()`; `::backdrop` instead of the blurred overlay; fonts ≥ 11px, `check-fonts.sh` checks the whole file; keyboard smoke scenario |
 | 7.2 Scene jumps via cancel-and-restart | done | 9f556df | `SCENES` + `SCREEN_PREVIEWS` tables in `js/dev/routes.js` (16 entries, loaded with the panel); every route through `beginSession` + `startStory`; Shift+Alt+D over modals; stress smoke |
-| 7.3 Animation preview stage | done | (this push) | `js/dev/animations.js` `ANIMATIONS` (glitches from `FX_NAMES`/`FX_MS`, flash, static, jitter, warm-up, tear, voice interference, cascade) on a stage in the console; Replay/Stop/reduced toggle; smoke |
-| 7.4 Sound preview | todo | | |
+| 7.3 Animation preview stage | done | c21f160 | `js/dev/animations.js` `ANIMATIONS` (glitches from `FX_NAMES`/`FX_MS`, flash, static, jitter, warm-up, tear, voice interference, cascade) on a stage in the console; Replay/Stop/reduced toggle; smoke |
+| 7.4 Sound preview | done | (this push) | `js/dev/sounds.js`: every `audio.list()` cue/alias by category, scene buttons with NOW PLAYING (`audio.scene()`), preview gain via `play(…, { gain })`; smoke |
 | 7.5 State inspector | todo | | |
 | 7.6 Production safety test | todo | | |
 
@@ -107,7 +107,12 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 7.3)
+### Resume point (2026-11-30, after 7.4)
+
+- Branch `overhaul/phase-7-devpanel`, stacked on `overhaul/phase-6-traced` (PR #17, on PR #16; nothing merged; the owner has not tested phases 5 to 7). 7.1 to 7.4 done and pushed. Next: **7.5** (live state inspector, ~4x/s while open, plus safe setters: trace time, all evidence, trust route). Last green: the 7.4 commit (full smoke).
+- Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
+
+### Resume point (2026-11-30, after 7.3) (historical)
 
 - Branch `overhaul/phase-7-devpanel`, stacked on `overhaul/phase-6-traced` (PR #17, on PR #16; nothing merged; the owner has not tested phases 5 to 7). 7.1 to 7.3 done and pushed. Next: **7.4** (sound preview from `audio.list()`, scenes/beds with now-playing). Last green: the 7.3 commit (full smoke).
 - Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
@@ -146,3 +151,10 @@ Re-verified first: the panel was a JS-built `div.developer-overlay` with a `sect
 - **The stage** (PREVIEW STAGE in the console): a 150 px box with a sample `.screen` / `.output`, its own `.fx-layer` and `.noise-layer` (the noise copies the game's pre-rendered tile). To make that possible the effect CSS selectors went from ids to classes: `#fx` → `.fx-layer`, `#noise` → `.noise-layer` (the game's elements keep their ids and gain the classes). REPLAY, STOP (an AbortController: every effect removes its classes in `finally`), and a **REDUCED MOTION (whole game)** checkbox that toggles the real `body.quiet-motion`; with it on, a preview reports that the effect is off (the game shows the same information without it). Closing the console stops a running preview.
 - **Not on the stage, on purpose:** the logo reveal, the ghosted stamp, the watcher takeover and the CRT shutdown stay full-screen previews (PLAY ANIMATION), as the plan allows for inherently full-screen effects; they go through a fresh session like every jump, so a reboot or another jump cancels them. The **trace HUD states** are not on the stage either (their CSS is tied to the single `#hud`, which tests count): the state inspector in 7.5 can set the trace time, which shows every HUD state on the real HUD.
 - New smoke scenario `desktop: developer preview stage plays every effect without touching the game` (every effect, no preview class ever lands on the game's `#screen`/`#fx`/`#noise`, STOP leaves nothing behind, the reduced toggle). Checked visually at 1280 and 390 px.
+
+### 7.4 sound preview (done)
+
+- **`js/dev/sounds.js` `buildSoundSection(audio, el)`**, the SOUND section of the console: one collapsible list per category with a button per cue and alias from `audio.list()` (the description is the tooltip); a button per audio scene from `audio/patches.js` `SCENES`; **NOW PLAYING** shows `audio.scene()`, a new read-only accessor on the audio controller. The first sound button calls `audio.unlock()` (the click is the gesture). Reactive cues (the trace tick) are previewed at 30 s left.
+- **Volume:** the game has no master volume (phase 2 decision) and this does not add one. The slider is a PREVIEW GAIN passed as `play(name, { gain })`, which only affects the console's buttons.
+- Built from the registries only, so new cues appear by themselves and no unknown name is ever played (an unknown cue would `console.warn`, which fails the smoke).
+- New smoke scenario `desktop: developer sound preview plays every cue and scene from the registry` (one button per registry entry, all clicked, every scene, NOW PLAYING follows). **Nobody has listened** to them through the console; the owner's listening checklist still applies.

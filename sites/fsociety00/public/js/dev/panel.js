@@ -4,6 +4,7 @@
 
 import { SCENES, SCREEN_PREVIEWS, createDeveloperRoutes } from './routes.js';
 import { ANIMATIONS } from './animations.js';
+import { buildSoundSection } from './sounds.js';
 
 const GROUPS = [['JUMP TO', SCENES], ['PLAY ANIMATION', SCREEN_PREVIEWS]];
 
@@ -157,6 +158,7 @@ export function openDeveloperPanel({ trigger, deps }) {
       list.appendChild(group);
     }
     list.appendChild(stage.section);
+    list.appendChild(buildSoundSection(deps.audio, el).section);
 
     const footer = el('div', 'developer-footer');
     const closeButton = el('button', 'developer-close', '[ CLOSE ]');
