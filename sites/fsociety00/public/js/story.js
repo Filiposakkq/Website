@@ -24,7 +24,6 @@ import { createEndings } from './endings.js';
 import { createReveal } from './reveal.js';
 import { lockModal, openModal } from './modals.js';
 import { createPowerUi } from './power-ui.js';
-import { createDeveloperRoutes } from './dev-routes.js';
 
 const out = document.getElementById('output');
 const screen = document.getElementById('screen');
@@ -313,12 +312,12 @@ function ghost() {
   return ghostShell;
 }
 
-// Runs the story in the current session. An abort (reboot, developer jump) is the only error
-// swallowed here; anything else is a real bug and must surface.
-async function startStory() {
+// Runs the story in the current session (from the start, or from a label: the developer jumps). An abort (reboot,
+// developer jump) is the only error swallowed here; anything else is a real bug and must surface.
+async function startStory(options) {
   const owner = session;
   try {
-    await engine.run();
+    await engine.run(options);
   } catch (error) {
     swallowAbort(error);
   } finally {
@@ -326,22 +325,16 @@ async function startStory() {
   }
 }
 
-const power = createPowerUi({ beginSession, startStory, screen, out, line, wait, audio, caseFile, setRain });
-const runDeveloperRoute = createDeveloperRoutes({
-  beginSession, getEngine: () => engine, runLevel, out, screen, line, wait, audio, caseFile, createTrace, closePrompt,
-  reveal, logo, gfx, watcherTakeover, gameOver,
-});
+const power = createPowerUi({ beginSession, startStory: () => startStory(), screen, out, line, wait, audio, caseFile, setRain });
 
 prepareRun();
 power.open();
 startPerfMonitor({ allowOverride: isLocalDevelopment() });
 power.initialize.addEventListener('click', () => { power.launchStory().catch(swallowAbort); });
 power.restart.addEventListener('click', () => { power.resetGame().catch(swallowAbort); });
-installDeveloperMenu((action) => {
-  void audio.unlock()
-    .then(() => runDeveloperRoute(action))
-    .catch((error) => {
-      if (isAbortError(error)) return; // a newer route / reboot replaced this one
-      console.error(`Could not start audio for developer route "${action}".`, error);
-    });
+// The developer console (localhost / preview hosts only) gets what its scene jumps and previews need; its code is
+// loaded on demand (js/dev/), so production never fetches it.
+installDeveloperMenu({
+  beginSession, startStory, runLevel, out, screen, line, wait, audio, caseFile, createTrace, closePrompt,
+  reveal, logo, gfx, watcherTakeover, gameOver, isAbortError,
 });

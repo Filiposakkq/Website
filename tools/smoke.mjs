@@ -1456,6 +1456,50 @@ scenarios.push({
   },
 });
 
+// Phase 7.2: every developer jump and preview runs from any state, and 20 rapid jumps leave exactly one live story.
+scenarios.push({
+  name: 'desktop: every developer jump works and 20 rapid jumps leave one live story',
+  contextOptions: DESKTOP,
+  async run({ page }) {
+    await initialize(page);
+    await page.click('.developer-trigger');
+    await page.waitForSelector('dialog.developer-panel[open] .developer-action');
+    const ids = await page.$$eval('.developer-action', (buttons) => buttons.map((button) => button.dataset.action));
+    await page.keyboard.press('Escape');
+    const expected = ['boot', 'intro', 'trust-choice', 'puzzle', 'puzzle-watcher', 'board', 'ending', 'identity', 'traced',
+      'locked-out', 'compromised', 'logo', 'ghosted', 'glitches', 'takeover', 'shutdown'];
+    const missing = expected.filter((id) => !ids.includes(id));
+    if (missing.length) throw new Error(`developer console lacks ${missing.join(', ')}`);
+    // A modal (the board, the game-over panel) makes the DEV button inert; Shift+Alt+D opens the console anyway.
+    const jump = async (id) => {
+      await page.keyboard.press('Shift+Alt+KeyD');
+      await page.click(`dialog.developer-panel[open] .developer-action[data-action="${id}"]`);
+    };
+    for (const id of ids) {
+      await jump(id);
+      await sleep(1500);
+    }
+    for (let i = 0; i < 20; i++) await jump(ids[(i * 7) % ids.length]);
+    await jump('puzzle');
+    await waitShown(page, '#promptLine', 30000);
+    await sleep(1500);
+    const read = () => page.evaluate(async () => ({
+      outputs: document.querySelectorAll('#output').length,
+      huds: document.querySelectorAll('#hud').length,
+      banners: document.getElementById('output').textContent.split('LOCAL TEST ROUTE').length - 1,
+      consoles: document.querySelectorAll('dialog.developer-panel').length,
+      pending: (await import('/js/session.js')).currentSession().pending(),
+    }));
+    const first = await read();
+    await sleep(2500);
+    const second = await read();
+    if (first.outputs !== 1 || first.huds !== 1 || first.banners !== 1 || first.consoles !== 0) {
+      throw new Error(`after rapid jumps: ${JSON.stringify(first)}`);
+    }
+    if (first.pending > 8 || second.pending > first.pending + 1) throw new Error(`live handles grow: ${first.pending} -> ${second.pending}`);
+  },
+});
+
 // Phase 5.6: ?perf=lite|full (localhost only) forces the adaptive quality mode; lite still plays.
 scenarios.push({
   name: 'reduced: ?perf=lite sets body.perf-lite, ?perf=full keeps it off, the story still starts',

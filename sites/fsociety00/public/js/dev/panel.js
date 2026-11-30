@@ -2,22 +2,11 @@
 // dynamic import, so production never fetches it). A native <dialog> opened with showModal(): focus stays inside,
 // the page behind is inert, Escape closes it, and focus returns to the DEV button.
 
-const GROUPS = [
-  ['JUMP TO', [
-    ['boot', 'BIOS / INTRO', 'Run the full startup sequence from the beginning.'],
-    ['puzzle', 'LEVEL 01 // PUZZLE', 'Start directly at the terminal puzzle.'],
-    ['puzzle-watcher', 'LEVEL 01 // WATCHER ROUTE', 'Test the watcher branch and its isolation decision.'],
-    ['ending', 'GHOST SEQUENCE', 'Jump to the unlock flow and run the ghost sequence.'],
-    ['identity', 'MR. ROBOT REVEAL', 'Play the identity reveal and dialogue.'],
-  ]],
-  ['PLAY ANIMATION', [
-    ['logo', 'FSOCIETY WORDMARK', 'Replay the logo reveal.'],
-    ['ghosted', 'GHOSTED STAMP', 'Preview the erased-user transformation.'],
-    ['glitches', 'GLITCH SUITE', 'Preview the screen distortion effects.'],
-    ['takeover', 'WATCHER TAKEOVER', 'Play the watcher closing the guest session.'],
-    ['shutdown', 'CRT SHUTDOWN', 'Play the shutdown and reboot controls.'],
-  ]],
-];
+import { SCENES, SCREEN_PREVIEWS, createDeveloperRoutes } from './routes.js';
+
+const GROUPS = [['JUMP TO', SCENES], ['PLAY ANIMATION', SCREEN_PREVIEWS]];
+
+let runRoute = null; // one route runner per page, built on first use from story.js's dependencies
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -28,9 +17,18 @@ const el = (tag, className, text) => {
 
 /**
  * Opens the console. Resolves when it closes (with the chosen action or null).
- * @param {{ trigger: HTMLElement, onAction: (action: string) => void }} options
+ * @param {{ trigger: HTMLElement, deps: object }} options  deps: what story.js hands to installDeveloperMenu
  */
-export function openDeveloperPanel({ trigger, onAction }) {
+export function openDeveloperPanel({ trigger, deps }) {
+  runRoute ??= createDeveloperRoutes(deps);
+  const onAction = (id) => {
+    void deps.audio.unlock()
+      .then(() => runRoute(id))
+      .catch((error) => {
+        if (deps.isAbortError(error)) return; // a newer route or a reboot replaced this one
+        console.error(`Developer route "${id}" failed.`, error);
+      });
+  };
   const dialog = el('dialog', 'developer-panel');
   dialog.setAttribute('aria-labelledby', 'developer-title');
 
@@ -62,7 +60,7 @@ export function openDeveloperPanel({ trigger, onAction }) {
     for (const [groupName, actions] of GROUPS) {
       const group = el('section', 'developer-group');
       const buttons = el('div', 'developer-actions');
-      for (const [action, name, description] of actions) {
+      for (const { id: action, label: name, description } of actions) {
         const button = el('button', 'developer-action');
         button.type = 'button';
         button.dataset.action = action;

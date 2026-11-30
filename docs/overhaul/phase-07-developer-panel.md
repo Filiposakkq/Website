@@ -96,8 +96,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 | Step | Status | Commit | Notes |
 |---|---|---|---|
-| 7.1 Native dialog + focus + fonts | done | (this push) | `js/dev/panel.js` (dynamic import) as a native `<dialog>` + `showModal()`; `::backdrop` instead of the blurred overlay; fonts ≥ 11px, `check-fonts.sh` checks the whole file; keyboard smoke scenario |
-| 7.2 Scene jumps via cancel-and-restart | todo | | |
+| 7.1 Native dialog + focus + fonts | done | 373232f | `js/dev/panel.js` (dynamic import) as a native `<dialog>` + `showModal()`; `::backdrop` instead of the blurred overlay; fonts ≥ 11px, `check-fonts.sh` checks the whole file; keyboard smoke scenario |
+| 7.2 Scene jumps via cancel-and-restart | done | (this push) | `SCENES` + `SCREEN_PREVIEWS` tables in `js/dev/routes.js` (16 entries, loaded with the panel); every route through `beginSession` + `startStory`; Shift+Alt+D over modals; stress smoke |
 | 7.3 Animation preview stage | todo | | |
 | 7.4 Sound preview | todo | | |
 | 7.5 State inspector | todo | | |
@@ -107,7 +107,12 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 7.1)
+### Resume point (2026-11-30, after 7.2)
+
+- Branch `overhaul/phase-7-devpanel`, stacked on `overhaul/phase-6-traced` (PR #17, on PR #16; nothing merged; the owner has not tested phases 5 to 7). 7.1 and 7.2 done and pushed. Next: **7.3** (animation preview stage in the panel: `ANIMATIONS` table, Replay/Stop, reduced-motion toggle). Last green: the 7.2 commit (full smoke).
+- Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
+
+### Resume point (2026-11-30, after 7.1) (historical)
 
 - Branch `overhaul/phase-7-devpanel`, **stacked on `overhaul/phase-6-traced`** (PR #17, itself on phase 5's PR #16; nothing merged; the owner has not tested phases 5 to 7). 7.1 done and pushed. Next: **7.2** (scene table + cancel-and-restart jumps, `boot` via `startStory`, jumps for trust-choice / board / traced / game-over variants, 20-click stress test). Last green: the 7.1 commit (full smoke).
 - Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
@@ -120,3 +125,12 @@ Re-verified first: the panel was a JS-built `div.developer-overlay` with a `sect
 - **`openDeveloperPanel({ trigger, onAction })`** builds a native `<dialog class="developer-panel">` and calls `showModal()`: focus stays in the dialog (or goes to the browser UI, never to the inert page), Escape closes it natively, a click on the backdrop (outside the dialog box) closes it, focus returns to DEV on close. The `data-action` names are unchanged (the smoke helper `devRoute` and phase 7.2 rely on them). Footer: `LOCAL / PREVIEW ONLY // NEVER ON PRODUCTION`.
 - **CSS:** `.developer-overlay` (with the page's last `backdrop-filter: blur`) is gone; `.developer-panel::backdrop` is a plain dark fill; the panel sets its own size, margin and colour (UA dialog styles). The five sub-11px `.developer-*` fonts are now 11px. `tools/check-fonts.sh` no longer skips `.developer-*` (`--all` is kept as a no-op). The dead `body.perf-lite .developer-overlay` rule and `developer-backdrop-in` keyframes are removed.
 - New smoke scenario `desktop: developer console is a keyboard-safe modal dialog` (Enter opens, 25 Tabs never reach the page behind, Escape closes, focus back on DEV).
+
+### 7.2 scene jumps (done)
+
+- `js/dev-routes.js` moved to **`js/dev/routes.js`** and is imported only by `js/dev/panel.js` (so it is fetched only after DEV is used). `story.js` no longer imports it: it hands one deps object to `installDeveloperMenu(deps)`, and the panel builds the route runner once.
+- **One table per group:** `SCENES` (JUMP TO: `boot`, `intro`, `trust-choice`, `puzzle`, `puzzle-watcher`, `board`, `ending`, `identity`, `traced`, `locked-out`, `compromised`) and `SCREEN_PREVIEWS` (PLAY ANIMATION: `logo`, `ghosted`, `glitches`, `takeover`, `shutdown`), each entry `{ id, label, description, trusted?, beforeChoice?, board?, run(ctx) }`. Adding a scene is one entry; the panel builds its buttons from the tables. The table lives in `js/dev/` (not next to the story data as the plan suggested) because the runners need DOM-side helpers; the engine labels they start from are the story's (`boot`, `intro`, `trust`, `unlock`, `reveal`).
+- **Every route:** `beginSession()` (abort + fresh session) → the same reset as a reboot (prompt, dialogs, output, HUD + vignette, overlays, screen classes) → case file started (`beforeChoice` scenes leave the trust choice to the story; `board: false` keeps the CASE FILE button hidden for `boot` and `intro`) → the scene. Engine scenes go through **`startStory({ from, state })`** (`startStory` now takes the engine's run options), so the ambient-interval cleanup in its `finally` runs for them too (fixes the phase 1 carry-over about the `boot` route).
+- New scenes: `intro`, `trust-choice` (a pending trace like the real intro), `board` (the puzzle with the board open), `traced` (a 3-second trace: the full TRACED sequence), `locked-out` and `compromised` (the game-over variants).
+- **Shift+Alt+D** opens the console too: a modal dialog (the board, the game-over panel) makes the DEV button inert, and a `showModal()` dialog can open on top of it. Found by the stress test: a just-closed console stays in the DOM until its `close` event, so the gate now only refuses when an *open* console exists.
+- New smoke scenario `desktop: every developer jump works and 20 rapid jumps leave one live story`: checks all 16 entries exist, plays each one (1.5 s, any console error fails), then 20 rapid jumps in a scrambled order and a final `puzzle`: one `#output`, one HUD, one test-route banner, no console left open, live session handles small and not growing. This replaces the plan's full 16 x 16 matrix (too slow for every run); the sequence and the scrambled order cover many from/to pairs.
