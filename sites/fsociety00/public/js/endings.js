@@ -19,10 +19,14 @@ import { TRACE } from './story-data/constants.js';
  * @param {(dialog: HTMLDialogElement) => void} deps.openModal
  * @param {(nodes: object[], options: { id: string, skippable?: string|false, extras?: object }) => Promise<void>} deps.runSequence
  * @param {() => { onAbort: (fn: () => void) => void }} deps.getSession
+ * @param {(ms?: number) => Promise<void>} deps.cascade  fx.cascade (phase 5): leaves #screen black
  */
-export function createEndings({ screen, line, audio, wait, caseFile, closePrompt, stopAmbient, setRain, openModal, runSequence, getSession }) {
+export function createEndings({ screen, line, audio, wait, caseFile, closePrompt, stopAmbient, setRain, openModal, runSequence, getSession, cascade }) {
   const byId = (id) => document.getElementById(id);
   const powerPanel = byId('powerPanel');
+  const powerLabel = powerPanel.querySelector('.power-label');
+  const powerTitle = byId('powerTitle');
+  const powerStatus = byId('powerStatus');
   const restartControl = byId('restartControl');
   const sequence = byId('shutdownSequence');
   const kicker = byId('shutdownKicker');
@@ -50,11 +54,26 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     audio.play('trace-expire');
     line();
     line(`*** ${TRACED.reason} ***`, 'warn');
-    await runSequence(TRACED.nodes, { id: 'traced', extras: { lockInput } });
-    audio.setScene('shutdown');
-    document.body.classList.add('powering-down');
-    setRain(0, true);
-    await powerDown();
+    const hardCut = async (ms) => {
+      audio.stopAll(); // abrupt on purpose: the silence is part of the effect
+      setRain(0, true);
+      trace.halt(true); // the HUD and the vignette go with the picture
+      screen.style.opacity = '0';
+      document.body.classList.add('powering-down');
+      await wait(ms);
+    };
+    await runSequence(TRACED.nodes, { id: 'traced', extras: { lockInput, cascade, hardCut } });
+    audio.setScene('shutdown'); // the low traced bed under the panel
+    showAftermath(TRACED.aftermath);
+  }
+
+  /** The game-over panel (the power dialog): headline and status per ending, then [ REBOOT SYSTEM ]. */
+  function showAftermath({ label, title, status }) {
+    powerLabel.textContent = label;
+    powerTitle.replaceChildren(title[0], document.createElement('br'), title[1]);
+    powerStatus.textContent = status;
+    openModal(powerPanel);
+    restartControl.focus();
   }
 
   // While the remote host types, the player's keys do nothing (the prompt is closed). The first typing key prints

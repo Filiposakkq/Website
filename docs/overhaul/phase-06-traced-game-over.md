@@ -112,8 +112,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | Step | Status | Commit | Notes |
 |---|---|---|---|
 | 6.1 Sequence as story-engine data | done | 3e34d98 | `story-data/traced.js`, run by `runSequence` (own engine, same session); validated + dry-run in `validate-story`; smoke expiry scenarios pass |
-| 6.2 Input lock + remote typing beats | done | (this push) | prompt already closed at expiry; one quiet `[input locked ...]` notice on the first key during the takeover, no focus moved; smoke checks order + one notice |
-| 6.3 Cascade, hard cut, aftermath panel | todo | | |
+| 6.2 Input lock + remote typing beats | done | ab470f1 | prompt already closed at expiry; one quiet `[input locked ...]` notice on the first key during the takeover, no focus moved; smoke checks order + one notice |
+| 6.3 Cascade, hard cut, aftermath panel | done | (this push) | `fx.cascade` → `hardCut` (stopAll, HUD + vignette removed, 1.2 s black silence) → power panel as GAME OVER // YOU WERE TRACED; smoke expiry 2/2 |
 | 6.4 Shared panel for all failure reasons + stats | todo | | |
 | 6.5 Skip after first view + reduced-motion version | todo | | |
 | 6.6 Safety test + audio-cues.md | todo | | |
@@ -122,7 +122,12 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 6.2)
+### Resume point (2026-11-30, after 6.3)
+
+- Branch `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, PR #16). 6.1 to 6.3 done and pushed. Next: **6.4** (every failure reason through `showAftermath`, with stats from `caseFile.snapshot()`: route, evidence found / lost, hints used, time survived). Last green: the 6.3 commit (`validate-story` pass, smoke `--only=expiry` 2/2).
+- Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
+
+### Resume point (2026-11-30, after 6.2) (historical)
 
 - Branch `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, PR #16). 6.1 and 6.2 done and pushed. Next: **6.3** (cascade → hard cut with ~1.2 s of silence → aftermath panel, reboot clean). Last green: the 6.2 commit (`validate-story` pass, smoke `--only=expiry` 2/2; full smoke not run since phase 5).
 - Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
@@ -150,3 +155,11 @@ Re-verified: at expiry `level01.js` `trace.onEnd` already calls `abortCommand()`
 - **Notice:** `run` nodes in `traced.js` call `host.lockInput(true)` before the takeover and `lockInput(false)` after `CONNECTION SEVERED`. `endings.js lockInput` adds a `keydown` listener (aborted by the beat, by the first key, or by the session) that prints `[input locked // remote host has control]` (dim) and plays `cmd-fail` once. It never moves or traps focus, so Tab and screen readers keep working (the power panel dialog handles focus afterwards).
 - `endings.js` gets `getSession` from `story.js`.
 - Smoke `desktop: trace expiry -> game over` now waits for the takeover, presses two keys, and checks exactly one notice and the beat order on screen (`spendHints` was split out of `loseByTraceExpiry`).
+
+### 6.3 cascade, hard cut, aftermath (done)
+
+- `traced.js` beat 6: rain up, `gfx('slice')`, then `run → host.cascade(1800)` (phase 5 `fx.cascade`: text decays, bands pour down, the screen is left black). Beat 7: `run → host.hardCut(1200)`: `audio.stopAll()` (abrupt, on purpose), rain off, `trace.halt(true)` (removes the HUD and `#traceVignette`), `#screen` opacity 0, `body.powering-down`, then 1.2 s of black silence.
+- Beat 8: after the sequence `endings.js` sets the `shutdown` scene (the low `ambient-traced` bed) and calls **`showAftermath({ label, title, status })`**, which reuses the power dialog (`#powerPanel`: label, `#powerTitle`, `#powerStatus`, `[ REBOOT SYSTEM ]` focused). TRACED text: `FSOCIETY00 // GAME OVER`, `YOU WERE / TRACED`, `THEY FOUND YOU.` (`TRACED.aftermath`). A second panel was not added: the power dialog already has the reboot flow, focus handling and styling.
+- `power-ui.js resetGame` resets the panel label (a game over may have changed it); the title and status were already reset there.
+- Smoke `desktop: trace expiry -> game over` checks the HUD at 00:00 / TRACE COMPLETE during the sequence and, after the panel, that the HUD and vignette are gone, `#screen` is black and the panel reads YOU WERE TRACED; the other expiry scenario checks the reboot is clean.
+- Reduced motion: `cascade()` is only the cut and `wait()` collapses, so the text beats appear at once and the panel follows (6.5 re-checks this).

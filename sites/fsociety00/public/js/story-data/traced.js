@@ -63,6 +63,18 @@ export const TRACED = {
     line('CONNECTION SEVERED BY REMOTE HOST.', 'warn'),
     run((host) => host.lockInput(false), 'stop listening for the ignored keys'),
     wait(1200),
+    // 6. cascade: everything corrupts and tears away (fx.cascade ends in the cut to black)
+    rain(0.9),
+    gfx('slice'),
+    run((host) => host.cascade(1800), 'corruption cascade, ends in a hard cut to black'),
+    // 7. hard cut: all sound stops at once, the HUD goes, about 1.2 s of black silence
+    run((host) => host.hardCut(1200), 'stop every sound, remove the HUD, hold the silence'),
   ],
   inputLocked: '[input locked // remote host has control]',
+  // 8. the aftermath panel (endings.js showAftermath, after the sequence)
+  aftermath: {
+    label: 'FSOCIETY00 // GAME OVER',
+    title: ['YOU WERE', 'TRACED'],
+    status: 'THEY FOUND YOU.',
+  },
 };

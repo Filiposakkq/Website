@@ -17,6 +17,7 @@ export function createPowerUi({ beginSession, startStory, screen, out, line, wai
   const panel = byId('powerPanel');
   const restart = byId('restartControl');
   const title = byId('powerTitle');
+  const label = panel.querySelector('.power-label');
   const status = byId('powerStatus');
   const bootLog = byId('powerBootLog');
 
@@ -64,6 +65,7 @@ export function createPowerUi({ beginSession, startStory, screen, out, line, wai
     screen.classList.remove('shutdown', 'intrusion');
     screen.style.opacity = '1';
     out.replaceChildren();
+    label.textContent = 'FSOCIETY00 // EMERGENCY SHUTDOWN'; // a game over may have changed it (endings.js showAftermath)
     title.innerHTML = 'RESTORING<br>CONSOLE';
     status.innerHTML = 'LOCAL DISPLAY <span>///</span> LINK INITIALIZATION';
     restart.textContent = '[ REINITIALIZING... ]';

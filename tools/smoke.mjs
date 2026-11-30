@@ -336,6 +336,10 @@ scenarios.push({
     // Phase 6: the TRACED sequence. While the remote host types, a key prints one "input locked" notice.
     await spendHints(page);
     await waitOutput(page, 'INITIATING REMOTE TAKEOVER', 200000);
+    const hudDuring = await page.evaluate(() => ({
+      text: document.querySelector('#hud .num')?.textContent,
+      label: document.querySelector('#hud .lbl')?.textContent,
+    }));
     await page.keyboard.press('x');
     await page.keyboard.press('y');
     await waitOutput(page, '[input locked', 10000);
@@ -348,12 +352,17 @@ scenarios.push({
     if (order.some((pos, i) => pos < 0 || (i > 0 && pos < order[i - 1]))) throw new Error(`TRACED beats missing or out of order: ${order}`);
     const notices = await page.evaluate(() => document.getElementById('output').textContent.split('[input locked').length - 1);
     if (notices !== 1) throw new Error(`expected one input-locked notice, got ${notices}`);
-    const hud = await page.evaluate(() => ({
-      text: document.querySelector('#hud .num')?.textContent,
-      label: document.querySelector('#hud .lbl')?.textContent,
+    if (hudDuring.text !== '00:00' || hudDuring.label !== 'TRACE COMPLETE') {
+      throw new Error(`expired HUD should read 00:00 / TRACE COMPLETE during the sequence, got ${JSON.stringify(hudDuring)}`);
+    }
+    // The hard cut removes the HUD and its vignette; the panel says what happened.
+    const after = await page.evaluate(() => ({
+      huds: document.querySelectorAll('#hud, #traceVignette').length,
+      title: document.getElementById('powerTitle').textContent,
+      screen: document.getElementById('screen').style.opacity,
     }));
-    if (hud.text !== '00:00' || hud.label !== 'TRACE COMPLETE') {
-      throw new Error(`expired HUD should read 00:00 / TRACE COMPLETE, got ${JSON.stringify(hud)}`);
+    if (after.huds !== 0 || after.title !== 'YOU WERETRACED' || after.screen !== '0') {
+      throw new Error(`after the hard cut: ${JSON.stringify(after)}`);
     }
   },
 });
