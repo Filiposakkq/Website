@@ -73,8 +73,13 @@ Update this table in every phase's pull request. Status values: `todo`, `in prog
 | 2 | Audio | merged | 1 | `overhaul/phase-02-audio` | PR #7, squash commit `b0ea8ee` | all rows done, smoke 20/20, audio-lint 0 problems; **not yet listened to**: owner checklist "Phase 2 only" |
 | 3 | Story & boot | merged | 1 | `overhaul/phase-3-story` | PR #10, squash commit `1bbc40d` | all rows 3.1–3.10 done, smoke 21/21, validate-story ok; **not heard/seen**: new boot sounds and length (~38 s est.), phone layout of the new boot; see the handoff report |
 | 4 | Evidence board | merged | 1, 3 (2 optional) | `overhaul/phase-4-evidence` | PR #12, squash commit `c976821` | rows 4.1 to 4.7 done; handoff report in the phase file; owner test on the preview pending (touch, sounds, screen reader, tuning feel) |
+<<<<<<< HEAD
 | 5 | Animations | in review | 1 (3 recommended) | `overhaul/phase-5-animations` | PR (see GitHub), head `b0e6d8b` + docs | rows 5.1–5.8 done, smoke 39/39, `check-animations` 0 offenders (was 74), perf better or equal to baseline; **owner phone test pending** (list in the phase file); `cascade()` waits for phase 6 |
-| 6 | TRACED game over | in review | 1, 2, 3, 5 | `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, owner decision 2026-11-30) | PR (see GitHub), base `overhaul/phase-5-animations` | rows 6.1–6.6 done, smoke 40/40; **owner listening + phone test pending**; reduced-motion pacing to confirm |
+| 6 | TRACED game over | in review | 1, 2, 3, 5 | `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, owner decision 2026-11-30) | PR #17, base `overhaul/phase-5-animations` | rows 6.1–6.6 done, smoke 40/40; **owner listening + phone test pending**; reduced-motion pacing to confirm |
+=======
+| 5 | Animations | in review | 1 (3 recommended) | `overhaul/phase-5-animations` | PR #16, head `b0e6d8b` + docs | rows 5.1–5.8 done, smoke 39/39, `check-animations` 0 offenders (was 74), perf better or equal to baseline; **owner phone test pending** (list in the phase file); `cascade()` waits for phase 6 |
+| 6 | TRACED game over | todo | 1, 2, 3, 5 | `overhaul/phase-6-traced` | | |
+>>>>>>> overhaul/phase-5-animations
 | 7 | Developer panel | todo | 1; best after 2–6 | `overhaul/phase-7-devpanel` | | |
 | 8 | Main site | todo | — (independent) | `overhaul/phase-8-main-site` | | |
 | 9 | Extras & polish | todo | all others | `overhaul/phase-9-polish` | | |
