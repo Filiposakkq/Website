@@ -26,46 +26,46 @@ A reliable test console (localhost and Cloudflare preview URLs only): jump to an
 
 ### 7.1 Focus and structure
 
-- [ ] Convert the panel to a native `<dialog>` + `showModal()` (focus trap, inert background, `Escape` handled natively). Remove the manual overlay and `document` keydown listener. Return focus to the `DEV` trigger on close. Preserve "click outside closes" (listen for a click whose target is the dialog element itself).
-- [ ] The phase 1 terminal focus rule must not steal focus while the dialog is open (it checks `dialog[open]`; verify).
-- [ ] Fonts ≥ 11px in all `.developer-*` CSS; remove the exclusion in `tools/check-fonts.sh` so it lints the whole stylesheet.
+- [x] Convert the panel to a native `<dialog>` + `showModal()` (focus trap, inert background, `Escape` handled natively). Remove the manual overlay and `document` keydown listener. Return focus to the `DEV` trigger on close. Preserve "click outside closes" (listen for a click whose target is the dialog element itself).
+- [x] The phase 1 terminal focus rule must not steal focus while the dialog is open (it checks `dialog[open]`; verify).
+- [x] Fonts ≥ 11px in all `.developer-*` CSS; remove the exclusion in `tools/check-fonts.sh` so it lints the whole stylesheet.
 
 ### 7.2 Scene jumps that really work
 
-- [ ] Every jump button does: `session.abort()` → full DOM/state reset (the same path as the reboot) → start the target scene with the right preconditions (trust route, trace time, evidence state). Define scene entry points in one table (`SCENES = { boot, intro, trust-choice, puzzle, puzzle-watcher, ghost, identity, traced, … }`) next to the story data so adding a scene is one line. Phase 3's engine labels are the natural entry points (`engine.start({ label })`).
-- [ ] Add jumps for the phase 4–6 scenes that exist by then: `trust-choice`, `evidence board open`, `traced` (the TRACED sequence), game over variants.
-- [ ] Stress test: clicking jump buttons rapidly 20 times leaves exactly one live story (assert `session.pending()` is small and stable, no duplicated output, no console errors).
+- [x] Every jump button does: `session.abort()` → full DOM/state reset (the same path as the reboot) → start the target scene with the right preconditions (trust route, trace time, evidence state). Define scene entry points in one table (`SCENES = { boot, intro, trust-choice, puzzle, puzzle-watcher, ghost, identity, traced, … }`) next to the story data so adding a scene is one line. Phase 3's engine labels are the natural entry points (`engine.start({ label })`).
+- [x] Add jumps for the phase 4–6 scenes that exist by then: `trust-choice`, `evidence board open`, `traced` (the TRACED sequence), game over variants.
+- [x] Stress test: clicking jump buttons rapidly 20 times leaves exactly one live story (assert `session.pending()` is small and stable, no duplicated output, no console errors).
 
 ### 7.3 Animation preview in an isolated container
 
-- [ ] A "PLAY ANIMATION" button must not disturb the running game. Provide a **preview stage** inside the panel (a framed box with its own dark background) where each animation plays on sample content: the five glitches (`rgb`, `slice`, `roll`, `invert`, `zoom`), flash, screen tear, ghost interference, the logo reveal, the TRACED cascade, trace HUD states (`calm/warn/critical/expired`), shutdown. Where an effect is inherently full-screen (shutdown, takeover), keep the existing full-screen preview but go through the session so it can be cancelled.
-- [ ] Each preview has Replay and Stop buttons, and a "reduced motion" toggle to see the fallback.
-- [ ] Effects register in one table (`ANIMATIONS = { id, label, description, play(stage, session) }`) shared with phase 5's effect module, so new effects show up automatically.
+- [x] A "PLAY ANIMATION" button must not disturb the running game. Provide a **preview stage** inside the panel (a framed box with its own dark background) where each animation plays on sample content: the five glitches (`rgb`, `slice`, `roll`, `invert`, `zoom`), flash, screen tear, ghost interference, the logo reveal, the TRACED cascade, trace HUD states (`calm/warn/critical/expired`), shutdown. Where an effect is inherently full-screen (shutdown, takeover), keep the existing full-screen preview but go through the session so it can be cancelled.
+- [x] Each preview has Replay and Stop buttons, and a "reduced motion" toggle to see the fallback.
+- [x] Effects register in one table (`ANIMATIONS = { id, label, description, play(stage, session) }`) shared with phase 5's effect module, so new effects show up automatically.
 
 ### 7.4 Sound preview
 
-- [ ] A list of every cue from `audio.list()` (phase 2 registry: name, category, description), grouped by category, with a play button each, a volume slider (dev only, does not change the shipped master), and scene/bed buttons for `setScene(...)` with a visible "now playing bed". Audio needs the context unlocked: the panel's first sound button calls `audio.unlock()` if needed (user gesture is satisfied by the click).
-- [ ] Never log errors for unknown cues; the list comes from the registry.
+- [x] A list of every cue from `audio.list()` (phase 2 registry: name, category, description), grouped by category, with a play button each, a volume slider (dev only, does not change the shipped master), and scene/bed buttons for `setScene(...)` with a visible "now playing bed". Audio needs the context unlocked: the panel's first sound button calls `audio.unlock()` if needed (user gesture is satisfied by the click).
+- [x] Never log errors for unknown cues; the list comes from the registry.
 
 ### 7.5 State inspector
 
-- [ ] A live, read-only view (updates ~4×/s while the panel is open, not when closed) showing: current story stage/label (from the engine), trace time left and speed multiplier, trust route, evidence list with states (phase 4) or discoveries (before phase 4), hints used, failed unlock attempts, current audio scene, skip flags, active session id and pending timers, `quiet-motion`/reduced-motion status, `perf-lite` (phase 5).
-- [ ] Read through an explicit debug accessor exported by modules (e.g. `engine.getState()`, `trace.left()`, `caseFile.snapshot()`), **not** by adding `window.*` globals.
-- [ ] A few safe state setters useful for testing: set trace time, grant all evidence, force trust route. Clearly labeled as dev-only; they must call the same public methods the game uses.
+- [x] A live, read-only view (updates ~4×/s while the panel is open, not when closed) showing: current story stage/label (from the engine), trace time left and speed multiplier, trust route, evidence list with states (phase 4) or discoveries (before phase 4), hints used, failed unlock attempts, current audio scene, skip flags, active session id and pending timers, `quiet-motion`/reduced-motion status, `perf-lite` (phase 5).
+- [x] Read through an explicit debug accessor exported by modules (e.g. `engine.getState()`, `trace.left()`, `caseFile.snapshot()`), **not** by adding `window.*` globals.
+- [x] A few safe state setters useful for testing: set trace time, grant all evidence, force trust route. Clearly labeled as dev-only; they must call the same public methods the game uses.
 
 ### 7.6 Production safety
 
-- [ ] The panel and everything it imports for previews must be inert unless `isLocalDevelopment()`; ideally the heavy preview code is loaded with a dynamic `import()` only on localhost so it is never fetched in production. Add a smoke test that loads the page on a non-local hostname (Playwright `route` rewriting the host, or run the server bound to `127.0.0.2`/a custom `Host` header and test `isLocalDevelopment()` returns false there) and asserts no `DEV` button and no developer modules in the network log.
-- [ ] Keep a label such as "LOCAL / PREVIEW ONLY".
+- [x] The panel and everything it imports for previews must be inert unless `isLocalDevelopment()`; ideally the heavy preview code is loaded with a dynamic `import()` only on localhost so it is never fetched in production. Add a smoke test that loads the page on a non-local hostname (Playwright `route` rewriting the host, or run the server bound to `127.0.0.2`/a custom `Host` header and test `isLocalDevelopment()` returns false there) and asserts no `DEV` button and no developer modules in the network log.
+- [x] Keep a label such as "LOCAL / PREVIEW ONLY".
 
 ### Developer panel hostnames (decided 2026-10-13)
 
 The panel is available on `localhost`, `127.0.0.1`, `[::1]` **and on Cloudflare preview hostnames**, and never on production.
 
-- [ ] Replace the single `isLocalDevelopment()` check with one function (e.g. `isDeveloperHost(hostname)`) that returns true for the local names and for the preview pattern, and false for everything else. Keep the production names `fsociety.filiposakkq.dev` and `filiposakkq.dev` as an explicit deny list that wins over any pattern. Keep the patterns in one constant at the top of the file.
+- [x] Replace the single `isLocalDevelopment()` check with one function (e.g. `isDeveloperHost(hostname)`) that returns true for the local names and for the preview pattern, and false for everything else. Keep the production names `fsociety.filiposakkq.dev` and `filiposakkq.dev` as an explicit deny list that wins over any pattern. Keep the patterns in one constant at the top of the file.
 - [ ] Preview pattern: assumed to be `*.workers.dev` (Cloudflare preview URLs look like `<alias>-<worker>.<account>.workers.dev`). **Unverified: the owner confirms the exact hostname on a real preview and whether the production Workers' own `workers.dev` URLs are enabled** (if they are, the panel would show there too; the owner then disables them or the pattern must be narrower).
-- [ ] The 7.6 smoke test asserts: no `DEV` button and no developer module fetched on the production hostnames and on an unrelated hostname; the button is present on `localhost` and on a hostname matching the preview pattern.
-- [ ] Update the "Do not break" line (`CLAUDE.md`), `owner-test-checklist.md` (DEV button check) and `docs/state/ui-and-css.md` in the same PR.
+- [x] The 7.6 smoke test asserts: no `DEV` button and no developer module fetched on the production hostnames and on an unrelated hostname; the button is present on `localhost` and on a hostname matching the preview pattern.
+- [x] Update the "Do not break" line (`CLAUDE.md`), `owner-test-checklist.md` (DEV button check) and `docs/state/ui-and-css.md` in the same PR.
 - A hostname check is not access control. The panel only jumps scenes (spoilers, no data). If real protection is wanted, put Cloudflare Access on the production Worker; not planned.
 
 ## Out of scope
@@ -74,12 +74,12 @@ Changing gameplay, adding new cues/animations (they belong to their phases; the 
 
 ## Verification
 
-- [ ] Keyboard: open with the DEV button via Enter, Tab cycles only inside the panel, Escape closes, focus returns to the DEV button.
-- [ ] Every jump works from every other state (matrix test: from each scene jump to each scene), no leftover timers.
+- [x] Keyboard: open with the DEV button via Enter, Tab cycles only inside the panel, Escape closes, focus returns to the DEV button.
+- [x] Every jump works from every other state (matrix test: from each scene jump to each scene), no leftover timers.
 - [ ] Every animation preview plays and stops; every cue plays (owner listens).
-- [ ] Inspector values match reality (compare with the game's own HUD).
-- [ ] Production-hostname test passes (no dev code loaded).
-- [ ] `tools/check-fonts.sh` passes on the whole stylesheet; 390×844 screenshot of the panel is usable on a phone.
+- [x] Inspector values match reality (compare with the game's own HUD).
+- [x] Production-hostname test passes (no dev code loaded).
+- [x] `tools/check-fonts.sh` passes on the whole stylesheet; 390×844 screenshot of the panel is usable on a phone.
 
 ## Done when
 
@@ -87,7 +87,7 @@ The panel is a real modal dialog, scene jumps use the cancel-and-restart flow re
 
 ## Carried over from the phase 1 review
 
-- [ ] The DEV `boot` route calls `runStory()` directly, so the ambient-interval cleanup in `startStory`'s `finally` does not run when it ends normally. Route it through `startStory` / the new scene table.
+- [x] The DEV `boot` route calls `runStory()` directly, so the ambient-interval cleanup in `startStory`'s `finally` does not run when it ends normally. Route it through `startStory` / the new scene table.
 
 
 ## Checkpoint log
@@ -100,14 +100,20 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 7.2 Scene jumps via cancel-and-restart | done | 9f556df | `SCENES` + `SCREEN_PREVIEWS` tables in `js/dev/routes.js` (16 entries, loaded with the panel); every route through `beginSession` + `startStory`; Shift+Alt+D over modals; stress smoke |
 | 7.3 Animation preview stage | done | c21f160 | `js/dev/animations.js` `ANIMATIONS` (glitches from `FX_NAMES`/`FX_MS`, flash, static, jitter, warm-up, tear, voice interference, cascade) on a stage in the console; Replay/Stop/reduced toggle; smoke |
 | 7.4 Sound preview | done | c72ca87 | `js/dev/sounds.js`: every `audio.list()` cue/alias by category, scene buttons with NOW PLAYING (`audio.scene()`), preview gain via `play(…, { gain })`; smoke |
-| 7.5 State inspector | done | (this push) | `js/dev/inspector.js`: live state 4x/s while open (engine pointer, trace time/mode/speed, case route, evidence, hints, failed keys, audio scene, skip, session handles, motion, perf-lite); SET TRACE / GRANT EVIDENCE / ROUTE setters; smoke |
-| 7.6 Production safety test | todo | | |
+| 7.5 State inspector | done | 0cdde45 | `js/dev/inspector.js`: live state 4x/s while open (engine pointer, trace time/mode/speed, case route, evidence, hints, failed keys, audio scene, skip, session handles, motion, perf-lite); SET TRACE / GRANT EVIDENCE / ROUTE setters; smoke |
+| 7.6 Production safety test | done | (this push) | `isDeveloperHost()` (local + `*.workers.dev`, production denied first) in one constant; validate-story host table; smoke serves the game as production / unrelated / preview hosts; docs + CLAUDE.md |
 
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 7.5)
+### Resume point (2026-11-30, phase 7 finished)
+
+- Branch `overhaul/phase-7-devpanel`, stacked on `overhaul/phase-6-traced` (PR #17, on PR #16): every row 7.1 to 7.6 is done and pushed, and the PR is open with base `overhaul/phase-6-traced`. After #16 and #17 are merged, merge `main` into this branch and switch the base to `main` (no rebase). Nothing merged; **the owner has not tested phases 5 to 7**. Last green: the 7.6 commit (full smoke, `validate-story`, `check-fonts`, `check-animations`). Nothing half edited.
+- Open for the owner: confirm the real preview hostname matches `*.workers.dev`, and that the production Worker's own `workers.dev` URL is disabled (otherwise the console would show there).
+- Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
+
+### Resume point (2026-11-30, after 7.5) (historical)
 
 - Branch `overhaul/phase-7-devpanel`, stacked on `overhaul/phase-6-traced` (PR #17, on PR #16; nothing merged; the owner has not tested phases 5 to 7). 7.1 to 7.5 done and pushed. Next: **7.6** (`isDeveloperHost(hostname)`: local names + `*.workers.dev`, production names denied first; smoke on fake hostnames via Playwright routes; CLAUDE.md, owner checklist, state docs), then the PR. Last green: the 7.5 commit (full smoke).
 - Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
@@ -170,3 +176,14 @@ Re-verified first: the panel was a JS-built `div.developer-overlay` with a `sect
 - Read through explicit accessors only (no `window.*`): `story.js` now also hands the console `getEngine`, `getTrace`, `getSession`, `getPace`; new read-only accessors `trace.speed()` and (7.4) `audio.scene()`; the rest already existed (`engine.getState()`, `trace.left()/mode()/isRunning()`, `caseFile.snapshot()`, `session.pending()`, `pace.isSkipping()`).
 - **Setters (dev only, the game's own public methods):** SET TRACE (`trace.set(secs)`; this is also how to see every HUD state live: calm, warn ≤ 120, critical < 60, expired at 0), GRANT EVIDENCE (`caseFile.discover()` on every record, which only accepts what that route can find directly, then `caseFile.scan()` for every tier; encrypted records stay locked until decrypted, as in play), ROUTE: UNKNOWN / ROUTE: WATCHER (the `puzzle` / `puzzle-watcher` jumps, the only safe way to change the trust route mid-run).
 - New smoke scenario `desktop: developer state inspector is live and its setters use the game` (TRACE row shows the lethal trace and changes over time, SET TRACE moves the real HUD to 01:30, GRANT EVIDENCE shows unlocked records). The section notes got their own class (`developer-note`) so the stage's status line stays unique.
+
+### 7.6 production safety (done)
+
+- **`developer-menu.js`**: `DEVELOPER_HOSTS` (one constant at the top: `deny` = the production names, `local` = `localhost`, `127.0.0.1`, `[::1]`, `previewSuffix` = `.workers.dev`) and the pure **`isDeveloperHost(hostname)`** (deny list first, case-insensitive, a bare `workers.dev` is not a preview). `isLocalDevelopment()` keeps its name for its two callers and now means "this page's host is a developer host": so the DEV console **and the `?perf=full|lite` override** work on the Cloudflare preview URL too (useful for the owner's perf-lite test), never on production.
+- **Nothing developer-only ships to a production page:** `story.js` imports only the small gate; the console, the routes, the stage, the sounds and the inspector (`js/dev/*`) are fetched by a dynamic `import()` on first use, which can only happen on a developer host.
+- **Tests:** `validate-story.mjs` section "developer hosts" (5 allowed, 11 denied names including lookalikes such as `workers.dev.evil.example` and `evilworkers.dev.example.com`); smoke `desktop: developer console only on local and preview hosts, never on production` serves the game as `fsociety.filiposakkq.dev`, `filiposakkq.dev` and `example.com` (no DEV button, Shift+Alt+D does nothing, no request to `js/dev/`) and as `feature-x-fsociety.example-account.workers.dev` (button, console, dev modules fetched).
+- **Unverified:** the real preview hostname format (assumed `<alias>-<worker>.<account>.workers.dev`) and whether the production Worker's own `*.workers.dev` URL is enabled. A hostname check is not access control (the console only jumps scenes: spoilers, no data).
+
+### Phase 7 summary for the owner
+
+What to try on the preview (after merging, or on this branch's preview URL): the DEV tab (right edge) or Shift+Alt+D opens the console; LIVE STATE at the top; JUMP TO any scene, also from a game-over panel; PLAY ANIMATION (full-screen); PREVIEW STAGE (effects inside the console); SOUND (every cue and scene; this is the easiest way to do the phase 2 listening checklist). It must **not** appear on `fsociety.filiposakkq.dev`.

@@ -14,7 +14,7 @@ node tools/smoke.mjs --jobs=8        # at most 8 scenarios at once (default 14; 
 ```
 
 Starts its own static server on a free port (serving `sites/fsociety00/public` on `127.0.0.1`,
-so the localhost-only DEV panel is available), launches headless Chromium through Playwright,
+so the DEV console is available: it runs on localhost and `*.workers.dev` previews only), launches headless Chromium through Playwright,
 and drives the game. Every scenario fails on any `console.error`, uncaught exception, failed
 request or HTTP status >= 400.
 

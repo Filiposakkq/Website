@@ -1242,5 +1242,16 @@ if (story) {
   expect(!lines.some((row) => /\[?x\]? .*REDACTED/.test(row)) || at(TUNING.traceWindow / 2).reached === TUNING.hops + 1, 'the target stays unmarked until reached');
 }
 
+// ---- where the developer console may run (phase 7.6; owner decision: localhost and *.workers.dev, never production)
+console.log('\ndeveloper hosts');
+{
+  const { isDeveloperHost } = await load('developer-menu.js');
+  const allowed = ['localhost', '127.0.0.1', '[::1]', 'feature-x-fsociety.someone.workers.dev', 'LOCALHOST'];
+  const denied = ['fsociety.filiposakkq.dev', 'filiposakkq.dev', 'www.filiposakkq.dev', 'FSOCIETY.FILIPOSAKKQ.DEV',
+    'example.com', 'workers.dev', '.workers.dev', 'workers.dev.evil.example', 'evilworkers.dev.example.com', '', undefined];
+  for (const host of allowed) expect(isDeveloperHost(host), `allowed: ${host}`);
+  for (const host of denied) expect(!isDeveloperHost(host), `denied: ${host === '' ? '(empty)' : String(host)}`);
+}
+
 console.log(failures ? `\n${failures} problem(s)` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

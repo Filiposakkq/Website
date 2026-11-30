@@ -1602,7 +1602,47 @@ scenarios.push({
   },
 });
 
-// Phase 5.6: ?perf=lite|full (localhost only) forces the adaptive quality mode; lite still plays.
+// Phase 7.6: the game served under other hostnames (Playwright routes them to the local server). Production and an
+// unrelated host get no DEV button and never fetch js/dev/; a Cloudflare preview host gets the console.
+scenarios.push({
+  name: 'desktop: developer console only on local and preview hosts, never on production',
+  contextOptions: DESKTOP,
+  async run({ context, server }) {
+    const local = new URL(server.url);
+    const visit = async (host) => {
+      const page = await context.newPage();
+      const errors = [];
+      const devRequests = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('request', (request) => { if (request.url().includes('/js/dev/')) devRequests.push(request.url()); });
+      await page.route(`https://${host}/**`, async (route) => {
+        const url = new URL(route.request().url());
+        await route.fulfill({ response: await route.fetch({ url: new URL(url.pathname, local).href }) });
+      });
+      await page.goto(`https://${host}/`);
+      await page.click('#initialize');
+      await sleep(1200);
+      const button = await page.evaluate(() => !!document.querySelector('.developer-trigger'));
+      await page.keyboard.press('Shift+Alt+KeyD');
+      await sleep(800);
+      const consoleOpen = await page.evaluate(() => !!document.querySelector('dialog.developer-panel[open]'));
+      await page.close();
+      return { host, button, consoleOpen, devRequests: devRequests.length, errors };
+    };
+    for (const host of ['fsociety.filiposakkq.dev', 'filiposakkq.dev', 'example.com']) {
+      const result = await visit(host);
+      if (result.button || result.consoleOpen || result.devRequests || result.errors.length) {
+        throw new Error(`production/unrelated host must have no developer console: ${JSON.stringify(result)}`);
+      }
+    }
+    const preview = await visit('feature-x-fsociety.example-account.workers.dev');
+    if (!preview.button || !preview.consoleOpen || !preview.devRequests || preview.errors.length) {
+      throw new Error(`a preview host must have the developer console: ${JSON.stringify(preview)}`);
+    }
+  },
+});
+
+// Phase 5.6: ?perf=lite|full (localhost and preview hosts) forces the adaptive quality mode; lite still plays.
 scenarios.push({
   name: 'reduced: ?perf=lite sets body.perf-lite, ?perf=full keeps it off, the story still starts',
   contextOptions: REDUCED,

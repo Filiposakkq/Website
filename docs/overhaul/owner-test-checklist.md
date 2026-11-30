@@ -33,7 +33,8 @@ Portrait first, then once in landscape.
 - [ ] **Reduced motion:** DevTools, Rendering, "Emulate CSS prefers-reduced-motion: reduce"; the game plays with calmer effects.
 - [ ] **Background tab:** switch tabs for a minute and come back; the trace kept running.
 - [ ] **Console:** no red errors during a full playthrough (the intentional `[sdb9]` whisper is expected).
-- [ ] **DEV button:** visible on `localhost` and on the preview URL (once phase 7 has merged; before that only on `localhost`), **never on the live sites** (`filiposakkq.dev`, `fsociety.filiposakkq.dev`).
+- [ ] **DEV button:** visible on `localhost` and on the preview URL (`*.workers.dev`; from phase 7 on, also through Shift+Alt+D), **never on the live sites** (`filiposakkq.dev`, `fsociety.filiposakkq.dev`). Tell me the exact preview hostname you see, and check in Cloudflare that the production Worker's own `workers.dev` URL is turned off (otherwise the console would show there).
+- [ ] **Developer console (phase 7):** LIVE STATE updates; JUMP TO works from anywhere (also from a game-over panel via Shift+Alt+D); the PREVIEW STAGE plays effects inside the console only; SOUND plays every cue (handy for the listening checklist); `?perf=full` / `?perf=lite` on the preview URL switch the quality mode.
 - [ ] **Performance feel:** the rain and the effects stay smooth on your PC; if you have a slow laptop, test there too.
 
 ## Phase 2 only: the audio listening checklist

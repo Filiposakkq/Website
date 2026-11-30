@@ -6,7 +6,7 @@ Valid after: phase 6 (PR #17 on branch `overhaul/phase-6-traced`, stacked on pha
 |---|---|
 | `index.html` | Launch dialog, `#screen`, `#output` (`role="log"`), prompt line, case trigger, shutdown and power panels (native `<dialog>`), `#srAnnouncer` |
 | `styles.css` | All game CSS in one file. One `prefers-reduced-motion` block near the end; `body.quiet-motion` rules. Compliant with "animate only transform/opacity" since phase 5.7 (`node tools/check-animations.mjs` reports 0) |
-| `js/developer-menu.js` | The DEV button and the host gate (today `isLocalDevelopment()`: localhost only; phase 7.6 widens it to preview hostnames). The console itself is `js/dev/panel.js`, a native `<dialog>` loaded with a dynamic `import()` on first use (DEV button, or Shift+Alt+D, which also works over another modal); its scene jumps and previews are the `SCENES` / `SCREEN_PREVIEWS` tables in `js/dev/routes.js` |
+| `js/developer-menu.js` | The DEV button and the host gate: `isDeveloperHost()` / `DEVELOPER_HOSTS` (local names and `*.workers.dev`, production names denied first; `isLocalDevelopment()` = the current page's host). The console itself is `js/dev/panel.js`, a native `<dialog>` loaded with a dynamic `import()` on first use (DEV button, or Shift+Alt+D, which also works over another modal); its scene jumps and previews are the `SCENES` / `SCREEN_PREVIEWS` tables in `js/dev/routes.js` |
 
 Facts that bite:
 - Stacking: `.screen` is `z-index: 2`, the ghost panel layer `3`, trace HUD and skip control `4`. The ghost panel was once under the terminal text (z-index 1).
