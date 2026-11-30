@@ -5,10 +5,12 @@
 // Created by tty.js, which shows it with a pending readCommand and hides it when that settles.
 
 /**
- * @param {{ run: (text: string) => void, fill: (text: string) => void }} actions
+ * @param {{ run: (text: string) => void, fill: (text: string) => void, step: (direction: number) => void,
+ *   enter: () => void, onKeyboard: () => void }} actions  step/enter: the history chips; onKeyboard: the keyboard
+ *   height changed (the terminal scrolls its newest line back into view)
  * @returns {{ show: (chips: object[]) => void, hide: () => void }}
  */
-export function createQuickBar({ run, fill }) {
+export function createQuickBar({ run, fill, step, enter, onKeyboard }) {
   const bar = document.createElement('div');
   bar.id = 'quickbar';
   bar.className = 'quickbar';
@@ -36,13 +38,41 @@ export function createQuickBar({ run, fill }) {
     buttons.forEach((button, index) => { button.tabIndex = index === 0 ? 0 : -1; });
   }
 
+  // History first (phones have no arrow keys): ↑ ↓ recall a command into the prompt, ⏎ runs what is there.
+  function historyChips() {
+    return [['↑', 'Previous command', () => step(-1)], ['↓', 'Next command', () => step(1)], ['⏎', 'Run the prompt', enter]]
+      .map(([label, name, onPick]) => {
+        const button = chip(label, onPick);
+        button.setAttribute('aria-label', name);
+        button.classList.add('quickbar-chip--key');
+        return button;
+      });
+  }
+
   function top() {
-    render(chips.map((entry) => chip(entry.args ? `${entry.label} ▸` : entry.label, () => {
+    render([...historyChips(), ...chips.map((entry) => chip(entry.args ? `${entry.label} ▸` : entry.label, () => {
       if (entry.fill) fill(`${entry.text} `);
       else if (entry.args) args(entry);
       else run(entry.text);
-    })));
+    }))]);
   }
+
+  // The on-screen keyboard (phase 9.2): the visual viewport shrinks while the layout viewport may not (iOS, Chrome on
+  // Android by default), so a `bottom: 0` bar would sit behind the keyboard. Lift it by the covered height and give
+  // the screen the same extra room (--keyboard). Only a real height change re-scrolls, so it never fights the
+  // player's own scrolling.
+  const viewport = window.visualViewport;
+  let covered = 0;
+  function place() {
+    const now = viewport ? Math.max(0, Math.round(innerHeight - viewport.height - viewport.offsetTop)) : 0;
+    if (now === covered) return;
+    covered = now;
+    bar.style.transform = covered ? `translateY(-${covered}px)` : '';
+    document.body.style.setProperty('--keyboard', `${covered}px`);
+    onKeyboard();
+  }
+  viewport?.addEventListener('resize', place);
+  viewport?.addEventListener('scroll', place);
 
   function args(entry) {
     const values = entry.args();

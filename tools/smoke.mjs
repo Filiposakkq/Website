@@ -1678,6 +1678,30 @@ scenarios.push({
     if (typed !== 'unlock ') throw new Error(`unlock chip should only fill the prompt, got "${typed}"`);
     const everything = [...top, ...row].join(' ').toLowerCase();
     if (/ghost|shell|1337/.test(everything.replace('ghost.sh', ''))) throw new Error(`a chip shows a key part: ${everything}`);
+    // Phase 9.2: ↑ recalls the last command (it replaces the half-typed unlock), ⏎ runs it.
+    await page.locator('#quickbar [aria-label="Previous command"]').click();
+    if ((await page.inputValue('.tty-input')) !== 'source map') throw new Error(`↑ should recall "source map", got "${await page.inputValue('.tty-input')}"`);
+    await page.locator('#quickbar [aria-label="Run the prompt"]').click();
+    await page.waitForFunction(() => document.getElementById('output').textContent.split('SOURCE MAP :: /page').length === 3);
+  },
+});
+
+// Phase 9.2: the terminal keeps a command history (ArrowUp / ArrowDown).
+scenarios.push({
+  name: 'reduced: ArrowUp and ArrowDown walk the command history',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    await sendCommand(page, 'ls');
+    await sendCommand(page, 'help');
+    const input = page.locator('.tty-input');
+    await input.press('ArrowUp');
+    await input.press('ArrowUp');
+    if ((await input.inputValue()) !== 'ls') throw new Error(`two ArrowUps should give "ls", got "${await input.inputValue()}"`);
+    await input.press('ArrowDown');
+    if ((await input.inputValue()) !== 'help') throw new Error(`ArrowDown should give "help", got "${await input.inputValue()}"`);
+    await input.press('ArrowDown');
+    if ((await input.inputValue()) !== '') throw new Error('past the newest command the prompt should be empty');
   },
 });
 

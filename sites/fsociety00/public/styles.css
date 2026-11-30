@@ -2301,9 +2301,19 @@ body.perf-lite .elliot-echo img { mix-blend-mode: normal; filter: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .quickbar-chip:active { background: #0b2a14; }
+.quickbar-chip--key { padding: 0 10px; color: #8fd9a0; } /* the history chips: ↑ ↓ ⏎ */
 .quickbar-chip:focus-visible { outline: 2px solid #8bffa1; outline-offset: -2px; }
-/* the newest line and the prompt stay above the bar */
-body.quickbar-visible .screen { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+/* the newest line and the prompt stay above the bar (and above the on-screen keyboard: --keyboard, set by quickbar.js) */
+body.quickbar-visible .screen { padding-bottom: calc(72px + var(--keyboard, 0px) + env(safe-area-inset-bottom)); }
+
+/* Touch targets (phase 9.2): at least 44 x 44 px on touch screens; measured at 360x740 (the trust cards, the board's
+   CLOSE, rows and map controls were 36 to 40 px). The terminal input is small, but a tap anywhere in the terminal
+   focuses it (tty.js). */
+@media (pointer: coarse) {
+  .choice, .case-close, .case-action, .case-row, .case-map-control { min-height: 44px; }
+  .case-map-control { min-width: 44px; }
+  #promptLine { min-height: 44px; } /* the invisible input covers the prompt line: this is its tap target */
+}
 
 /* Reduced motion: the single block for the whole file (phases 5 and 6 append here). */
 @media (prefers-reduced-motion: reduce) {

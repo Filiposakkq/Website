@@ -23,7 +23,17 @@ export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {},
   const tty = { resolve: null };
   let input = null;
   let typed = null;
-  const bar = quickBar ? createQuickBar({ run: (text) => submitText(text), fill: (text) => fill(text) }) : null;
+  // Command history (phase 9.2): bash-like, for the page's lifetime; ArrowUp/ArrowDown, or the bar's ↑ ↓ chips.
+  const MAX_HISTORY = 50;
+  let history = [];
+  let historyAt = 0;
+  const bar = quickBar ? createQuickBar({
+    run: (text) => submitText(text),
+    fill: (text) => fill(text),
+    step: (direction) => historyStep(direction),
+    enter: () => submitText(input?.value ?? ''),
+    onKeyboard: () => scroll(),
+  }) : null;
 
   function init() {
     if (input) return;
@@ -54,6 +64,11 @@ export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {},
       const shortcut = event.ctrlKey || event.metaKey || event.altKey; // Ctrl+C, Cmd+V ... are not typing
       if (!event.repeat && !shortcut && (event.key.length === 1 || event.key === 'Backspace' || event.key === 'Enter')) {
         onKeyPress(event.key);
+      }
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        historyStep(event.key === 'ArrowUp' ? -1 : 1);
+        return;
       }
       if (event.key !== 'Enter') return;
       event.preventDefault();
@@ -112,6 +127,8 @@ export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {},
   function submit() {
     if (!tty.resolve) return;
     const value = input.value;
+    if (value.trim()) history = [...history.filter((item) => item !== value.trim()), value.trim()].slice(-MAX_HISTORY);
+    historyAt = history.length;
     input.value = '';
     typed.textContent = '';
     const resolve = tty.resolve;
@@ -133,6 +150,16 @@ export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {},
     const resolve = tty.resolve;
     tty.resolve = null;
     resolve(null);
+  }
+
+  /** Recalls an older (-1) or newer (+1) command into the prompt without running it; past the newest it empties. */
+  function historyStep(direction) {
+    if (!input || !history.length) return;
+    historyAt = Math.max(0, Math.min(history.length, historyAt + direction));
+    const value = history[historyAt] ?? '';
+    input.value = value;
+    typed.textContent = value;
+    scroll();
   }
 
   /** Runs a line as if typed and submitted (the quick-action bar). False when no command is awaited. */
@@ -161,5 +188,5 @@ export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {},
     if (input) input.blur();
   }
 
-  return { readCommand, abort, close, submitText, fill };
+  return { readCommand, abort, close, submitText, fill, historyStep, history: () => [...history] };
 }

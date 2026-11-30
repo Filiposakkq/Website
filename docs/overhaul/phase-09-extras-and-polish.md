@@ -68,8 +68,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 | Step | Status | Commit | Notes |
 |---|---|---|---|
-| 9.1 Quick-action bar (extra 4) | done | (this push) | `js/quickbar.js` + `registry.chips(env)`; chips run through the terminal, argument rows for cat/dump/decrypt, `unlock` only fills; touch devices or `?quickbar=1` on dev hosts; smoke |
-| 9.2 Virtual keyboard handling, touch targets, command history | todo | | |
+| 9.1 Quick-action bar (extra 4) | done | 3203f57 | `js/quickbar.js` + `registry.chips(env)`; chips run through the terminal, argument rows for cat/dump/decrypt, `unlock` only fills; touch devices or `?quickbar=1` on dev hosts; smoke |
+| 9.2 Virtual keyboard handling, touch targets, command history | done | (this push) | `visualViewport` lifts the bar above the keyboard (`--keyboard`); every game control ≥ 44 px on touch (audited at 360x740); ↑/↓ history + ↑ ↓ ⏎ chips; smoke |
 | 9.3 Source viewer (extra 5) | todo | | |
 | 9.4 Hidden clues | todo | | |
 | 9.5 Full regression + cross-browser | todo | | |
@@ -80,7 +80,12 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 9.1)
+### Resume point (2026-11-30, after 9.2)
+
+- Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, stacked on `overhaul/phase-7-devpanel` (PR #18, on #17, on #16; nothing merged; the owner has not tested phases 5 to 7). The owner works on the main site in `E:\Website` at the same time: stay in the worktree. 9.1 and 9.2 done and pushed. Next: **9.3** (the `source <file>` pager: real source, line numbers, tint, redaction of key parts until found, no leak in the DOM). Last green: the 9.2 commit (full smoke).
+- Local setup: see "Working locally" in the master README.
+
+### Resume point (2026-11-30, after 9.1) (historical)
 
 - Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, **stacked on `overhaul/phase-7-devpanel`** (PR #18, on #17, on #16; nothing merged; the owner has not tested phases 5 to 7). The owner works on the main site in `E:\Website` at the same time: stay in the worktree. 9.1 done and pushed. Next: **9.2** (`visualViewport` keyboard handling, touch targets, command history with ↑/↓ and buttons). Last green: the 9.1 commit (full smoke).
 - Phase 9 depends on every phase being merged, including phase 8 (main site, not done): 9.5–9.7's "everything merged" parts wait for the owner.
@@ -95,3 +100,10 @@ Re-verified first: the registry (`js/commands.js`) already knows which commands 
 - **`tty.js`** owns it: `readCommand({ chips })` shows the bar while the command is awaited and every settle (submit, abort, session abort, close) hides it, so a reboot or game over leaves no bar. New `submitText(text)` and `fill(text)`. `story.js` turns it on for `(pointer: coarse)` devices, or with `?quickbar=1` on developer hosts (desktop testing); its session wrapper now passes `readCommand` options through.
 - **CSS** `.quickbar`: fixed to the bottom, one row that scrolls sideways itself (the page never does: `scrollWidth` 390 at 390 px), chips 44 px tall, 14 px text; `body.quickbar-visible .screen` keeps the prompt above it. Keyboard-aware positioning is 9.2.
 - New smoke scenarios `mobile: quick-action bar runs commands, offers arguments, never the key` and `desktop: no quick-action bar without a touch screen`. Screenshot checked at 390x844. **Unverified on a real phone.**
+
+### 9.2 keyboard, touch targets, history (done)
+
+- **On-screen keyboard:** `quickbar.js` follows `visualViewport` (`resize`, `scroll`): the covered height (`innerHeight - visualViewport.height - offsetTop`) lifts the bar with a `translateY` and is written to `body --keyboard`, which `body.quickbar-visible .screen` adds to its bottom padding, and the terminal scrolls its newest line back into view. Only a real change of the covered height does that, so it never fights the player's own scrolling. **Unverified:** a headless browser has no on-screen keyboard; the owner must check it on a phone (iOS Safari and Chrome on Android behave differently).
+- **Touch targets:** a Playwright audit at 360x740 with a touch screen listed every game control under 44 px: the trust cards (36), the board's CLOSE (40), its evidence rows (36), its map controls (40) and the prompt line (23, the invisible input covers it). A `@media (pointer: coarse)` block makes all of them at least 44 px; the desktop look is unchanged. Re-audit: launch, trust choice, puzzle and board all clean; no horizontal page scroll at 360 px. Fonts were already ≥ 11 px.
+- **Command history** (`tty.js`; the main terminal had none, only the board's command line): ArrowUp / ArrowDown, bash-like, deduplicated, 50 entries, kept for the page's lifetime; `historyStep(±1)` and `history()` on the terminal. The quick bar starts with **↑ ↓ ⏎** chips (aria-labels "Previous command", "Next command", "Run the prompt"): the arrows recall a command into the prompt without opening the keyboard, ⏎ runs it. (No swipe gesture: two buttons do the same and are discoverable.)
+- New smoke scenario `reduced: ArrowUp and ArrowDown walk the command history`; the phone scenario now also recalls with ↑ and runs with ⏎.
