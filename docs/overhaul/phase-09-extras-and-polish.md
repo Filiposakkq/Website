@@ -70,8 +70,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 |---|---|---|---|
 | 9.1 Quick-action bar (extra 4) | done | 3203f57 | `js/quickbar.js` + `registry.chips(env)`; chips run through the terminal, argument rows for cat/dump/decrypt, `unlock` only fills; touch devices or `?quickbar=1` on dev hosts; smoke |
 | 9.2 Virtual keyboard handling, touch targets, command history | done | 82992e3 | `visualViewport` lifts the bar above the keyboard (`--keyboard`); every game control ≥ 44 px on touch (audited at 360x740); ↑/↓ history + ↑ ↓ ⏎ chips; smoke |
-| 9.3 Source viewer (extra 5) | done | (this push) | `source <file>` pager (`js/source-viewer.js`): real source, line numbers, tint; key values redacted before the DOM until found; closes on q/Esc/[CLOSE], abort, trace end; validate-story + smoke |
-| 9.4 Hidden clues | todo | | |
+| 9.3 Source viewer (extra 5) | done | 824fd39 | `source <file>` pager (`js/source-viewer.js`): real source, line numbers, tint; key values redacted before the DOM until found; closes on q/Esc/[CLOSE], abort, trace end; validate-story + smoke |
+| 9.4 Hidden clues | done | (this push) | three [!] margin notes (index.html, styles.css, js/source.js) → SIGNAL records e20–e22 via the viewer; fixed a 9.3 leak (the styles.css comment named the second key part); stricter leak checks; story bible updated (also the phase 6 ending) |
 | 9.5 Full regression + cross-browser | todo | | |
 | 9.6 Accessibility audit + edge cases | todo | | |
 | 9.7 README/docs update + cleanup + deploy check | todo | | |
@@ -80,7 +80,12 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 9.3)
+### Resume point (2026-11-30, after 9.4)
+
+- Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, stacked on `overhaul/phase-7-devpanel` (PR #18, on #17, on #16; nothing merged; the owner has not tested phases 5 to 7). The owner works on the main site in `E:\Website` at the same time: stay in the worktree. 9.1 to 9.4 done and pushed. Next: **9.5** full regression (desktop, 390x844, 360x740, reduced motion; Firefox/WebKit need a download: ask the owner first, install on E:), then 9.6 (accessibility audit, `axe-core` needs a download too; edge cases) and 9.7 (README/docs, cleanup, deploy check with the owner). Phase 9's "every phase merged" parts wait for the owner. Last green: the 9.4 commit (full smoke).
+- Local setup: see "Working locally" in the master README.
+
+### Resume point (2026-11-30, after 9.3) (historical)
 
 - Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, stacked on `overhaul/phase-7-devpanel` (PR #18, on #17, on #16; nothing merged; the owner has not tested phases 5 to 7). The owner works on the main site in `E:\Website` at the same time: stay in the worktree. 9.1 to 9.3 done and pushed. Next: **9.4** (hidden clues in the page source: short in-story comments marked [!] by the viewer, feeding new INTEL/SIGNAL evidence; must not disturb `getLevel01Key()` or the `cat` clue regexes). Last green: the 9.3 commit (full smoke).
 - Local setup: see "Working locally" in the master README.
@@ -123,3 +128,10 @@ Re-verified first: `source` with no argument printed how to inspect the page, `s
 - **A bug found by the test and fixed:** a viewer closed by a developer jump resolved its promise, so the aborted run's shell loop went on and called `readCommand` again, competing with the new run's prompt for the same input (the next command vanished). The `source` command now calls `session.throwIfAborted()` after the viewer closes.
 - **Tests:** `validate-story.mjs` "source viewer" (on the real files: every redaction rule still matches, the redacted text contains no key value, lengths are kept, tinting is lossless on every line); smoke `reduced: source viewer redacts until found, never leaks, closes on Esc, abort and trace end` (no key value in the viewer's DOM text for all three files before discovery, the found layer is shown after `cat page/index.html`, [CLOSE], a developer jump, and the trace running out with the TRACED sequence starting).
 - **Not done:** the plan's "scroll by touch/wheel/keys" is the browser's own scrolling of the focused region (arrow keys, Page Up/Down, wheel, touch); there is no separate plain-text copy for screen readers because the viewer's text already is plain text in reading order (numbers are hidden from them).
+
+### 9.4 hidden clues (done)
+
+- **Three margin notes**, comments marked `[!]` in the real page files, placed away from the key lines (the `cat` clue regexes and `getLevel01Key()` are untouched; the full smoke still wins the game): `index.html` (after `<title>`) "the list was not written to be read. it was written to be forgotten.", `styles.css` (top) "4096 rows erased. one is still pending.", `js/source.js` (top) "every name on the list was a session once. so is yours." Lore only: the erased list and record 4097 (story bible sections 2, 4, 5), no key part, no author. **Wording is a draft for the owner to approve.**
+- **New evidence** (`story-data/evidence.js`): SIGNAL records `margin-markup` (e20), `margin-style` (e21), `margin-script` (e22), group MARGIN NOTE, `found: 'cat'` (a command reads them), linked to their page layer and to the erased list, placed at free map spots. `LEVEL01_SOURCE_FILES[...].margin` names each; `source <file>` discovers it the first time it shows a file containing `MARGIN_MARK` (`[!]`) and prints `[!] margin note found: added to the case file`. The viewer highlights those lines (`.source-clue`, amber). `cat page/...` still prints only the key lines, so the notes are a reward for using the viewer.
+- **A leak in 9.3, found here and fixed:** `styles.css` also has the comment `sdb9 :: layer 2/3 :: …` naming the second key part, and 9.3's rules only redacted the custom property's value, so the viewer showed it before the layer was found. The tests had passed because they only looked for the quoted value. Now a second rule redacts that comment, `validate-story.mjs` fails if any line mentioning `sdb9` still shows a key value after redaction, and the smoke checks both forms for every file (it also checks each margin note is marked and found exactly once).
+- **Story bible:** the margin notes are recorded (section 4), the case file list mentions e10 to e22, and the failed-endings entry now describes phase 6's TRACED sequence and the shared panel (phase 6 had left the old "SIGNAL LOCATED" text there).

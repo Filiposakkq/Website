@@ -1,3 +1,4 @@
+// [!] every name on the list was a session once. so is yours.
 export const sourcePartThree = String.fromCharCode(49, 51, 51, 55);
 
 export function whisperSourcePart() {

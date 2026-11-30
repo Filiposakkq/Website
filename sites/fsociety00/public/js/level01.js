@@ -10,7 +10,7 @@ import { TRACE, CASE } from './story-data/constants.js';
 import { SYSTEM_FILES } from './story-data/system.js';
 import {
   LEVEL01_HINTS, LEVEL01_FILES, LEVEL01_FILE_ROUTE, LEVEL01_FILE_EVIDENCE, LEVEL01_LS, LEVEL01_SOURCE_FILES,
-  LEVEL01_SOURCE_MAP,
+  LEVEL01_SOURCE_MAP, MARGIN_MARK,
 } from './story-data/level01.js';
 
 export const level01Hints = LEVEL01_HINTS;
@@ -242,6 +242,10 @@ export function createLevel01(ctx) {
         session.throwIfAborted();
         const text = discovered(file.evidence) ? raw : redact(raw, file.redact);
         line(`[viewer] ${name} :: q or Esc closes it`, 'dim');
+        // phase 9.4: a margin note ([!]) in the file is new evidence the first time the viewer shows it
+        if (file.margin && raw.includes(MARGIN_MARK) && caseFile.discover(file.margin, `found in the source viewer (${name})`)) {
+          line(`${MARGIN_MARK} margin note found: added to the case file`, 'ok');
+        }
         env.play.viewer = new AbortController(); // the trace running out closes it (trace.onEnd)
         await openSourceViewer({ name, text, session, signal: env.play.viewer.signal });
         env.play.viewer = null;

@@ -1695,16 +1695,25 @@ scenarios.push({
   async run({ page }) {
     await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
     const viewerText = () => page.evaluate(() => document.querySelector('.source-viewer')?.textContent ?? null);
-    const leaks = { 'index.html': 'content="ghost"', 'styles.css': '"shell"', 'js/source.js': '49, 51, 51, 55' };
-    for (const [file, secret] of Object.entries(leaks)) {
+    const leaks = {
+      'index.html': ['content="ghost"', 'layer 1/3 :: ghost'],
+      'styles.css': ['"shell"', 'layer 2/3 :: shell'],
+      'js/source.js': ['49, 51, 51, 55'],
+    };
+    for (const [file, secrets] of Object.entries(leaks)) {
       await sendCommand(page, `source ${file}`);
       await page.waitForSelector('.source-viewer .source-body[role="region"]');
       const text = await viewerText();
-      if (text.includes(secret) || !text.includes('█')) throw new Error(`${file}: the viewer leaked or did not redact (${secret})`);
+      const leaked = secrets.filter((secret) => text.includes(secret));
+      if (leaked.length || !text.includes('█')) throw new Error(`${file}: the viewer leaked or did not redact (${leaked.join(', ')})`);
+      // phase 9.4: the margin note is marked and added to the case file
+      if (!(await page.evaluate(() => !!document.querySelector('.source-viewer .source-clue')))) throw new Error(`${file}: no [!] margin note`);
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.querySelector('.source-viewer'));
       await waitShown(page, '#promptLine');
     }
+    const notes = await page.evaluate(() => document.getElementById('output').textContent.split('[!] margin note found').length - 1);
+    if (notes !== 3) throw new Error(`each of the three margin notes should be found once, got ${notes}`);
     await sendCommand(page, 'cat page/index.html'); // the original path finds layer 1
     await sendCommand(page, 'source index.html');
     await page.waitForSelector('.source-viewer');

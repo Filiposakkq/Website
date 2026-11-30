@@ -1,3 +1,4 @@
+/* [!] 4096 rows erased. one is still pending. */
 :root {
   --bg: #000;
   --fg: #33ff66;
@@ -2359,6 +2360,9 @@ body.quickbar-visible .screen { padding-bottom: calc(72px + var(--keyboard, 0px)
 .src-tag, .src-key { color: #c7ffd3; }
 .src-attr, .src-prop { color: #ffc36a; }
 .src-redacted { background: #c8e9ce; color: #c8e9ce; } /* a solid bar; the text under it is only █ anyway */
+/* a margin note marked [!] (phase 9.4): amber, like the HUD's pending look; #ffc36a on black is 11.8:1 */
+.source-clue { background: rgba(255, 195, 106, 0.1); box-shadow: inset 3px 0 #ffc36a; }
+.source-clue .src-comment { color: #ffc36a; }
 
 /* Touch targets (phase 9.2): at least 44 x 44 px on touch screens; measured at 360x740 (the trust cards, the board's
    CLOSE, rows and map controls were 36 to 40 px). The terminal input is small, but a tap anywhere in the terminal

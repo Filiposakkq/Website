@@ -74,12 +74,14 @@ export const LEVEL01_LS = {
  */
 export const LEVEL01_SOURCE_FILES = {
   'page/index.html': { path: '../index.html', clue: /sdb9-part-one|sdb9 :: layer 1\/3/, evidence: 'page-markup',
-    redact: [/(sdb9-part-one" content=")([^"]+)/g, /(sdb9 :: layer 1\/3 :: )(\S+)/g] },
+    redact: [/(sdb9-part-one" content=")([^"]+)/g, /(sdb9 :: layer 1\/3 :: )(\S+)/g], margin: 'margin-markup' },
   'page/styles.css': { path: '../styles.css', clue: /--sdb9-part-two/, evidence: 'page-style',
-    redact: [/(--sdb9-part-two:\s*")([^"]+)/g] },
+    redact: [/(--sdb9-part-two:\s*")([^"]+)/g, /(sdb9 :: layer 2\/3 :: )([^\s*]+)/g], margin: 'margin-style' },
   'page/js/source.js': { path: './source.js', clue: /sourcePartThree/, evidence: 'page-script',
-    redact: [/(fromCharCode\()([^)]+)/g] },
+    redact: [/(fromCharCode\()([^)]+)/g], margin: 'margin-script' },
 };
+/** `margin` (phase 9.4): the evidence a comment marked with this in the file adds when the viewer opens it. */
+export const MARGIN_MARK = '[!]';
 
 export const LEVEL01_SOURCE_MAP = [
   'SOURCE MAP :: /page',

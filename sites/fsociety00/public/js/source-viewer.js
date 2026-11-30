@@ -71,7 +71,7 @@ export function openSourceViewer({ name, text, session, signal, returnFocus = ()
   const fragment = document.createDocumentFragment();
   lines.forEach((source, index) => {
     const row = document.createElement('div');
-    row.className = 'source-line';
+    row.className = source.includes('[!]') ? 'source-line source-clue' : 'source-line'; // a margin note (phase 9.4)
     const number = document.createElement('span');
     number.className = 'source-number';
     number.setAttribute('aria-hidden', 'true');
