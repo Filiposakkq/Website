@@ -101,7 +101,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 7.3 Animation preview stage | done | c21f160 | `js/dev/animations.js` `ANIMATIONS` (glitches from `FX_NAMES`/`FX_MS`, flash, static, jitter, warm-up, tear, voice interference, cascade) on a stage in the console; Replay/Stop/reduced toggle; smoke |
 | 7.4 Sound preview | done | c72ca87 | `js/dev/sounds.js`: every `audio.list()` cue/alias by category, scene buttons with NOW PLAYING (`audio.scene()`), preview gain via `play(…, { gain })`; smoke |
 | 7.5 State inspector | done | 0cdde45 | `js/dev/inspector.js`: live state 4x/s while open (engine pointer, trace time/mode/speed, case route, evidence, hints, failed keys, audio scene, skip, session handles, motion, perf-lite); SET TRACE / GRANT EVIDENCE / ROUTE setters; smoke |
-| 7.6 Production safety test | done | (this push) | `isDeveloperHost()` (local + `*.workers.dev`, production denied first) in one constant; validate-story host table; smoke serves the game as production / unrelated / preview hosts; docs + CLAUDE.md |
+| 7.6 Production safety test | done | b8ad80d | `isDeveloperHost()` (local + `*.workers.dev`, production denied first) in one constant; validate-story host table; smoke serves the game as production / unrelated / preview hosts; docs + CLAUDE.md |
 
 ## Implementation notes
 

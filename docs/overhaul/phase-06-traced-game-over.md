@@ -116,7 +116,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 6.3 Cascade, hard cut, aftermath panel | done | c7a82b7 | `fx.cascade` → `hardCut` (stopAll, HUD + vignette removed, 1.2 s black silence) → power panel as GAME OVER // YOU WERE TRACED; smoke expiry 2/2 |
 | 6.4 Shared panel for all failure reasons + stats | done | fde3aa5 | every reason ends in `showAftermath` with its headline + stats (route, evidence read / lost, hints, time survived); `aftermathStats` tested in validate-story; full smoke |
 | 6.5 Skip after first view + reduced-motion version | done | b6339a3 | `HOLD TO SKIP SEQUENCE` from the 2nd showing in a page; reduced motion keeps the game-wide rule (pauses collapse), no cascade; smoke 40/40 |
-| 6.6 Safety test + audio-cues.md | done | (this push) | identity/address safety test in validate-story (with self-test); audio-cues.md; 390x844 shots of every beat; 5 reboot rounds clean; full smoke 40/40 |
+| 6.6 Safety test + audio-cues.md | done | 6c6552a | identity/address safety test in validate-story (with self-test); audio-cues.md; 390x844 shots of every beat; 5 reboot rounds clean; full smoke 40/40 |
 
 ## Implementation notes
 
