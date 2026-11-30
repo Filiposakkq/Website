@@ -5,6 +5,7 @@
 import { SCENES, SCREEN_PREVIEWS, createDeveloperRoutes } from './routes.js';
 import { ANIMATIONS } from './animations.js';
 import { buildSoundSection } from './sounds.js';
+import { buildInspector } from './inspector.js';
 
 const GROUPS = [['JUMP TO', SCENES], ['PLAY ANIMATION', SCREEN_PREVIEWS]];
 
@@ -125,8 +126,10 @@ export function openDeveloperPanel({ trigger, deps }) {
       dialog.close();
     };
     const stage = buildStage();
+    const inspector = buildInspector(deps, (id) => { close(id); onAction(id); }, el);
     dialog.addEventListener('close', () => {
       stage.stop();
+      inspector.stop();
       dialog.remove();
       trigger.focus();
       resolve(result);
@@ -140,6 +143,7 @@ export function openDeveloperPanel({ trigger, deps }) {
     });
 
     const list = el('div', 'developer-groups');
+    list.appendChild(inspector.section);
     for (const [groupName, actions] of GROUPS) {
       const group = el('section', 'developer-group');
       const buttons = el('div', 'developer-actions');

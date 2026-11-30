@@ -11,7 +11,7 @@ import { SCENES } from '../audio/patches.js';
  */
 export function buildSoundSection(audio, el) {
   const section = el('section', 'developer-group developer-sounds');
-  const nowPlaying = el('p', 'developer-stage-status');
+  const nowPlaying = el('p', 'developer-note');
   nowPlaying.setAttribute('aria-live', 'polite');
   const showScene = () => { nowPlaying.textContent = `NOW PLAYING: ${audio.scene()}`; };
   showScene();

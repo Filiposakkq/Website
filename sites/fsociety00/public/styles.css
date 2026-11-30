@@ -1284,7 +1284,7 @@ body.quiet-motion .case-panel.is-opening, body.quiet-motion .case-panel.is-openi
 }
 .developer-stage .screen { min-height: 0; height: 100%; padding: 10px 12px; font-size: 14px; }
 .developer-stage .fx-layer, .developer-stage .noise-layer { position: absolute; }
-.developer-stage-status { margin: 6px 0 0; color: #78a985; font-size: 11px; }
+.developer-stage-status, .developer-note { margin: 6px 0 0; color: #78a985; font-size: 11px; }
 .developer-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .developer-chip {
   min-height: 36px;
@@ -1298,6 +1298,18 @@ body.quiet-motion .case-panel.is-opening, body.quiet-motion .case-panel.is-openi
 }
 .developer-chip:hover, .developer-chip:focus-visible { outline: 1px solid #88ff9e; color: #e1ffe7; }
 .developer-toggle { display: inline-flex; align-items: center; gap: 6px; color: #a8ffba; font-size: 11px; cursor: pointer; }
+/* the state inspector (js/dev/inspector.js, phase 7.5) */
+.developer-state {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 12px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.developer-state dt { color: #78a985; letter-spacing: 0.08em; }
+.developer-state dd { margin: 0; color: #e1ffe7; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.developer-number { width: 80px; min-height: 36px; padding: 4px 8px; border: 1px solid rgba(51, 255, 102, 0.3); background: #000; color: #e1ffe7; font: inherit; font-size: 12px; }
 /* the sound preview (js/dev/sounds.js, phase 7.4): one collapsible list per cue category */
 .developer-gain { width: 140px; accent-color: #62e984; }
 .developer-cues { margin-top: 8px; }

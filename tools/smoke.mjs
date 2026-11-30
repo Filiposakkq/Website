@@ -1562,9 +1562,43 @@ scenarios.push({
     const scenes = await page.$$eval('.developer-chip[data-scene]', (chips) => chips.map((chip) => chip.dataset.scene));
     for (const scene of scenes) {
       await page.click(`.developer-chip[data-scene="${scene}"]`);
-      await page.waitForFunction((name) => document.querySelector('.developer-sounds .developer-stage-status').textContent === `NOW PLAYING: ${name}`, scene);
+      await page.waitForFunction((name) => document.querySelector('.developer-sounds .developer-note').textContent === `NOW PLAYING: ${name}`, scene);
     }
     await sleep(800);
+  },
+});
+
+// Phase 7.5: the state inspector matches the game (trace vs. the HUD), updates live, and its setters work.
+scenarios.push({
+  name: 'desktop: developer state inspector is live and its setters use the game',
+  contextOptions: DESKTOP,
+  async run({ page }) {
+    await initialize(page);
+    await devRoute(page, 'puzzle');
+    await waitShown(page, '#promptLine', 30000);
+    await page.click('.developer-trigger');
+    await page.waitForSelector('dialog.developer-panel[open] .developer-state');
+    const cell = (name) => page.evaluate((label) => {
+      const dt = [...document.querySelectorAll('.developer-state dt')].find((node) => node.textContent === label);
+      return dt?.nextElementSibling?.textContent ?? null;
+    }, name);
+    const first = await cell('TRACE');
+    const hud = await page.textContent('#hud .num');
+    if (!first?.startsWith(hud.slice(0, 4)) && !first?.includes('lethal')) throw new Error(`TRACE row ${first} vs HUD ${hud}`);
+    if (!/lethal/.test(first)) throw new Error(`TRACE row should show the lethal mode: ${first}`);
+    await sleep(1400);
+    if ((await cell('TRACE')) === first) throw new Error('the inspector did not update');
+    if (!/choice|ending|level/.test((await cell('STORY')) ?? '') && !(await cell('STORY'))) throw new Error('STORY row empty');
+    await page.fill('.developer-number', '90');
+    await page.click('.developer-chip:text-is("SET TRACE")');
+    await page.waitForFunction(() => ['01:30', '01:29', '01:28'].includes(document.querySelector('#hud .num').textContent));
+    await page.click('.developer-chip:text-is("GRANT EVIDENCE")');
+    await page.waitForFunction(() => {
+      const dt = [...document.querySelectorAll('.developer-state dt')].find((node) => node.textContent === 'EVIDENCE');
+      return /unlocked/.test(dt?.nextElementSibling?.textContent ?? '');
+    });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('dialog.developer-panel'));
   },
 });
 

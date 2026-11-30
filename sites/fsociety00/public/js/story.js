@@ -337,4 +337,6 @@ power.restart.addEventListener('click', () => { power.resetGame().catch(swallowA
 installDeveloperMenu({
   beginSession, startStory, runLevel, out, screen, line, wait, audio, caseFile, createTrace, closePrompt,
   reveal, logo, gfx, watcherTakeover, gameOver, isAbortError,
+  // read-only accessors for the console's state inspector (phase 7.5)
+  getEngine: () => engine, getTrace: () => activeTrace, getSession: () => session, getPace: () => pace,
 });

@@ -137,6 +137,8 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
       render();
     },
     isRunning: () => timer !== 0,
+    /** The speed multiplier (`boost`/`slow`), read-only; the developer console shows it. */
+    speed: () => step,
     /** Flies the HUD from the centre to the corner. Only transform animates (FLIP): the layout switches at once. */
     dock: () => {
       const first = el.getBoundingClientRect();
