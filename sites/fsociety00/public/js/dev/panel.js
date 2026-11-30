@@ -3,6 +3,7 @@
 // the page behind is inert, Escape closes it, and focus returns to the DEV button.
 
 import { SCENES, SCREEN_PREVIEWS, createDeveloperRoutes } from './routes.js';
+import { ANIMATIONS } from './animations.js';
 
 const GROUPS = [['JUMP TO', SCENES], ['PLAY ANIMATION', SCREEN_PREVIEWS]];
 
@@ -14,6 +15,85 @@ const el = (tag, className, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
+
+const SAMPLE = [
+  ['dim', 'guest@fsociety00:~$ cat /var/log/relay.log'],
+  ['', '[ok] relay 198.51.100.12 latency 41ms'],
+  ['warn', '[ALERT] watcher: connection hostile'],
+  ['', '<unknown> type help.'],
+];
+
+// The preview stage: the game's effect classes on a sample screen inside the console (js/dev/animations.js).
+function buildStage() {
+  const section = el('section', 'developer-group');
+  const stage = el('div', 'developer-stage');
+  stage.setAttribute('aria-hidden', 'true'); // decorative sample text; the status line says what plays
+  const screen = el('div', 'screen developer-stage-screen');
+  const sample = el('div', 'output');
+  for (const [cls, text] of SAMPLE) sample.appendChild(el('div', cls, text));
+  screen.appendChild(sample);
+  const fx = el('div', 'fx-layer');
+  const noise = el('div', 'noise-layer');
+  noise.style.backgroundImage = document.getElementById('noise')?.style.backgroundImage ?? '';
+  stage.append(screen, fx, noise);
+  const status = el('p', 'developer-stage-status', 'Pick an effect. It plays here, not on the game.');
+  status.setAttribute('aria-live', 'polite');
+
+  let controller = null;
+  let last = null;
+  const stop = () => controller?.abort();
+  async function play(animation) {
+    stop();
+    last = animation;
+    const own = new AbortController();
+    controller = own;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('quiet-motion');
+    if (reduced) {
+      status.textContent = `${animation.label}: off with reduced motion (the game shows the same information without it)`;
+      return;
+    }
+    status.textContent = `${animation.label}: playing`;
+    const sleep = (ms) => new Promise((resolve, reject) => {
+      const timer = setTimeout(resolve, ms);
+      own.signal.addEventListener('abort', () => { clearTimeout(timer); reject(own.signal.reason); }, { once: true });
+    });
+    try {
+      await animation.play({ screen, fx, noise, sample }, sleep);
+      status.textContent = `${animation.label}: done`;
+    } catch (error) {
+      if (!own.signal.aborted) throw error;
+      status.textContent = `${animation.label}: stopped`;
+    } finally {
+      if (controller === own) controller = null;
+    }
+  }
+
+  const chips = el('div', 'developer-chips');
+  for (const animation of ANIMATIONS) {
+    const chip = el('button', 'developer-chip', animation.label);
+    chip.type = 'button';
+    chip.dataset.animation = animation.id;
+    chip.addEventListener('click', () => { void play(animation); });
+    chips.appendChild(chip);
+  }
+  const controls = el('div', 'developer-chips');
+  const replay = el('button', 'developer-chip', 'REPLAY');
+  replay.type = 'button';
+  replay.addEventListener('click', () => { if (last) void play(last); });
+  const stopButton = el('button', 'developer-chip', 'STOP');
+  stopButton.type = 'button';
+  stopButton.addEventListener('click', stop);
+  const toggle = el('label', 'developer-toggle');
+  const box = el('input');
+  box.type = 'checkbox';
+  box.checked = document.body.classList.contains('quiet-motion');
+  box.addEventListener('change', () => document.body.classList.toggle('quiet-motion', box.checked));
+  toggle.append(box, el('span', '', 'REDUCED MOTION (whole game)'));
+  controls.append(replay, stopButton, toggle);
+
+  section.append(el('h3', 'developer-group-title', 'PREVIEW STAGE'), stage, status, chips, controls);
+  return { section, stop };
+}
 
 /**
  * Opens the console. Resolves when it closes (with the chosen action or null).
@@ -43,7 +123,9 @@ export function openDeveloperPanel({ trigger, deps }) {
       result = action;
       dialog.close();
     };
+    const stage = buildStage();
     dialog.addEventListener('close', () => {
+      stage.stop();
       dialog.remove();
       trigger.focus();
       resolve(result);
@@ -74,6 +156,7 @@ export function openDeveloperPanel({ trigger, deps }) {
       group.append(el('h3', 'developer-group-title', groupName), buttons);
       list.appendChild(group);
     }
+    list.appendChild(stage.section);
 
     const footer = el('div', 'developer-footer');
     const closeButton = el('button', 'developer-close', '[ CLOSE ]');

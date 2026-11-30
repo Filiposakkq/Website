@@ -1273,6 +1273,31 @@ body.quiet-motion .case-panel.is-opening, body.quiet-motion .case-panel.is-openi
   background: rgba(51, 255, 102, 0.1);
   color: #e1ffe7;
 }
+/* the preview stage (js/dev/panel.js, phase 7.3): the game's effect classes on a small sample screen */
+.developer-stage {
+  position: relative;
+  height: 150px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(51, 255, 102, 0.3);
+  background: #000;
+}
+.developer-stage .screen { min-height: 0; height: 100%; padding: 10px 12px; font-size: 14px; }
+.developer-stage .fx-layer, .developer-stage .noise-layer { position: absolute; }
+.developer-stage-status { margin: 6px 0 0; color: #78a985; font-size: 11px; }
+.developer-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.developer-chip {
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid rgba(51, 255, 102, 0.3);
+  background: transparent;
+  color: #a8ffba;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.developer-chip:hover, .developer-chip:focus-visible { outline: 1px solid #88ff9e; color: #e1ffe7; }
+.developer-toggle { display: inline-flex; align-items: center; gap: 6px; color: #a8ffba; font-size: 11px; cursor: pointer; }
 @keyframes developer-panel-in {
   from { opacity: 0; transform: translateY(10px) scale(.985); }
   to { opacity: 1; transform: none; }
@@ -1915,7 +1940,7 @@ body.powering-down #rain {
   100% { transform: none; }
 }
 
-/* slice: VHS tracking error. The picture jerks sideways in steps while tear bands (#fx.slice) jump over it */
+/* slice: VHS tracking error. The picture jerks sideways in steps while tear bands (.fx-layer.slice) jump over it */
 .g-slice { animation: g-slice 0.46s steps(1) 1; }
 @keyframes g-slice {
   0%   { transform: translateX(-5px); }
@@ -1956,8 +1981,9 @@ body.powering-down #rain {
   100% { transform: none; }
 }
 
-/* One fixed overlay for flash() and the slice tear bands; hidden (and not animating) unless a class is on. */
-#fx {
+/* One fixed overlay for flash() and the slice tear bands (#fx, class fx-layer; the developer preview stage has its own);
+   hidden (and not animating) unless a class is on. */
+.fx-layer {
   position: fixed;
   inset: 0;
   z-index: 3;
@@ -1965,7 +1991,7 @@ body.powering-down #rain {
   visibility: hidden;
   opacity: 0;
 }
-#fx.flash {
+.fx-layer.flash {
   visibility: visible;
   background: #fff;
   animation: fx-flash 0.18s ease-out 1;
@@ -1974,7 +2000,7 @@ body.powering-down #rain {
   0%   { opacity: 0.85; }
   100% { opacity: 0; }
 }
-#fx.slice {
+.fx-layer.slice {
   visibility: visible;
   inset: -50% 0; /* taller than the screen, so the moving bands never show an edge */
   background: repeating-linear-gradient(to bottom,
@@ -2001,7 +2027,7 @@ body.powering-down #rain {
   85% { opacity: 0.7; transform: translate(8px, 7%) skewX(6deg) scaleY(1.05); }
   100% { opacity: 0.6; transform: translate(-10px, 12%) skewX(-8deg) scaleY(1.1); }
 }
-#fx.cascade {
+.fx-layer.cascade {
   visibility: visible;
   inset: -100% 0 0; /* twice the screen height: the bands fall one full screen */
   background: repeating-linear-gradient(to bottom,
@@ -2016,7 +2042,7 @@ body.powering-down #rain {
 }
 
 /* noise like a lost signal: a pre-rendered tile on an oversized layer, moved with transform (no blend mode) */
-#noise {
+.noise-layer {
   position: fixed;
   inset: -96px;
   z-index: 3;
@@ -2026,7 +2052,7 @@ body.powering-down #rain {
   background-size: 96px 96px;
   image-rendering: pixelated;
 }
-#noise.on { visibility: visible; opacity: 0.3; animation: noise 0.22s steps(4) infinite; }
+.noise-layer.on { visibility: visible; opacity: 0.3; animation: noise 0.22s steps(4) infinite; }
 @keyframes noise {
   0%   { transform: translate3d(0, 0, 0); }
   25%  { transform: translate3d(-30px, 20px, 0); }
@@ -2218,7 +2244,7 @@ body.powering-down #rain {
 /* perf-lite (js/perf.js, phase 5.6): a weak device or frames slower than ~28 ms for a while. Drops what costs the
    most to paint, never what is needed to read; rain.js halves the rain columns by itself. */
 /* No universal (`*`) selectors here: they are matched against every element on every style recalc. */
-body.perf-lite #noise { display: none; }                 /* the moving full-screen noise texture */
+body.perf-lite .noise-layer { display: none; }                 /* the moving full-screen noise texture */
 body.perf-lite::after { display: none; }                 /* the scanline layer: one full-screen layer fewer */
 body.perf-lite #traceVignette { animation: none; }       /* the trace vignette stays, without its pulse */
 /* the blurred glow on every glyph (inherited from .screen; these classes set their own) */

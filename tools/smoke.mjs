@@ -1500,6 +1500,48 @@ scenarios.push({
   },
 });
 
+// Phase 7.3: every effect plays on the console's preview stage, never on the game; Stop and the reduced-motion
+// toggle work.
+scenarios.push({
+  name: 'desktop: developer preview stage plays every effect without touching the game',
+  contextOptions: DESKTOP,
+  async run({ page }) {
+    await initialize(page);
+    await page.click('.developer-trigger');
+    await page.waitForSelector('dialog.developer-panel[open] .developer-chip[data-animation]');
+    const ids = await page.$$eval('.developer-chip[data-animation]', (chips) => chips.map((chip) => chip.dataset.animation));
+    if (ids.length < 12) throw new Error(`expected at least 12 stage effects, got ${ids.join(', ')}`);
+    const gameClasses = () => page.evaluate(() => ({
+      screen: document.getElementById('screen').className,
+      fx: document.getElementById('fx').className,
+      noise: document.getElementById('noise').className,
+    }));
+    // The game itself may be booting meanwhile (its own boot-entry class); only the preview effects must never land on it.
+    const PREVIEW_ONLY = /\bg-|\bglitch\b|\btearing\b|\bcascading\b|\bflash\b|\bslice\b|\bcascade\b/;
+    for (const id of ids) {
+      await page.click(`.developer-chip[data-animation="${id}"]`);
+      await sleep(120);
+      const during = await gameClasses();
+      if (Object.values(during).some((cls) => PREVIEW_ONLY.test(cls))) throw new Error(`stage effect ${id} touched the game: ${JSON.stringify(during)}`);
+      await page.waitForFunction(() => /: (done|stopped)$/.test(document.querySelector('.developer-stage-status').textContent),
+        null, { timeout: 10000 });
+    }
+    await page.click('.developer-chip[data-animation="cascade"]');
+    await page.click('.developer-chip:text-is("STOP")');
+    await page.waitForFunction(() => document.querySelector('.developer-stage-status').textContent.endsWith(': stopped'));
+    const leftover = await page.evaluate(() => {
+      const stage = document.querySelector('.developer-stage');
+      return [...stage.querySelectorAll('*')].filter((node) => /cascading|cascade|\bon\b|g-|tearing|slice/.test(node.className)).length;
+    });
+    if (leftover) throw new Error(`STOP left ${leftover} effect class(es) on the stage`);
+    await page.check('.developer-toggle input');
+    await page.click('.developer-chip[data-animation="flash"]');
+    const reduced = await page.textContent('.developer-stage-status');
+    if (!/off with reduced motion/.test(reduced)) throw new Error(`reduced-motion toggle: ${reduced}`);
+    await page.uncheck('.developer-toggle input');
+  },
+});
+
 // Phase 5.6: ?perf=lite|full (localhost only) forces the adaptive quality mode; lite still plays.
 scenarios.push({
   name: 'reduced: ?perf=lite sets body.perf-lite, ?perf=full keeps it off, the story still starts',
