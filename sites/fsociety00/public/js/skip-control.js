@@ -11,6 +11,7 @@ import { SKIP_HOLD_MS } from './story-data/constants.js';
 const WORDS = {
   boot: { label: 'BOOT', name: 'boot sequence' },
   intro: { label: 'INTRO', name: 'story intro' },
+  traced: { label: 'SEQUENCE', name: 'trace sequence' }, // the TRACED game over, from its second showing (phase 6.5)
 };
 
 /**

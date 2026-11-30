@@ -79,7 +79,10 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
       document.body.classList.add('powering-down');
       await wait(ms);
     };
-    await runSequence(TRACED.nodes, { id: 'traced', extras: { lockInput, cascade, hardCut } });
+    // Players see this often: from the second full showing in this page it can be held-to-skip to the panel.
+    const skippable = tracedSeen ? 'traced' : false;
+    await runSequence(TRACED.nodes, { id: 'traced', skippable, extras: { lockInput, cascade, hardCut } });
+    tracedSeen = true;
     audio.setScene('shutdown'); // the low traced bed under the panel
     showAftermath(TRACED.aftermath);
   }
@@ -103,6 +106,8 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     openModal(powerPanel);
     restartControl.focus();
   }
+
+  let tracedSeen = false; // per page (createEndings runs once), not per run: a reboot keeps it
 
   // While the remote host types, the player's keys do nothing (the prompt is closed). The first typing key prints
   // one quiet notice. No focus is moved or trapped; the listener ends with the beat or with the session.

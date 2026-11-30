@@ -114,15 +114,20 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 6.1 Sequence as story-engine data | done | 3e34d98 | `story-data/traced.js`, run by `runSequence` (own engine, same session); validated + dry-run in `validate-story`; smoke expiry scenarios pass |
 | 6.2 Input lock + remote typing beats | done | ab470f1 | prompt already closed at expiry; one quiet `[input locked ...]` notice on the first key during the takeover, no focus moved; smoke checks order + one notice |
 | 6.3 Cascade, hard cut, aftermath panel | done | c7a82b7 | `fx.cascade` → `hardCut` (stopAll, HUD + vignette removed, 1.2 s black silence) → power panel as GAME OVER // YOU WERE TRACED; smoke expiry 2/2 |
-| 6.4 Shared panel for all failure reasons + stats | done | (this push) | every reason ends in `showAftermath` with its headline + stats (route, evidence read / lost, hints, time survived); `aftermathStats` tested in validate-story; full smoke |
-| 6.5 Skip after first view + reduced-motion version | todo | | |
+| 6.4 Shared panel for all failure reasons + stats | done | fde3aa5 | every reason ends in `showAftermath` with its headline + stats (route, evidence read / lost, hints, time survived); `aftermathStats` tested in validate-story; full smoke |
+| 6.5 Skip after first view + reduced-motion version | done | (this push) | `HOLD TO SKIP SEQUENCE` from the 2nd showing in a page; reduced motion keeps the game-wide rule (pauses collapse), no cascade; smoke 40/40 |
 | 6.6 Safety test + audio-cues.md | todo | | |
 
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 6.4)
+### Resume point (2026-11-30, after 6.5)
+
+- Branch `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, PR #16). 6.1 to 6.5 done and pushed. Next: **6.6** (safety test in `validate-story.mjs`, `docs/overhaul/audio-cues.md`, 390x844 screenshots of each beat, reboot 5x check, tracker, PR). Last green: the 6.5 commit (full smoke 40/40, `validate-story` pass).
+- Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
+
+### Resume point (2026-11-30, after 6.4) (historical)
 
 - Branch `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, PR #16). 6.1 to 6.4 done and pushed. Next: **6.5** (skip after the first view in a page session; reduced-motion check), then **6.6** (safety test, `audio-cues.md`, 390x844 screenshots of each beat, reboot 5x, PR). Last green: the 6.4 commit (full smoke, `validate-story` pass).
 - Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
@@ -174,3 +179,9 @@ Re-verified: at expiry `level01.js` `trace.onEnd` already calls `abortCommand()`
 - `endings.js showAftermath({ label, title, status })` is now the end of every game over: TRACE COMPLETE (after the TRACED sequence), LOCKED OUT, SESSION COMPROMISED and the developer shutdown test (after the shorter shutdown overlay and the power-down line). Headlines are data: `TRACED.aftermath` and `GAME_OVER.panels` in `story-data/endings.js` (`LOCKED OUT` / "THREE WRONG KEYS. SDB9 SEALED ITSELF.", `SESSION COMPROMISED` / "THE WATCHER CLOSED YOUR SHELL.", `default` = the old SESSION TERMINATED text). **The two new status lines are my wording, for the owner to approve.**
 - **Stats** (`<dl id="powerStats">` in the power dialog): ROUTE (TRUSTED UNKNOWN / TRUSTED WATCHER / UNDECIDED), EVIDENCE READ (unlocked or decrypted records), EVIDENCE LOST (records the trace overwrote: `compromised`), HINTS USED, TIME SURVIVED (since INITIALIZE; `caseFile.snapshot()` now includes `elapsed`). Computed by the pure `aftermathStats(snapshot)` exported from `endings.js`, checked in `validate-story.mjs`. Hidden again by `resetGame` during the reboot.
 - Re-verified the phase-4 interplay: the case file already turns unread evidence `compromised` as the lethal trace runs down (`caseFile.tick`), so EVIDENCE LOST counts them; no extra conversion at 00:00 was added.
+
+### 6.5 skip after the first view, reduced motion (done)
+
+- **Skip:** `engine.js SKIP_TARGETS` gains `'traced'`; `skip-control.js` labels it `HOLD TO SKIP SEQUENCE`. `endings.js` keeps `tracedSeen` for the page (not per run: a reboot keeps it) and runs the sequence with `skippable: 'traced'` once it has been seen to the end. A skip uses the engine's normal fast-forward: waits collapse, `sfx`/`gfx`/`flash` are dropped, text appears at once, `run` nodes still run (`cascade()` is then only the cut, `hardCut`'s silence collapses), and the panel opens. The first showing offers no skip (smoke checks both).
+- **Reduced motion, a decision:** the plan asked for "the same text beats and timing of the text". The whole game collapses story pauses when motion is reduced (`pace.wait`, a README invariant), so the TRACED text now appears at once like every other story beat, in the same order, with no flicker, no cascade (a plain cut) and the same panel. Giving this one sequence its own pacing would make it the only timed part of a reduced-motion run; **owner to confirm** (changing it means using `pace.sleep` for its waits).
+- New smoke scenario `reduced: trace expiry -> TRACED text and panel without the cascade` (watcher route: also checks the ROUTE stat); `desktop: decrypt, then trace expiry -> game over -> reboot` now plays a second expiry and holds the skip.

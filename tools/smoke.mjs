@@ -340,6 +340,9 @@ scenarios.push({
       text: document.querySelector('#hud .num')?.textContent,
       label: document.querySelector('#hud .lbl')?.textContent,
     }));
+    if (!(await page.evaluate(() => document.getElementById('skipHint').hidden))) {
+      throw new Error('the first TRACED sequence of a page must not offer a skip');
+    }
     await page.keyboard.press('x');
     await page.keyboard.press('y');
     await waitOutput(page, '[input locked', 10000);
@@ -364,6 +367,32 @@ scenarios.push({
     if (after.huds !== 0 || after.title !== 'YOU WERETRACED' || after.screen !== '0') {
       throw new Error(`after the hard cut: ${JSON.stringify(after)}`);
     }
+  },
+});
+
+// Phase 6.5: with reduced motion the TRACED text still appears in order (instantly, like the rest of the story),
+// with no cascade or flicker, and the panel follows.
+scenarios.push({
+  name: 'reduced: trace expiry -> TRACED text and panel without the cascade',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'watcher', how: 'click', reduced: true });
+    await spendHints(page);
+    await waitOutput(page, 'CONNECTION SEVERED BY REMOTE HOST.', 150000);
+    await waitShown(page, '#powerPanel', 30000);
+    const state = await page.evaluate(() => {
+      const text = document.getElementById('output').textContent;
+      return {
+        order: ['CONNECTION SOURCE IDENTIFIED', 'COORDINATES LOCKED', 'echo "I can see you."', 'ACCESS GRANTED',
+          'CONNECTION SEVERED BY REMOTE HOST.'].map((needle) => text.indexOf(needle)),
+        effects: document.querySelectorAll('.screen.cascading, #fx.cascade, #fx.slice, #noise.on').length,
+        title: document.getElementById('powerTitle').textContent,
+        route: document.getElementById('powerStats').textContent.includes('TRUSTED WATCHER'),
+      };
+    });
+    if (state.order.some((pos, i) => pos < 0 || (i > 0 && pos < state.order[i - 1]))) throw new Error(`text out of order: ${state.order}`);
+    if (state.effects) throw new Error(`effects left on with reduced motion: ${state.effects}`);
+    if (state.title !== 'YOU WERETRACED' || !state.route) throw new Error(`panel: ${JSON.stringify(state)}`);
   },
 });
 
@@ -531,6 +560,14 @@ scenarios.push({
     await sleep(500);
     const pending = await page.evaluate(async () => (await import('/js/session.js')).currentSession().pending());
     if (pending > 6) throw new Error(`${pending} timer handle(s) look too many after the reboot`);
+    // Phase 6.5: the second TRACED sequence in the same page can be held-to-skip to the panel.
+    await chooseTrust(page, 'unknown', 'click');
+    await reachPuzzle(page);
+    await spendHints(page);
+    await holdSkip(page, 'SEQUENCE');
+    await waitShown(page, '#powerPanel', 8000);
+    const panel = await page.evaluate(() => document.getElementById('powerTitle').textContent);
+    if (panel !== 'YOU WERETRACED') throw new Error(`skipped sequence should end on the TRACED panel, got ${panel}`);
   },
 });
 

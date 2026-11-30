@@ -260,7 +260,7 @@ if (story) {
 console.log('\ntraced sequence');
 {
   const { TRACED } = await load('story-data/traced.js');
-  const traced = { segments: [{ id: 'traced', skippable: false, nodes: TRACED.nodes }] };
+  const traced = { segments: [{ id: 'traced', skippable: 'traced', nodes: TRACED.nodes }] }; // as on its second showing
   const problems = validateStory(traced, known);
   problems.forEach((problem) => fail(`traced: ${problem}`));
   if (!problems.length) {
