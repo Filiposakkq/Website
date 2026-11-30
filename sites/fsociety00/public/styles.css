@@ -298,6 +298,20 @@ dialog.launch::backdrop, dialog.power-panel::backdrop { background: #000; }
 }
 .power-status { color: var(--warn); font-size: 0.65em; }
 .power-status span { color: #777; }
+/* the run's stats on the game-over panel (endings.js showAftermath, phase 6.4); #8f8f8f on black is 6.4:1 */
+.power-stats {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 16px;
+  justify-content: center;
+  margin: 14px 0 0;
+  font-size: max(11px, 0.62em);
+  letter-spacing: 0.12em;
+  text-align: left;
+}
+.power-stats[hidden] { display: none; }
+.power-stats dt { color: #8f8f8f; }
+.power-stats dd { margin: 0; color: #e8e8e8; }
 .power-core {
   position: relative;
   display: grid;

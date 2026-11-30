@@ -1,10 +1,26 @@
 // The bad endings: the shutdown sequence after a game over and the watcher's takeover. Text and timing are story
 // data (story-data/endings.js); this module drives the overlays. Created once per page.
 
-import { pad2 } from './util.js';
+import { pad2, formatClock } from './util.js';
 import { GAME_OVER, TAKEOVER } from './story-data/endings.js';
 import { TRACED } from './story-data/traced.js';
 import { TRACE } from './story-data/constants.js';
+
+/**
+ * The game-over panel's stats from `caseFile.snapshot()` (pure: checked by tools/validate-story.mjs).
+ * @returns {Array<[string, string]>} label, value
+ */
+export function aftermathStats(snap) {
+  const states = Object.values(snap?.evidence ?? {});
+  const route = { unknown: 'TRUSTED UNKNOWN', watcher: 'TRUSTED WATCHER' }[snap?.route] ?? 'UNDECIDED';
+  return [
+    ['ROUTE', route],
+    ['EVIDENCE READ', String(states.filter((s) => s === 'unlocked' || s === 'decrypted').length)],
+    ['EVIDENCE LOST', String(states.filter((s) => s === 'compromised').length)],
+    ['HINTS USED', String(snap?.hintsUsed ?? 0)],
+    ['TIME SURVIVED', formatClock(snap?.elapsed ?? 0)],
+  ];
+}
 
 /**
  * @param {object} deps
@@ -27,6 +43,7 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
   const powerLabel = powerPanel.querySelector('.power-label');
   const powerTitle = byId('powerTitle');
   const powerStatus = byId('powerStatus');
+  const powerStats = byId('powerStats');
   const restartControl = byId('restartControl');
   const sequence = byId('shutdownSequence');
   const kicker = byId('shutdownKicker');
@@ -67,11 +84,22 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     showAftermath(TRACED.aftermath);
   }
 
-  /** The game-over panel (the power dialog): headline and status per ending, then [ REBOOT SYSTEM ]. */
+  /**
+   * The game-over panel for every ending (the power dialog): headline and status per reason, the run's stats,
+   * then [ REBOOT SYSTEM ].
+   */
   function showAftermath({ label, title, status }) {
     powerLabel.textContent = label;
     powerTitle.replaceChildren(title[0], document.createElement('br'), title[1]);
     powerStatus.textContent = status;
+    powerStats.replaceChildren(...aftermathStats(caseFile.snapshot()).flatMap(([name, value]) => {
+      const dt = document.createElement('dt');
+      dt.textContent = name;
+      const dd = document.createElement('dd');
+      dd.textContent = value;
+      return [dt, dd];
+    }));
+    powerStats.hidden = false;
     openModal(powerPanel);
     restartControl.focus();
   }
@@ -129,17 +157,12 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     }
 
     sequence.hidden = true;
-    await powerDown();
-  }
-
-  async function powerDown() {
     const powerLine = line(GAME_OVER.powerDownLine, 'big powering-down-line');
     await wait(900);
     powerLine.classList.add('powering-down-line-active');
     screen.classList.add('shutdown');
     await wait(1350);
-    openModal(powerPanel);
-    restartControl.focus();
+    showAftermath(GAME_OVER.panels[reason] ?? GAME_OVER.panels.default);
   }
 
   /** The watcher takes over the guest shell (the `abort` trap on his route). The player is left with a short clock. */

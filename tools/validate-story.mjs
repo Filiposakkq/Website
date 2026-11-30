@@ -272,6 +272,14 @@ console.log('\ntraced sequence');
     expect(positions.every((pos, i) => pos >= 0 && (i === 0 || pos > positions[i - 1])),
       `valid, ${result.stats.steps} steps, the beats are in order (${positions.join(', ')})`);
   }
+  // the game-over panel's stats (endings.js aftermathStats, phase 6.4)
+  const { aftermathStats } = await load('endings.js');
+  const stats = Object.fromEntries(aftermathStats({ route: 'watcher', hintsUsed: 2, elapsed: 754,
+    evidence: { a: 'unlocked', b: 'decrypted', c: 'compromised', d: 'locked' } }));
+  expect(stats.ROUTE === 'TRUSTED WATCHER' && stats['EVIDENCE READ'] === '2' && stats['EVIDENCE LOST'] === '1'
+    && stats['HINTS USED'] === '2' && stats['TIME SURVIVED'] === '12:34', `aftermath stats (${JSON.stringify(stats)})`);
+  const empty = Object.fromEntries(aftermathStats({}));
+  expect(empty.ROUTE === 'UNDECIDED' && empty['TIME SURVIVED'] === '00:00', 'aftermath stats of an empty snapshot');
 }
 
 // ---- the case file introduction in the story (phase 4b.1, 4b.2)

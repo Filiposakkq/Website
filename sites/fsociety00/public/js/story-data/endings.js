@@ -19,6 +19,12 @@ export const GAME_OVER = {
     ],
   },
   powerDownLine: 'POWERING DOWN DISPLAY...',
+  // The game-over panel per reason (endings.js showAftermath; 'TRACE COMPLETE' uses TRACED.aftermath in traced.js).
+  panels: {
+    'LOCKED OUT': { label: 'FSOCIETY00 // GAME OVER', title: ['LOCKED', 'OUT'], status: 'THREE WRONG KEYS. SDB9 SEALED ITSELF.' },
+    'SESSION COMPROMISED': { label: 'FSOCIETY00 // GAME OVER', title: ['SESSION', 'COMPROMISED'], status: 'THE WATCHER CLOSED YOUR SHELL.' },
+    default: { label: 'FSOCIETY00 // EMERGENCY SHUTDOWN', title: ['SESSION', 'TERMINATED'], status: 'REMOTE SESSION CLOSED /// LOCAL DISPLAY OFFLINE' },
+  },
 };
 
 export const TAKEOVER = {

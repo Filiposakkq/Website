@@ -66,6 +66,7 @@ export function createPowerUi({ beginSession, startStory, screen, out, line, wai
     screen.style.opacity = '1';
     out.replaceChildren();
     label.textContent = 'FSOCIETY00 // EMERGENCY SHUTDOWN'; // a game over may have changed it (endings.js showAftermath)
+    byId('powerStats').hidden = true; // the last run's stats do not belong to the reboot
     title.innerHTML = 'RESTORING<br>CONSOLE';
     status.innerHTML = 'LOCAL DISPLAY <span>///</span> LINK INITIALIZATION';
     restart.textContent = '[ REINITIALIZING... ]';
