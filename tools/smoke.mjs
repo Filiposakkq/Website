@@ -1364,6 +1364,21 @@ async function serveTestWindow(page) {
   });
 }
 
+// Phase 5.6: ?perf=lite|full (localhost only) forces the adaptive quality mode; lite still plays.
+scenarios.push({
+  name: 'reduced: ?perf=lite sets body.perf-lite, ?perf=full keeps it off, the story still starts',
+  contextOptions: REDUCED,
+  async run({ page, server }) {
+    await page.goto(`${server.url}?perf=full`);
+    await sleep(500);
+    if (await page.evaluate(() => document.body.classList.contains('perf-lite'))) throw new Error('?perf=full set perf-lite');
+    await page.goto(`${server.url}?perf=lite`);
+    if (!(await page.evaluate(() => document.body.classList.contains('perf-lite')))) throw new Error('?perf=lite did not set perf-lite');
+    await initialize(page);
+    await page.waitForSelector('.choices .choice', { timeout: 90000 });
+  },
+});
+
 // --------------------------------------------------------------------- runner
 
 async function runScenario(browser, server, scenario) {

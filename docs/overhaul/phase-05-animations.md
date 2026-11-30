@@ -104,15 +104,23 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 5.2 Rework gfx / flash / glitch / blackout / staticBurst / corrupt | done | 679d99e | transform/opacity only; `#fx` overlay for flash + slice tear; noise moved with translate3d, no blend mode; lint 74 → 65; smoke 38/38 |
 | 5.3 Boot CRT warm-up, screen tear, ghost interference, shutdown RGB split | done | e77acf7 | `validate-story.mjs` fixed for Windows in bce2c73; lint 65 → 58; smoke 38/38 |
 | 5.4 Trace HUD reactivity (data-trace, vignette, rain intensity) | done | 32499ac | data-trace looks, pulsing glow, red vignette, rain speed, transform-only dock, phone overlap fixed; lint 58 → 53; smoke 38/38 |
-| 5.5 Trust-choice cards, board reveal, cascade() | done | (this push) | cards rise staggered, pick pulses / rest fade; board glitch-in; `fx.cascade()` built (not wired: phase 6); smoke 38/38 |
-| 5.6 Performance budget + perf-lite mode | todo | | |
+| 5.5 Trust-choice cards, board reveal, cascade() | done | 46d649c | cards rise staggered, pick pulses / rest fade; board glitch-in; `fx.cascade()` built (not wired: phase 6); smoke 38/38 |
+| 5.6 Performance budget + perf-lite mode | done | (this push) | `js/perf.js` + `body.perf-lite`; rain idle at opacity 0; `:has` vignette replaced (it cost 4x style work); puzzle style+layout 12 → 10 ms/s; smoke 39/39 |
 | 5.7 Reduced-motion + flash-rate review + cleanup | todo | | |
+| 5.8 Skip control rework (HOLD TO SKIP, scaleX progress bar, placement) | todo | | added 2026-11-30: the "Skip control rework" task had no row |
 
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here: baseline vs after frame times, what was removed, what the owner must eyeball)_
 
-### Resume point (2026-11-30, after 5.5)
+### Resume point (2026-11-30, after 5.6)
+
+- Branch `overhaul/phase-5-animations`; 5.1 to 5.6 are done and pushed. Next: **5.7** (convert the 36 remaining keyframe offenders and 17 hover/focus transitions listed by `node tools/check-animations.mjs`; flash-rate review (`intrusion-hit` is a 180 ms steps(2) infinite red flicker); reduced-motion check of every new animation; delete unused keyframes like `blink` after a grep), then the skip control rework (added row 5.8), then final perf numbers and the PR. Last green commit: the 5.6 commit (smoke 39/39).
+- Local setup (owner's Windows PC): Node `E:
+ode`, Playwright 1.63 from `E:Vektra
+ode_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:Website`; git has `core.autocrlf` (keep CRLF in the working copy).
+
+### Resume point (2026-11-30, after 5.5) (historical)
 
 - Branch `overhaul/phase-5-animations`; 5.1 to 5.5 are done and pushed. Next: **5.6** (performance budget + `js/perf.js` adaptive `body.perf-lite`, `?perf=full|lite` on localhost, scanlines + vignette layer rules, backdrop-filter at most one, `will-change` hygiene, pause hidden effects) and then **5.7** (reduced-motion and flash-rate review, convert the remaining lint offenders, remove unused keyframes such as `blink`, skip control rework). Last green commit: the 5.5 commit.
 - Local setup (owner's Windows PC): Node `E:
@@ -192,7 +200,7 @@ Re-verified first: the code already had a CRT warm-up (`.screen.boot-entry`, `co
 
 - `trace.js` sets `#hud[data-trace]` to `calm` (over 120 s), `warn` (120 s or less), `critical` (under 60 s), `pending` (TRACE PENDING), `held` (frozen or halted), `closed` (TRACE CLOSED) or `expired`; the attribute is only written when it changes. Thresholds match `trace-sound.js`.
 - **Glow:** `#hud::after` carries a fixed red shadow; only its opacity pulses (2.4 s when `warn`, 1 s when `critical`). The old `#hud.hot` opacity blink is gone (the `hot` class is still toggled, nothing styles it now).
-- **Vignette:** `body::before` is one fixed radial-gradient layer; `body:has(#hud[data-trace=…])` sets its opacity (0.35 warn, 0.7 critical with a slow 2 s pulse, 1 expired) with a 1.2 s transition. Because it keys off the HUD, removing the HUD (reboot, dev jump, abort) also removes the vignette. Browsers without `:has` simply show no vignette.
+- **Vignette:** (changed in 5.6: now `#traceVignette`, an element `trace.js` creates and removes with the HUD, with the same `data-trace`; the `:has()` version made every HUD tick restyle the page) one fixed radial-gradient layer whose opacity follows the state (0.35 warn, 0.7 critical with a slow 2 s pulse, 1 expired) with a 1.2 s transition. Because it keys off the HUD, removing the HUD (reboot, dev jump, abort) also removes the vignette. Browsers without `:has` simply show no vignette.
 - **TRACE PENDING** is amber (`#ffb347`, 11.4:1) with a dashed border; TRACE HELD dashed; TRACE CLOSED keeps the existing green `.dead` look.
 - **Dock:** the centre → corner move was a `top/left/font-size` transition (a lint offender). Now the class switches at once and `dock()` plays a 1 s transform-only FLIP animation (Web Animations API); none with reduced motion. The 2-line centre layout snaps to the 1-line corner layout at the start of the flight (owner: check if that reads well).
 - **Expired** pulse: scale + opacity instead of a brightness filter.
@@ -207,3 +215,20 @@ Re-verified first: the code already had a CRT warm-up (`.screen.boot-entry`, `co
 - **`fx.cascade(ms = 1600)`** in `fx-screen.js`: the text is scrambled faster and harder (intensity 0.1 → 0.7, a round every ~80 ms), `.screen.cascading` slips and skews harder, red/green corrupted bands (`#fx.cascade`) pour down a full screen height, `#noise` is on; then a hard cut (`#screen` opacity 0, left black for the caller's aftermath panel) and the text is restored. Reduced motion or skipping: only the cut. **Not wired into the game yet**: phase 6 composes the TRACED sequence with it (it is on the `fx` object in `story.js`). Checked in a headless page (screenshot at 1 s, opacity 0 afterwards).
 - Lint: still 53 (the new keyframes are all transform/opacity).
 - **Owner to check on a phone:** the card rise timing (too slow?), the pick pulse, the board glitch-in.
+
+### 5.6 performance budget and perf-lite (done)
+
+**Budget, re-verified against the code** (the plan's list was from `8ea680b`): full-screen layers are the rain canvas, the static scanline layer (`body::after`, never animated), the trace vignette (only while a trace is shown) and, for a few hundred ms at a time, `#noise` / `#fx`. There is **one** `backdrop-filter` left (the localhost-only dev overlay) and one `mix-blend-mode` (the `unlock elliot` easter-egg image). No `will-change` anywhere. Hidden effects: `#noise`/`#fx` are `visibility: hidden` and not animating when off; the rain already paused when the tab is hidden and now also when its opacity is 0. The plan's "scanlines + vignette as one static layer" was not done: the CRT vignette it meant does not exist any more, and the trace vignette must animate its opacity, so merging it with the static scanlines would repaint them.
+
+**`js/perf.js`** (`startPerfMonitor`, called once from `story.js`): starts in `body.perf-lite` when `hardwareConcurrency <= 4`, `deviceMemory <= 4` or a coarse pointer with a short side under 500 px (so most phones; that is the plan's rule, owner to confirm); otherwise samples rAF frame times for 2 s, then every ~10 s, and switches to lite after two consecutive windows averaging over 28 ms (one stall is clamped to 250 ms so a tab switch cannot decide alone). One-way. `?perf=full|lite` forces it, only where `isLocalDevelopment()` is true. **perf-lite** hides `#noise` and the scanlines, stops the vignette pulse, drops the text glow, the dev overlay blur and the Elliot blend, and the rain draws every other column. Tests: `tools/perf.mjs` self-checks `looksWeak`/`sustainedSlow` at startup; smoke scenario `?perf=lite|full`.
+
+**A regression found and fixed on the way:** the first 5.6 measurement showed the idle puzzle screen *worse* than the baseline (style+layout 14 ms/s full, 16 lite). A diagnostic against the baseline build showed the same number of style recalcs (~10/s, tied to the HUD) but about 4x the work per recalc. Causes: the 5.4 `body:has(#hud[data-trace])` vignette rules (every HUD tick re-checked styles from `body` down) and the first perf-lite rules (`body.perf-lite *`, `.screen *`, matched against every element on every recalc). Now the vignette is `#traceVignette` (created/removed by `trace.js` and by the two places that remove `#hud`), and the lite rules name their targets.
+
+**Numbers after 5.6** (`node tools/perf.mjs --runs=2`, same setup as the baseline):
+
+| scene | baseline busy % | baseline style+layout | 5.6 full busy % | 5.6 full style+layout | 5.6 lite busy % | 5.6 lite style+layout |
+|---|---|---|---|---|---|---|
+| boot, first 60 s | 7.3–7.8 | 6.4–7.2 | 6.5 / 6.5 | 7.0 / 6.9 | 6.6 / 6.3 | 7.2 / 6.8 |
+| puzzle idle 20 s | 11.6–12.8 | 11.6–12.5 | 12.0 / 12.2 | 10.1 / 10.6 | 11.6 / 11.6 | 10.4 / 10.3 |
+
+Frame times stay at p50 = p95 = 16.7 ms everywhere (headless). What is left on the puzzle screen: ~12 ms/s of script (the rain canvas draw and the trace/case-file ticks) and ~10 layouts/s tied to the HUD that were already there before phase 5. `logo-sweep` (an infinite `top` animation on the logo) is converted in 5.7.

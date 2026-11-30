@@ -84,6 +84,7 @@ export function createPowerUi({ beginSession, startStory, screen, out, line, wai
     setRain(0, true);
     window.scrollTo(0, 0);
     byId('hud')?.remove();
+    byId('traceVignette')?.remove();
     caseFile.start();
     line('LOCAL CONSOLE RESTORED', 'dim');
     audio.setScene('boot');

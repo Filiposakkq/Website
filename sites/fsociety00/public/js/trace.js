@@ -32,6 +32,12 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
   el.className = 'center';
   el.innerHTML = '<span class="lbl">TRACE ETA</span><span class="num"></span>';
   document.body.appendChild(el);
+  // The red screen-edge vignette (phase 5.4): its own fixed element that mirrors the HUD's look. (A `body:has(#hud…)`
+  // rule made every HUD tick restyle the whole page.) It lives and dies with the HUD.
+  const vignette = document.createElement('div');
+  vignette.id = 'traceVignette';
+  vignette.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(vignette);
   const num = el.querySelector('.num');
   const label = el.querySelector('.lbl');
   let step = 1;
@@ -45,7 +51,11 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
 
   // The look of the trace (phase 5.4): styles.css keys the HUD glow and the red screen-edge vignette off
   // `#hud[data-trace]`. Same thresholds as the trace sounds (trace-sound.js): warn at 120 s, critical at 60 s.
-  const setLook = (look) => { if (el.dataset.trace !== look) el.dataset.trace = look; };
+  const setLook = (look) => {
+    if (el.dataset.trace === look) return;
+    el.dataset.trace = look;
+    vignette.dataset.trace = look;
+  };
   const look = () => pending() ? 'pending' : mode === 'frozen' ? 'held'
     : secs < 60 ? 'critical' : secs <= 120 ? 'warn' : 'calm';
 
@@ -154,7 +164,7 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
     halt: (remove = false) => {
       stop();
       retired = true;
-      if (remove) { el.remove(); return; }
+      if (remove) { el.remove(); vignette.remove(); return; }
       if (!el.classList.contains('expired')) num.textContent = '--:--';
       el.classList.remove('hot');
       if (!el.classList.contains('expired')) setLook('held');

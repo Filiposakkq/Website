@@ -15,7 +15,7 @@ import { readFile } from 'node:fs/promises';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -78,6 +78,16 @@ function stats(deltas) {
   const s = stats([16, 17, 16, 50, 17, 16, 16, 17, 16, 100]);
   assert.equal(s.p50, 16); assert.equal(s.p95, 100); assert.equal(s.max, 100); assert.equal(s.dropped, 2 + 5);
   assert.equal(stats([]).frames, 0);
+  // the game's adaptive-quality decisions (js/perf.js)
+  const { looksWeak, sustainedSlow } = await import(pathToFileURL(path.join(root, 'sites/fsociety00/public/js/perf.js')).href);
+  assert.equal(looksWeak({ cores: 8, memory: 8, coarse: false, shortSide: 800 }), false);
+  assert.equal(looksWeak({ cores: 4, memory: 0, coarse: false, shortSide: 800 }), true);
+  assert.equal(looksWeak({ cores: 0, memory: 2, coarse: false, shortSide: 800 }), true);
+  assert.equal(looksWeak({ cores: 8, memory: 8, coarse: true, shortSide: 390 }), true);
+  assert.equal(looksWeak({ cores: 8, memory: 8, coarse: true, shortSide: 768 }), false);
+  assert.equal(sustainedSlow([40]), false);
+  assert.equal(sustainedSlow([40, 20, 40]), false);
+  assert.equal(sustainedSlow([16, 30, 40]), true);
 }
 
 // ------------------------------------------------------------------ browsing

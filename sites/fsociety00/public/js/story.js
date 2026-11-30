@@ -9,7 +9,8 @@ import { createSkipControl } from './skip-control.js';
 import { createGhost } from './ghost.js';
 import { createGameContext } from './context.js';
 import { createTerminal } from './tty.js';
-import { installDeveloperMenu } from './developer-menu.js';
+import { installDeveloperMenu, isLocalDevelopment } from './developer-menu.js';
+import { startPerfMonitor } from './perf.js';
 import { createAudioController } from './audio.js';
 import { createCaseFile } from './casefile.js';
 import { createBoardCommands } from './board-commands.js';
@@ -307,6 +308,7 @@ const runDeveloperRoute = createDeveloperRoutes({
 
 prepareRun();
 power.open();
+startPerfMonitor({ allowOverride: isLocalDevelopment() });
 power.initialize.addEventListener('click', () => { power.launchStory().catch(swallowAbort); });
 power.restart.addEventListener('click', () => { power.resetGame().catch(swallowAbort); });
 installDeveloperMenu((action) => {

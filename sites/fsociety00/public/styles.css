@@ -2064,10 +2064,9 @@ body.powering-down #rain {
   text-shadow: 0 0 8px rgba(255, 179, 71, 0.6);
 }
 #hud[data-trace="held"] { border-style: dashed; }
-/* The red screen-edge vignette: one fixed layer, its opacity follows the HUD's state (fades in, pulses when critical).
-   It exists only while #hud does (:has), so removing the HUD on a reboot also removes it. */
-body::before {
-  content: "";
+/* The red screen-edge vignette: one fixed layer created by trace.js next to the HUD, carrying the same data-trace;
+   its opacity follows the state (fades in, pulses when critical). */
+#traceVignette {
   position: fixed;
   inset: 0;
   z-index: 3;
@@ -2076,9 +2075,9 @@ body::before {
   opacity: 0;
   transition: opacity 1.2s ease;
 }
-body:has(#hud[data-trace="warn"])::before { opacity: 0.35; }
-body:has(#hud[data-trace="critical"])::before { opacity: 0.7; animation: vignette-pulse 2s ease-in-out infinite; }
-body:has(#hud[data-trace="expired"])::before { opacity: 1; }
+#traceVignette[data-trace="warn"] { opacity: 0.35; }
+#traceVignette[data-trace="critical"] { opacity: 0.7; animation: vignette-pulse 2s ease-in-out infinite; }
+#traceVignette[data-trace="expired"] { opacity: 1; }
 @keyframes vignette-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.85; } }
 #hud .lbl {
   display: block;
@@ -2208,6 +2207,18 @@ body:has(#hud[data-trace="expired"])::before { opacity: 1; }
   0%, 100% { transform: translate(-100%, 0); opacity: 1; }
   50% { transform: translate(-100%, 0) scale(1.035); opacity: 0.85; }
 }
+
+/* perf-lite (js/perf.js, phase 5.6): a weak device or frames slower than ~28 ms for a while. Drops what costs the
+   most to paint, never what is needed to read; rain.js halves the rain columns by itself. */
+/* No universal (`*`) selectors here: they are matched against every element on every style recalc. */
+body.perf-lite #noise { display: none; }                 /* the moving full-screen noise texture */
+body.perf-lite::after { display: none; }                 /* the scanline layer: one full-screen layer fewer */
+body.perf-lite #traceVignette { animation: none; }       /* the trace vignette stays, without its pulse */
+/* the blurred glow on every glyph (inherited from .screen; these classes set their own) */
+body.perf-lite .screen, body.perf-lite .output .warn, body.perf-lite .output .ok,
+body.perf-lite .output .voice-blue { text-shadow: none; }
+body.perf-lite .developer-overlay { backdrop-filter: none; }
+body.perf-lite .elliot-echo img { mix-blend-mode: normal; filter: none; }
 
 /* Reduced motion: the single block for the whole file (phases 5 and 6 append here). */
 @media (prefers-reduced-motion: reduce) {

@@ -107,7 +107,9 @@ time, dropped frames (vsyncs without a frame), **busy %** (main-thread task time
 ms per second (CDP `Performance.getMetrics`). Exit code 1 on a page error.
 Limits: headless Chromium does not throttle raster or compositing, so frame times there are rarely late; busy % and
 style+layout are the numbers that move when a CSS animation stops repainting. Neither replaces the owner's real phone.
-`--query` appends a query string to the page URL (for `?perf=lite` once phase 5.6 adds it).
+`--query` appends a query string to the page URL: `--query=perf=full` or `--query=perf=lite` force the game's adaptive
+quality mode (phase 5.6). Without it the 390x844 touch context counts as a weak device and the game picks lite by itself.
+At startup the script also self-checks `looksWeak` and `sustainedSlow` from `js/perf.js`.
 
 ## `check-animations.mjs` — animate only transform and opacity (phase 5)
 

@@ -24,6 +24,7 @@ export function createDeveloperRoutes({
     closeModal(byId('powerPanel'));
     out.replaceChildren();
     byId('hud')?.remove();
+    byId('traceVignette')?.remove();
     document.querySelectorAll('.elliot-echo, .ghost-sequence, .breach-sequence, .identity-surge, .hello-flight-layer')
       .forEach((element) => element.remove());
     screen.classList.remove('shutdown', 'intrusion', 'boot-entry', 'recovering', 'ghosted-hit', 'identity-lock');
