@@ -82,7 +82,7 @@ The TRACED sequence content (phase 6), audio (phase 2), dev panel animation prev
 - [ ] `node tools/perf.mjs`: after numbers are **better or equal** to baseline at 4× CPU throttle; target p95 frame time ≤ 33 ms on the puzzle screen in `perf-lite`.
 - [ ] Screenshots/video frames of each effect at 390×844 and 1280×800 (headless screenshots at several animation times; attach to the PR).
 - [ ] With reduced motion: no transforms/flicker; the info still appears.
-- [ ] `grep` shows no animated `top/left/width/height/background-position` in `styles.css` (a simple lint in `tools/check-fonts.sh`'s neighbor, `tools/check-animations.sh`).
+- [ ] `grep` shows no animated `top/left/width/height/background-position` in `styles.css` (a simple lint in `tools/check-animations.mjs`, added in 5.1).
 - [ ] The owner checks the **feel** on a real phone (cannot be judged headless); list the specific effects to review in the PR.
 
 ## Done when
@@ -100,7 +100,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 | Step | Status | Commit | Notes |
 |---|---|---|---|
-| 5.1 Baseline perf numbers + tools/perf.mjs | todo | | |
+| 5.1 Baseline perf numbers + tools/perf.mjs | done | (this push) | `tools/perf.mjs` + `tools/check-animations.mjs` (74 offenders); baseline below |
 | 5.2 Rework gfx / flash / glitch / blackout / staticBurst / corrupt | todo | | |
 | 5.3 Boot CRT warm-up, screen tear, ghost interference, shutdown RGB split | todo | | |
 | 5.4 Trace HUD reactivity (data-trace, vignette, rain intensity) | todo | | |
@@ -111,3 +111,23 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here: baseline vs after frame times, what was removed, what the owner must eyeball)_
+
+### Resume point (2026-11-30, after 5.1)
+
+- Branch `overhaul/phase-5-animations`; 5.1 is done and pushed. Next: **5.2** (rework `gfx` / `flash` / `glitch` / `blackout` / `staticBurst` / `corrupt` in `js/fx-screen.js` and their keyframes in `styles.css`, keep names and signatures).
+- Smoke not run in 5.1 (tools and docs only, no game code changed). Last green commit: unknown on this branch (phase 4b merge `4f6d0de` was green per its PR).
+- Local setup used (owner's Windows PC, not the cloud container): Node `E:
+ode`, Playwright 1.63 from `E:Vektra
+ode_modules` via `PLAYWRIGHT_MODULE_PATH`.
+
+### 5.1 baseline (before any phase 5 change, commit `9a682ae` + tools)
+
+`node tools/perf.mjs --runs=3`: 390x844, DPR 2, CPU 4x throttle, headless Chromium (Playwright 1.63), owner's Windows PC.
+
+| scene | fps | p50 ms | p95 ms | max ms | dropped | busy % | style+layout ms/s |
+|---|---|---|---|---|---|---|---|
+| boot, first 60 s (3 runs) | 60 | 16.7 | 16.7 | 16.8 / 33.4 / 16.8 | 0 / 2 / 0 | 7.7 / 7.8 / 7.3 | 7.2 / 6.8 / 6.4 |
+| puzzle idle 20 s (3 runs) | 60 | 16.7 | 16.7–16.8 | 16.8 | 0 | 12.8 / 11.6 / 11.7 | 12.5 / 11.9 / 11.6 |
+
+Reading: headless frame times are flat (raster and compositing run outside the throttled main thread), so the frame columns cannot show the repaint cost of shadow/filter animations; **busy %** and **style+layout** are the comparison numbers for the "after" run. The puzzle screen idles at ~12 % main-thread load and ~12 ms/s of style recalc + layout with nothing happening on screen: that is the infinite keyframe loops (glows, blink) plus the trace tick. Real-phone frame drops can only be judged by the owner.
+`node tools/check-animations.mjs`: 74 animated properties other than transform/opacity.
