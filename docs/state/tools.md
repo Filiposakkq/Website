@@ -8,6 +8,6 @@ Valid after: phase 6 (PR #17 on branch `overhaul/phase-6-traced`, stacked on pha
 - `node tools/audio-lint.mjs`: renders every cue and bed offline, checks NaN, silence, peak, headroom, crossfade clicks, trace modes and trace-sound logic (waits for the trace to expire by polling, no fixed sleep).
 - `node tools/perf.mjs` (phase 5.1): frame times plus main-thread busy % and style+layout ms/s for 60 s of boot and 20 s on the Level 01 shell, 390x844, CPU 4x throttled; baseline numbers in `../overhaul/phase-05-animations.md`.
 - `node tools/check-animations.mjs` (phase 5.1): fails when CSS animates anything but `transform`/`opacity` (74 offenders before phase 5).
-- `bash tools/check-fonts.sh`: no font-size below 11px (`--all` also includes `.developer-*`; `.case-*` is checked since phase 4.5).
+- `bash tools/check-fonts.sh`: no font-size below 11px in the whole stylesheet (since phase 7.1 nothing is skipped; `--all` is a no-op kept for old commands).
 - `node tools/contrast.mjs`: WCAG contrast calculator and CSS audit.
 - Owner tests on the preview: `../overhaul/owner-test-checklist.md`.

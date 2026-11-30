@@ -96,7 +96,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 | Step | Status | Commit | Notes |
 |---|---|---|---|
-| 7.1 Native dialog + focus + fonts | todo | | |
+| 7.1 Native dialog + focus + fonts | done | (this push) | `js/dev/panel.js` (dynamic import) as a native `<dialog>` + `showModal()`; `::backdrop` instead of the blurred overlay; fonts ≥ 11px, `check-fonts.sh` checks the whole file; keyboard smoke scenario |
 | 7.2 Scene jumps via cancel-and-restart | todo | | |
 | 7.3 Animation preview stage | todo | | |
 | 7.4 Sound preview | todo | | |
@@ -106,3 +106,17 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
+
+### Resume point (2026-11-30, after 7.1)
+
+- Branch `overhaul/phase-7-devpanel`, **stacked on `overhaul/phase-6-traced`** (PR #17, itself on phase 5's PR #16; nothing merged; the owner has not tested phases 5 to 7). 7.1 done and pushed. Next: **7.2** (scene table + cancel-and-restart jumps, `boot` via `startStory`, jumps for trust-choice / board / traced / game-over variants, 20-click stress test). Last green: the 7.1 commit (full smoke).
+- Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
+
+### 7.1 native dialog, focus, fonts (done)
+
+Re-verified first: the panel was a JS-built `div.developer-overlay` with a `section role=dialog aria-modal=true`, closed by a document `keydown` and an overlay click; no focus trap. Phase 1 already moved the scene jumps to `beginSession()` (abort + fresh session) in `js/dev-routes.js`. `tty.js` `modalOpen()` checks `dialog[open]`, so the terminal never steals focus from an open dialog.
+
+- **`developer-menu.js` is now only the gate:** `isLocalDevelopment()` and the DEV button. The console moved to **`js/dev/panel.js`**, loaded with a dynamic `import()` on the first click (groundwork for 7.6: other hosts never fetch it).
+- **`openDeveloperPanel({ trigger, onAction })`** builds a native `<dialog class="developer-panel">` and calls `showModal()`: focus stays in the dialog (or goes to the browser UI, never to the inert page), Escape closes it natively, a click on the backdrop (outside the dialog box) closes it, focus returns to DEV on close. The `data-action` names are unchanged (the smoke helper `devRoute` and phase 7.2 rely on them). Footer: `LOCAL / PREVIEW ONLY // NEVER ON PRODUCTION`.
+- **CSS:** `.developer-overlay` (with the page's last `backdrop-filter: blur`) is gone; `.developer-panel::backdrop` is a plain dark fill; the panel sets its own size, margin and colour (UA dialog styles). The five sub-11px `.developer-*` fonts are now 11px. `tools/check-fonts.sh` no longer skips `.developer-*` (`--all` is kept as a no-op). The dead `body.perf-lite .developer-overlay` rule and `developer-backdrop-in` keyframes are removed.
+- New smoke scenario `desktop: developer console is a keyboard-safe modal dialog` (Enter opens, 25 Tabs never reach the page behind, Escape closes, focus back on DEV).

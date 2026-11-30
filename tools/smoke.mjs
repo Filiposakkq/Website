@@ -1428,6 +1428,34 @@ async function serveTestWindow(page) {
   });
 }
 
+// Phase 7.1: the developer console is a native modal dialog: keyboard opens it, Tab stays inside, Escape closes it
+// and focus returns to the DEV button.
+scenarios.push({
+  name: 'desktop: developer console is a keyboard-safe modal dialog',
+  contextOptions: DESKTOP,
+  async run({ page }) {
+    await initialize(page);
+    await page.locator('.developer-trigger').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog.developer-panel[open]');
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press('Tab');
+      // A modal dialog may hand focus to the browser's own UI after its last control (activeElement is then <body>),
+      // but never to page content behind it.
+      const where = await page.evaluate(() => {
+        const active = document.activeElement;
+        if (!active || active === document.body) return 'browser';
+        return active.closest('dialog.developer-panel') ? 'dialog' : `${active.tagName}.${active.className}`;
+      });
+      if (where !== 'dialog' && where !== 'browser') throw new Error(`Tab #${i + 1} focused ${where} behind the developer dialog`);
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('dialog.developer-panel'));
+    const focused = await page.evaluate(() => document.activeElement?.className);
+    if (focused !== 'developer-trigger') throw new Error(`focus should return to DEV, got ${focused}`);
+  },
+});
+
 // Phase 5.6: ?perf=lite|full (localhost only) forces the adaptive quality mode; lite still plays.
 scenarios.push({
   name: 'reduced: ?perf=lite sets body.perf-lite, ?perf=full keeps it off, the story still starts',

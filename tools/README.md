@@ -125,8 +125,8 @@ start of phase 5; the phase brings it to zero.
 ## `check-fonts.sh` — minimum font size
 
 ```sh
-tools/check-fonts.sh          # ignores .developer-* (phase 7 owns it); .case-* is checked since phase 4.5
-tools/check-fonts.sh --all    # whole file; required to pass from phase 7 on
+tools/check-fonts.sh          # the whole stylesheet (since phase 7.1 nothing is skipped)
+tools/check-fonts.sh --all    # same; kept so old commands still work
 ```
 
 Fails when a declaration can render below 11px: px values under 11, and em/rem values that fall under
