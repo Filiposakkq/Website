@@ -1,6 +1,6 @@
 # UI, CSS and the developer panel
 
-Valid after: phase 5 (PR #16, branch `overhaul/phase-5-animations`, not merged yet; the phase 5 parts were checked against the code on 2026-11-30, the rest is as written by earlier phase PRs: unverified)
+Valid after: phase 6 (PR #17 on branch `overhaul/phase-6-traced`, stacked on phase 5 PR #16; neither merged yet; the phase 5 and 6 parts were checked against the code on 2026-11-30, the rest is as written by earlier phase PRs: unverified; **nothing of phases 5 and 6 has been tested on a real device yet**)
 
 | File | Role |
 |---|---|
@@ -18,6 +18,7 @@ Facts that bite:
 - Trace HUD (phase 5.4): `trace.js` sets `#hud[data-trace]` (calm, warn ≤ 120 s, critical < 60 s, pending, held, closed, expired). `#hud::after` is the pulsing glow (opacity only); `#traceVignette` (created and removed by `trace.js` with the HUD, same `data-trace`) is the red edge vignette (no `:has()`: it restyled the whole page on every tick, measured in 5.6); `dock()` animates the move to the corner with a transform-only FLIP (no CSS transition on `#hud`). Stacking note: `#traceVignette` is z-index 3, above `.screen`.
 - Phase 5.5: `.choice` cards rise in staggered by `--i` (set in `choices.js`) and the picked one pulses on `lock()`; `.case-panel.is-opening` glitches in and its `[data-reveal-index]` entries flicker in (map nodes have their own keyframes that keep `translate(-50%, -50%)`). `fx.cascade(ms)` (`.screen.cascading` + `#fx.cascade` + noise + text scramble, then the screen is left at opacity 0) exists for phase 6 and is not called by the game yet.
 - `body.perf-lite` (phase 5.6, `js/perf.js`): hides `#noise` and the scanlines (`body::after`), stops the vignette pulse, drops the text glow on `.screen` and the `.output` colour classes, the dev overlay blur and the Elliot echo blend; `rain.js` draws half the columns. Rules name their targets (no `*`: universal selectors are matched on every style recalc).
+- Game-over panel (phase 6): every ending opens the power dialog through `endings.js showAftermath`: `.power-label`, `#powerTitle`, `#powerStatus` per reason and `<dl id="powerStats" class="power-stats">` (route, evidence read/lost, hints, time survived; hidden again by `power-ui.js resetGame`). The TRACED sequence leaves `#screen` at opacity 0 and removes `#hud`/`#traceVignette` before the panel. The skip control also reads `HOLD TO SKIP SEQUENCE` (the TRACED sequence, from its second showing in a page).
 - Font size minimum 11px outside `.developer-*` (to fix in phase 7); `.case-*` (the board) is at 11px or more since phase 4.5.
 
 - `.output .voice-blue` (static colour `#4da6ff`, 8.21:1 on black, and a static glow) is the third voice `<???>`: name tag and text (`story-data/voices.js`). It does not animate.

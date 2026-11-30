@@ -1,6 +1,6 @@
 # Architecture and rules
 
-Valid after: phase 5 (PR #16, branch `overhaul/phase-5-animations`, not merged yet; the phase 5 parts were checked against the code on 2026-11-30, the rest is as written by earlier phase PRs: unverified). Verify claims with `grep`, not line numbers.
+Valid after: phase 6 (PR #17 on branch `overhaul/phase-6-traced`, stacked on phase 5 PR #16; neither merged yet; the phase 5 and 6 parts were checked against the code on 2026-11-30, the rest is as written by earlier phase PRs: unverified; **nothing of phases 5 and 6 has been tested on a real device yet**). Verify claims with `grep`, not line numbers.
 
 ## Core ideas
 
