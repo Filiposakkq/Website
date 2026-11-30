@@ -1,6 +1,6 @@
 # Architecture and rules
 
-Valid after: phase 4b (PR #14), `main` `4f6d0de` (as written by the phase PRs; not re-checked against the code since: unverified). Verify claims with `grep`, not line numbers.
+Valid after: phase 5 (PR #16, branch `overhaul/phase-5-animations`, not merged yet; the phase 5 parts were checked against the code on 2026-11-30, the rest is as written by earlier phase PRs: unverified). Verify claims with `grep`, not line numbers.
 
 ## Core ideas
 
