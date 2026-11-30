@@ -1652,7 +1652,7 @@ scenarios.push({
     await page.waitForSelector('#quickbar[role="toolbar"]:not([hidden]) .quickbar-chip');
     const labels = () => page.$$eval('#quickbar .quickbar-chip', (chips) => chips.map((chip) => chip.textContent));
     const top = await labels();
-    for (const needed of ['help', 'ls', 'cat ▸', 'unlock', 'hint', 'board', 'source map', 'scan', 'verify relay']) {
+    for (const needed of ['help', 'ls', 'cat ▸', 'unlock', 'hint', 'board', 'source ▸', 'scan', 'verify relay']) {
       if (!top.includes(needed)) throw new Error(`quick bar lacks "${needed}": ${top.join(' | ')}`);
     }
     if (top.includes('isolate watcher') || top.includes('abort')) throw new Error(`watcher-route chips on the unknown route: ${top}`);
@@ -1666,7 +1666,8 @@ scenarios.push({
     await tap('readme.txt');
     await waitOutput(page, 'sdb9 is sealed with a three-part key.');
     await page.waitForSelector('#quickbar:not([hidden]) .quickbar-chip');
-    await tap('source map');
+    await tap('source ▸');
+    await tap('map');
     await waitOutput(page, 'SOURCE MAP :: /page');
     await page.waitForSelector('#quickbar:not([hidden]) .quickbar-chip');
     await tap('cat ▸');
@@ -1683,6 +1684,49 @@ scenarios.push({
     if ((await page.inputValue('.tty-input')) !== 'source map') throw new Error(`↑ should recall "source map", got "${await page.inputValue('.tty-input')}"`);
     await page.locator('#quickbar [aria-label="Run the prompt"]').click();
     await page.waitForFunction(() => document.getElementById('output').textContent.split('SOURCE MAP :: /page').length === 3);
+  },
+});
+
+// Phase 9.3: the source viewer redacts the key values until each layer is found (and never puts them in the DOM),
+// closes on Esc, on [CLOSE], on a developer jump (session abort) and when the trace runs out.
+scenarios.push({
+  name: 'reduced: source viewer redacts until found, never leaks, closes on Esc, abort and trace end',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    const viewerText = () => page.evaluate(() => document.querySelector('.source-viewer')?.textContent ?? null);
+    const leaks = { 'index.html': 'content="ghost"', 'styles.css': '"shell"', 'js/source.js': '49, 51, 51, 55' };
+    for (const [file, secret] of Object.entries(leaks)) {
+      await sendCommand(page, `source ${file}`);
+      await page.waitForSelector('.source-viewer .source-body[role="region"]');
+      const text = await viewerText();
+      if (text.includes(secret) || !text.includes('█')) throw new Error(`${file}: the viewer leaked or did not redact (${secret})`);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('.source-viewer'));
+      await waitShown(page, '#promptLine');
+    }
+    await sendCommand(page, 'cat page/index.html'); // the original path finds layer 1
+    await sendCommand(page, 'source index.html');
+    await page.waitForSelector('.source-viewer');
+    if (!(await viewerText()).includes('content="ghost"')) throw new Error('a found layer should be shown in the viewer');
+    await page.click('.source-close');
+    await page.waitForFunction(() => !document.querySelector('.source-viewer'));
+    // a developer jump aborts the session: the viewer goes with it
+    await sendCommand(page, 'source styles.css');
+    await page.waitForSelector('.source-viewer');
+    await devRoute(page, 'puzzle');
+    await page.waitForFunction(() => !document.querySelector('.source-viewer'));
+    // the trace running out closes an open viewer and the game over follows
+    await waitShown(page, '#promptLine', 30000);
+    await sendCommand(page, 'source js/source.js');
+    await page.waitForSelector('.source-viewer');
+    await page.keyboard.press('Shift+Alt+KeyD');
+    await page.waitForSelector('dialog.developer-panel[open] .developer-number');
+    await page.fill('.developer-number', '1');
+    await page.click('.developer-chip:text-is("SET TRACE")');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.source-viewer'), null, { timeout: 15000 });
+    await waitOutput(page, '*** TRACE COMPLETE ***', 15000);
   },
 });
 

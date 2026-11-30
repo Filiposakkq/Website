@@ -2306,6 +2306,60 @@ body.perf-lite .elliot-echo img { mix-blend-mode: normal; filter: none; }
 /* the newest line and the prompt stay above the bar (and above the on-screen keyboard: --keyboard, set by quickbar.js) */
 body.quickbar-visible .screen { padding-bottom: calc(72px + var(--keyboard, 0px) + env(safe-area-inset-bottom)); }
 
+/* The `source <file>` viewer (js/source-viewer.js, phase 9.3): a pager over the terminal, no animation. Colours on
+   #020703: #5f8f6b 4.9:1 (numbers, comments), #8fe3a6 (strings), #c7ffd3 (tags/keywords), #ffc36a (properties). */
+.source-viewer {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* the top strip stays free for the docked trace HUD (z-index 9, top right): the clock stays readable and it
+     cannot cover [CLOSE] */
+  padding: calc(max(8px, env(safe-area-inset-top)) + 44px) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: #020703;
+  text-shadow: none;
+}
+.source-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(51, 255, 102, 0.3);
+  color: #8fd9a0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.source-close {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(51, 255, 102, 0.5);
+  background: #031008;
+  color: #d6ffe0;
+  font: inherit;
+  cursor: pointer;
+}
+.source-close:focus-visible, .source-body:focus-visible { outline: 2px solid #8bffa1; outline-offset: 2px; }
+.source-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 0;
+  color: #c8e9ce;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}
+.source-number { display: inline-block; margin-right: 1.2em; color: #5f8f6b; user-select: none; }
+.src-comment { color: #5f8f6b; }
+.src-string { color: #8fe3a6; }
+.src-tag, .src-key { color: #c7ffd3; }
+.src-attr, .src-prop { color: #ffc36a; }
+.src-redacted { background: #c8e9ce; color: #c8e9ce; } /* a solid bar; the text under it is only █ anyway */
+
 /* Touch targets (phase 9.2): at least 44 x 44 px on touch screens; measured at 360x740 (the trust cards, the board's
    CLOSE, rows and map controls were 36 to 40 px). The terminal input is small, but a tap anywhere in the terminal
    focuses it (tty.js). */

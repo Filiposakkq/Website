@@ -3,6 +3,7 @@ import { formatClock } from './util.js';
 import { topologyState, topologyLines } from './topology.js';
 import { isAbortError } from './session.js';
 import { createRegistry } from './commands.js';
+import { openSourceViewer, redact } from './source-viewer.js';
 import { registerSystemCommands } from './system-commands.js';
 import { registerHackingCommands } from './hacking-commands.js';
 import { TRACE, CASE } from './story-data/constants.js';
@@ -219,19 +220,38 @@ export function createLevel01(ctx) {
   });
 
   registry.register({
-    name: 'source', aliases: ['view-source'], usage: 'source map', summary: 'inspect source clues (mobile-friendly)',
-    chip: { text: 'source map' },
-    run(args, env) {
+    name: 'source', aliases: ['view-source'], usage: 'source [<file>]', summary: 'list the page files, or open one in the viewer',
+    // `map` first; the files once the map has been shown (the bar must not skip that step)
+    chip: { args: (env) => ['map', ...(env.play.sourceMapped ? Object.keys(sourceFiles).map((file) => file.slice(5)) : [])] },
+    async run(args, env) {
       audio.play('file-read');
-      if (args[0] !== 'map') {
-        line('browser source view is not available in every mobile browser.', 'dim');
-        line('use `source map`, then `cat page/index.html`, `cat page/styles.css`,', 'dim');
-        line('and `cat page/js/source.js` to inspect the three page layers.', 'dim');
+      if (!args[0] || args[0] === 'map') {
+        env.play.sourceMapped = true; // the quick-action bar may now offer the page files to `cat` and `source`
+        LEVEL01_SOURCE_MAP.forEach((text) => line(text, 'dim'));
+        line('read each with: cat page/<file>   or view it with: source <file>', 'dim');
         return;
       }
-      env.play.sourceMapped = true; // the quick-action bar may now offer the page files to `cat`
-      LEVEL01_SOURCE_MAP.forEach((text) => line(text, 'dim'));
-      line('read each with: cat page/<file>', 'dim');
+      // phase 9.3: the viewer. The key value is redacted until its layer was found the normal way (cat, hints).
+      const name = `page/${args[0].replace(/^\.?\/?(page\/)?/, '')}`.replace('page/source.js', 'page/js/source.js');
+      const file = sourceFiles[name];
+      if (!file) { line(`source: ${args[0]}: no such page file (try: source map)`, 'warn'); return; }
+      try {
+        const response = await fetch(file.url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const raw = await response.text();
+        session.throwIfAborted();
+        const text = discovered(file.evidence) ? raw : redact(raw, file.redact);
+        line(`[viewer] ${name} :: q or Esc closes it`, 'dim');
+        env.play.viewer = new AbortController(); // the trace running out closes it (trace.onEnd)
+        await openSourceViewer({ name, text, session, signal: env.play.viewer.signal });
+        env.play.viewer = null;
+        // A reboot or developer jump closed it: this run must end here, not wait for another command (it would
+        // compete with the next run's prompt for the same input).
+        session.throwIfAborted();
+      } catch (error) {
+        if (isAbortError(error)) throw error;
+        line(`source: could not read ${name}: ${error.message}`, 'warn');
+      }
     },
   });
 
@@ -287,6 +307,7 @@ export function createLevel01(ctx) {
 
     trace.onEnd = () => {
       play.over = 'TRACE COMPLETE';
+      play.viewer?.abort(); // an open source viewer must not hold the game over back
       abortCommand();
     };
     // The case file loses evidence the player has not collected when the trace gets close (once per trace second:

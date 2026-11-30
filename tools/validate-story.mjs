@@ -1243,6 +1243,26 @@ if (story) {
 }
 
 // ---- where the developer console may run (phase 7.6; owner decision: localhost and *.workers.dev, never production)
+// ---- the source viewer (phase 9.3): redaction never leaks a key value, every rule still matches the real page
+console.log('\nsource viewer');
+{
+  const { redact, tint } = await load('source-viewer.js');
+  const { LEVEL01_SOURCE_FILES } = await load('story-data/level01.js');
+  const site = path.join(root, 'sites/fsociety00/public');
+  for (const [name, file] of Object.entries(LEVEL01_SOURCE_FILES)) {
+    const text = await readFile(path.join(site, name.replace(/^page\//, '')), 'utf8');
+    const values = file.redact.flatMap((rule) => [...text.matchAll(rule)].map((match) => [match[1], match[2]]));
+    expect(values.length >= file.redact.length, `${name}: every redaction rule matches the page (${values.length} match(es))`);
+    const hidden = redact(text, file.redact);
+    const leaks = values.filter(([before, value]) => hidden.includes(before + value));
+    expect(!leaks.length && hidden.includes('█'), `${name}: the redacted text hides every key value`);
+    expect(hidden.length === text.length, `${name}: redaction keeps the text length (only the values change)`);
+    const lossless = text.split(/\r?\n/).every((row) => tint(row, name.endsWith('.css') ? 'css' : name.endsWith('.js') ? 'js' : 'html')
+      .map(([part]) => part).join('') === row);
+    expect(lossless, `${name}: tinting keeps every line intact`);
+  }
+}
+
 console.log('\ndeveloper hosts');
 {
   const { isDeveloperHost } = await load('developer-menu.js');

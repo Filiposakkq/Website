@@ -67,11 +67,18 @@ export const LEVEL01_LS = {
   watcher: 'inbox/   notes.txt   readme.txt   page/   sdb9.lock   watcher/',
 };
 
-/** The three page layers `cat page/...` reads, and the line each must contain. */
+/**
+ * The three page layers `cat page/...` reads, and the line each must contain. `redact` (phase 9.3, the `source <file>`
+ * viewer): in each regex the second group is the key value; the viewer draws it as █ until the layer's evidence is
+ * found (owner decision 2026-11-30). The regexes describe where the value sits, never the value itself.
+ */
 export const LEVEL01_SOURCE_FILES = {
-  'page/index.html': { path: '../index.html', clue: /sdb9-part-one|sdb9 :: layer 1\/3/, evidence: 'page-markup' },
-  'page/styles.css': { path: '../styles.css', clue: /--sdb9-part-two/, evidence: 'page-style' },
-  'page/js/source.js': { path: './source.js', clue: /sourcePartThree/, evidence: 'page-script' },
+  'page/index.html': { path: '../index.html', clue: /sdb9-part-one|sdb9 :: layer 1\/3/, evidence: 'page-markup',
+    redact: [/(sdb9-part-one" content=")([^"]+)/g, /(sdb9 :: layer 1\/3 :: )(\S+)/g] },
+  'page/styles.css': { path: '../styles.css', clue: /--sdb9-part-two/, evidence: 'page-style',
+    redact: [/(--sdb9-part-two:\s*")([^"]+)/g] },
+  'page/js/source.js': { path: './source.js', clue: /sourcePartThree/, evidence: 'page-script',
+    redact: [/(fromCharCode\()([^)]+)/g] },
 };
 
 export const LEVEL01_SOURCE_MAP = [

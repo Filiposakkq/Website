@@ -69,8 +69,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | Step | Status | Commit | Notes |
 |---|---|---|---|
 | 9.1 Quick-action bar (extra 4) | done | 3203f57 | `js/quickbar.js` + `registry.chips(env)`; chips run through the terminal, argument rows for cat/dump/decrypt, `unlock` only fills; touch devices or `?quickbar=1` on dev hosts; smoke |
-| 9.2 Virtual keyboard handling, touch targets, command history | done | (this push) | `visualViewport` lifts the bar above the keyboard (`--keyboard`); every game control ≥ 44 px on touch (audited at 360x740); ↑/↓ history + ↑ ↓ ⏎ chips; smoke |
-| 9.3 Source viewer (extra 5) | todo | | |
+| 9.2 Virtual keyboard handling, touch targets, command history | done | 82992e3 | `visualViewport` lifts the bar above the keyboard (`--keyboard`); every game control ≥ 44 px on touch (audited at 360x740); ↑/↓ history + ↑ ↓ ⏎ chips; smoke |
+| 9.3 Source viewer (extra 5) | done | (this push) | `source <file>` pager (`js/source-viewer.js`): real source, line numbers, tint; key values redacted before the DOM until found; closes on q/Esc/[CLOSE], abort, trace end; validate-story + smoke |
 | 9.4 Hidden clues | todo | | |
 | 9.5 Full regression + cross-browser | todo | | |
 | 9.6 Accessibility audit + edge cases | todo | | |
@@ -80,7 +80,12 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 9.2)
+### Resume point (2026-11-30, after 9.3)
+
+- Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, stacked on `overhaul/phase-7-devpanel` (PR #18, on #17, on #16; nothing merged; the owner has not tested phases 5 to 7). The owner works on the main site in `E:\Website` at the same time: stay in the worktree. 9.1 to 9.3 done and pushed. Next: **9.4** (hidden clues in the page source: short in-story comments marked [!] by the viewer, feeding new INTEL/SIGNAL evidence; must not disturb `getLevel01Key()` or the `cat` clue regexes). Last green: the 9.3 commit (full smoke).
+- Local setup: see "Working locally" in the master README.
+
+### Resume point (2026-11-30, after 9.2) (historical)
 
 - Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, stacked on `overhaul/phase-7-devpanel` (PR #18, on #17, on #16; nothing merged; the owner has not tested phases 5 to 7). The owner works on the main site in `E:\Website` at the same time: stay in the worktree. 9.1 and 9.2 done and pushed. Next: **9.3** (the `source <file>` pager: real source, line numbers, tint, redaction of key parts until found, no leak in the DOM). Last green: the 9.2 commit (full smoke).
 - Local setup: see "Working locally" in the master README.
@@ -107,3 +112,14 @@ Re-verified first: the registry (`js/commands.js`) already knows which commands 
 - **Touch targets:** a Playwright audit at 360x740 with a touch screen listed every game control under 44 px: the trust cards (36), the board's CLOSE (40), its evidence rows (36), its map controls (40) and the prompt line (23, the invisible input covers it). A `@media (pointer: coarse)` block makes all of them at least 44 px; the desktop look is unchanged. Re-audit: launch, trust choice, puzzle and board all clean; no horizontal page scroll at 360 px. Fonts were already ≥ 11 px.
 - **Command history** (`tty.js`; the main terminal had none, only the board's command line): ArrowUp / ArrowDown, bash-like, deduplicated, 50 entries, kept for the page's lifetime; `historyStep(±1)` and `history()` on the terminal. The quick bar starts with **↑ ↓ ⏎** chips (aria-labels "Previous command", "Next command", "Run the prompt"): the arrows recall a command into the prompt without opening the keyboard, ⏎ runs it. (No swipe gesture: two buttons do the same and are discoverable.)
 - New smoke scenario `reduced: ArrowUp and ArrowDown walk the command history`; the phone scenario now also recalls with ↑ and runs with ⏎.
+
+### 9.3 source viewer (done)
+
+Re-verified first: `source` with no argument printed how to inspect the page, `source map` listed the three page files, and `cat page/index.html|styles.css|js/source.js` fetched the real files, printed the lines matching a `clue` regex and discovered `page-markup` / `page-style` / `page-script`.
+
+- **Commands:** `source` and `source map` both list the page files now (`source` with no argument used to print instructions) and add "or view it with: source <file>"; **`source <file>`** (`index.html`, `styles.css`, `js/source.js`, with or without `page/`) opens the viewer. `cat` is unchanged. The quick bar's chip is `source ▸` (`map`, plus the three files once the map was shown).
+- **`js/source-viewer.js`**: `openSourceViewer({ name, text, session, signal })` draws a fixed pager over the terminal (no animation): header with the file name and [CLOSE] (44 px), a focusable `role="region"` body with an accessible name, line numbers (`aria-hidden`), and a light tint (`tint(line, kind)`: comments, strings, HTML tags/attributes, CSS properties, JS keywords). It closes on `q`, Escape, [CLOSE], the session aborting (reboot, developer jump) and the trace running out (`trace.onEnd` aborts `play.viewer`). It starts below the docked trace HUD (the HUD covered [CLOSE] in the first version; the clock stays visible).
+- **Redaction (owner decision 2026-11-30):** `LEVEL01_SOURCE_FILES[...].redact` holds regexes whose second group is the key value (the regexes never contain the value). `redact(text, rules)` turns each value into █ of the same length **on the fetched text, before any DOM is built**, unless that layer's evidence has been found the normal way (`cat page/...`, or the last hint for layer 3). The real page source (view-source, DevTools) still contains the key: that is the puzzle.
+- **A bug found by the test and fixed:** a viewer closed by a developer jump resolved its promise, so the aborted run's shell loop went on and called `readCommand` again, competing with the new run's prompt for the same input (the next command vanished). The `source` command now calls `session.throwIfAborted()` after the viewer closes.
+- **Tests:** `validate-story.mjs` "source viewer" (on the real files: every redaction rule still matches, the redacted text contains no key value, lengths are kept, tinting is lossless on every line); smoke `reduced: source viewer redacts until found, never leaks, closes on Esc, abort and trace end` (no key value in the viewer's DOM text for all three files before discovery, the found layer is shown after `cat page/index.html`, [CLOSE], a developer jump, and the trace running out with the TRACED sequence starting).
+- **Not done:** the plan's "scroll by touch/wheel/keys" is the browser's own scrolling of the focused region (arrow keys, Page Up/Down, wheel, touch); there is no separate plain-text copy for screen readers because the viewer's text already is plain text in reading order (numbers are hidden from them).
