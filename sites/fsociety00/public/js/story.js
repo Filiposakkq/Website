@@ -84,9 +84,10 @@ motionPreference.addEventListener('change', () => {
 let session = createSession();
 let pace = createPace({ session, motionReduced });
 let engine = null;
+let skipControl = null;
 
 function prepareRun() {
-  const skipControl = createSkipControl({ element: skipHint, session });
+  skipControl = createSkipControl({ element: skipHint, session });
   engine = createEngine({
     story: storyData,
     host: engineHost,
@@ -184,10 +185,33 @@ const logo = createLogo({
 });
 const { gameOver, watcherTakeover } = createEndings({
   screen, line, audio, wait, caseFile, closePrompt, stopAmbient, setRain, openModal,
+  runSequence: (nodes, options) => runSequence(nodes, options),
 });
 const reveal = createReveal({
   out, screen, audio, getSession: () => session, sleep, motionReduced, setRain, gfx, staticBurst, scroll, helloSlots,
 });
+
+/**
+ * Runs a short story-data sequence (the TRACED game over, phase 6) with its own engine on the current session and
+ * pace, so a reboot aborts it and the skip control follows it while it plays. `extras` adds host methods for its
+ * `run` nodes (the rest of the engine host is inherited, getters stay lazy).
+ */
+async function runSequence(nodes, { id, skippable = false, extras = {} }) {
+  const host = Object.assign(Object.create(engineHost), extras);
+  const sequence = createEngine({
+    story: { segments: [{ id, skippable, nodes }] },
+    host,
+    session,
+    pace,
+    events: { onSegment: skipControl.onSegment, onSkip: skipControl.onSkip },
+  });
+  skipControl.attach(sequence);
+  try {
+    await sequence.run();
+  } finally {
+    skipControl.attach(engine);
+  }
+}
 
 // Level 01's shell: resolves true when sdb9 was unlocked, false when the game is over (trace, lock-out, abort).
 const runLevel = (trusted) => level01()(activeTrace, trusted);

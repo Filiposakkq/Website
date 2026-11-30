@@ -256,6 +256,24 @@ if (story) {
   }
 }
 
+// ---- the TRACED game over (phase 6): story data run by endings.js with its own engine
+console.log('\ntraced sequence');
+{
+  const { TRACED } = await load('story-data/traced.js');
+  const traced = { segments: [{ id: 'traced', skippable: false, nodes: TRACED.nodes }] };
+  const problems = validateStory(traced, known);
+  problems.forEach((problem) => fail(`traced: ${problem}`));
+  if (!problems.length) {
+    const result = await dryRun(traced, {});
+    const text = result.log.filter((entry) => /^(line|cmd):/.test(entry)).map((entry) => entry.replace(/^\w+: /, ''));
+    const order = ['CONNECTION SOURCE IDENTIFIED', 'TRIANGULATING', 'COORDINATES LOCKED', 'INITIATING REMOTE TAKEOVER',
+      'echo "I can see you."', 'cat /etc/shadow', 'ACCESS GRANTED', 'CONNECTION SEVERED BY REMOTE HOST.'];
+    const positions = order.map((needle) => text.findIndex((entry) => entry.includes(needle)));
+    expect(positions.every((pos, i) => pos >= 0 && (i === 0 || pos > positions[i - 1])),
+      `valid, ${result.stats.steps} steps, the beats are in order (${positions.join(', ')})`);
+  }
+}
+
 // ---- the case file introduction in the story (phase 4b.1, 4b.2)
 if (story) {
   console.log('\ncase file introduction');

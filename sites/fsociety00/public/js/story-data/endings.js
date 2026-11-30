@@ -1,24 +1,10 @@
 // The ways a run can end badly: the text and timing of the shutdown sequence (`gameOver`) and of the watcher's
 // takeover (`abort` on the watcher route). The DOM work is in ../endings.js. Reasons, as the code passes them:
 // 'TRACE COMPLETE' (the clock ran out), 'LOCKED OUT' (three wrong keys), 'SESSION COMPROMISED' (abort),
-// 'DEVELOPER SHUTDOWN TEST' (developer panel only). Every reason except the first uses `closed`.
-// Cues: trace-expired, shutdown, shutdown-stage, power-cut, intrusion, signal, disconnect.
+// 'DEVELOPER SHUTDOWN TEST' (developer panel only). 'TRACE COMPLETE' plays the TRACED sequence (traced.js); every other reason uses `closed`.
+// Cues: shutdown, shutdown-stage, power-cut, intrusion, signal, disconnect.
 
 export const GAME_OVER = {
-  traceExpired: {
-    reason: 'TRACE COMPLETE',
-    cue: 'trace-expired',
-    statusLine: 'TRACE WINDOW EXPIRED // 00:00',
-    kicker: 'TRACE WINDOW // 00:00',
-    title: ['SIGNAL', 'LOCATED'],
-    stepMs: 850,
-    phases: [
-      ['LAST RELAY RESPONDED', 'REMOTE MONITOR ACKNOWLEDGED THE TRACE'],
-      ['GUEST ROUTE IDENTIFIED', 'SESSION METADATA ASSOCIATED'],
-      ['ACCESS REVOKED', 'REMOTE SHELL CLOSED'],
-      ['DISPLAY POWER CUT', 'LOCAL CONSOLE DISCONNECTED'],
-    ],
-  },
   closed: {
     cue: 'shutdown',
     statusLine: 'REMOTE SESSION CLOSED',

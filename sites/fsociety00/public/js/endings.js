@@ -3,6 +3,7 @@
 
 import { pad2 } from './util.js';
 import { GAME_OVER, TAKEOVER } from './story-data/endings.js';
+import { TRACED } from './story-data/traced.js';
 import { TRACE } from './story-data/constants.js';
 
 /**
@@ -16,8 +17,9 @@ import { TRACE } from './story-data/constants.js';
  * @param {() => void} deps.stopAmbient
  * @param {(opacity: number, immediate?: boolean) => void} deps.setRain
  * @param {(dialog: HTMLDialogElement) => void} deps.openModal
+ * @param {(nodes: object[], options: { id: string, skippable?: string|false, extras?: object }) => Promise<void>} deps.runSequence
  */
-export function createEndings({ screen, line, audio, wait, caseFile, closePrompt, stopAmbient, setRain, openModal }) {
+export function createEndings({ screen, line, audio, wait, caseFile, closePrompt, stopAmbient, setRain, openModal, runSequence }) {
   const byId = (id) => document.getElementById(id);
   const powerPanel = byId('powerPanel');
   const restartControl = byId('restartControl');
@@ -29,23 +31,43 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
   const meter = byId('shutdownMeter');
   const events = byId('shutdownEvents');
 
-  /** The remote session ends; the local terminal then powers down. */
+  /**
+   * The run ends badly. 'TRACE COMPLETE' plays the TRACED sequence (story-data/traced.js); every other reason
+   * (LOCKED OUT, SESSION COMPROMISED, the developer test) plays the shorter shutdown overlay.
+   */
   async function gameOver(trace, reason) {
     caseFile.setFailureOutcome(reason);
     closePrompt();
     stopAmbient();
-    const data = reason === GAME_OVER.traceExpired.reason ? GAME_OVER.traceExpired : GAME_OVER.closed;
-    const traceExpired = data === GAME_OVER.traceExpired;
+    if (reason === TRACED.reason) await traced(trace);
+    else await shutdown(trace, reason);
+  }
+
+  /** The trace reached 00:00: the source is identified and a remote operator takes the terminal. */
+  async function traced(trace) {
+    trace.halt(false); // the HUD stays on 00:00 / TRACE COMPLETE
+    audio.play('trace-expire');
+    line();
+    line(`*** ${TRACED.reason} ***`, 'warn');
+    await runSequence(TRACED.nodes, { id: 'traced' });
+    audio.setScene('shutdown');
+    document.body.classList.add('powering-down');
+    setRain(0, true);
+    await powerDown();
+  }
+
+  /** The remote session ends; the local terminal then powers down. */
+  async function shutdown(trace, reason) {
+    const data = GAME_OVER.closed;
     audio.setScene('shutdown');
     audio.play(data.cue);
-    trace.halt(!traceExpired);
+    trace.halt(true);
     document.body.classList.add('powering-down');
     setRain(0, true);
     line();
     line(`*** ${reason} ***`, 'warn');
     line(data.statusLine, 'warn');
 
-    sequence.classList.toggle('trace-expired', traceExpired);
     kicker.textContent = data.kicker;
     title.replaceChildren(...data.title.map((word) => {
       const span = document.createElement('span');
@@ -69,9 +91,13 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     }
 
     sequence.hidden = true;
-    const powerDown = line(GAME_OVER.powerDownLine, 'big powering-down-line');
+    await powerDown();
+  }
+
+  async function powerDown() {
+    const powerLine = line(GAME_OVER.powerDownLine, 'big powering-down-line');
     await wait(900);
-    powerDown.classList.add('powering-down-line-active');
+    powerLine.classList.add('powering-down-line-active');
     screen.classList.add('shutdown');
     await wait(1350);
     openModal(powerPanel);

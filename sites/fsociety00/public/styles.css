@@ -569,16 +569,6 @@ dialog.launch::backdrop, dialog.power-panel::backdrop { background: #000; }
   box-shadow: 0 0 12px var(--warn);
 }
 .shutdown-crosshair i:last-child { top: auto; bottom: -5px; opacity: 0.4; }
-.shutdown-sequence.trace-expired {
-  background:
-    radial-gradient(ellipse at 50% 52%, rgba(130, 0, 0, 0.3), transparent 60%),
-    rgba(0, 0, 0, 0.72);
-}
-.shutdown-sequence.trace-expired .shutdown-frame {
-  border-color: rgba(255, 59, 59, 0.95);
-  box-shadow: 0 0 58px rgba(255, 0, 0, 0.28), inset 0 0 52px rgba(255, 0, 0, 0.1);
-}
-.shutdown-sequence.trace-expired .shutdown-title span + span { color: #fff; }
 
 .ghost-sequence {
   position: fixed;

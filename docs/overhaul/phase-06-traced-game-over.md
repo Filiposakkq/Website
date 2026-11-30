@@ -111,7 +111,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 | Step | Status | Commit | Notes |
 |---|---|---|---|
-| 6.1 Sequence as story-engine data | todo | | |
+| 6.1 Sequence as story-engine data | done | (this push) | `story-data/traced.js`, run by `runSequence` (own engine, same session); validated + dry-run in `validate-story`; smoke expiry scenarios pass |
 | 6.2 Input lock + remote typing beats | todo | | |
 | 6.3 Cascade, hard cut, aftermath panel | todo | | |
 | 6.4 Shared panel for all failure reasons + stats | todo | | |
@@ -121,3 +121,19 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
+
+### Resume point (2026-11-30, after 6.1)
+
+- Branch `overhaul/phase-6-traced`, **stacked on `overhaul/phase-5-animations`** (PR #16, not merged; owner decision: phases 5, 6, 7, 9 as stacked PRs). When #16 is merged, merge `main` into this branch (no rebase). 6.1 is done and pushed. Next: **6.2** (input lock while the remote types: ignore the player's keys with a subtle notice, no focus trap).
+- Last green: the 6.1 commit (`validate-story` all pass, smoke `--only=expiry` 2/2; full smoke not run in 6.1).
+- Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
+
+### 6.1 the sequence as story data (done)
+
+Re-verified first: `gameOver(trace, reason)` lives in `js/endings.js` (not `story.js` any more), its text in `story-data/endings.js`; `level01.js` and `ghost.js` call it with `'TRACE COMPLETE'` when `trace.onEnd` fires (the prompt is already woken by `abortCommand`); the phase 2 cues `traced-alert`, `system-takeover`, `session-kill`, `breach-alert`, `trace-expire` and the `intrusion`/`shutdown` scenes (bed `ambient-traced`) exist; phase 5's `fx.cascade()` exists.
+
+- **`js/story-data/traced.js`** (`TRACED.reason`, `TRACED.nodes`): beats 1 to 5 of the plan as engine nodes (identification with a fast bar, a fictional/redacted lock-on with a documentation-range address `203.0.113.███`, the four takeover lines, the remote operator typing `echo "I can see you."` and `cat /etc/shadow` on the guest prompt with `cmd` nodes, `CONNECTION SEVERED BY REMOTE HOST.`), cues and effects included.
+- **`story.js runSequence(nodes, { id, skippable, extras })`**: runs such data with its own engine on the current session and pace (a reboot aborts it), with a host that inherits the engine host (`Object.create`, getters stay lazy) plus `extras` for `run` nodes; the skip control is attached to it while it plays. `skipControl` is now a module variable (it was local to `prepareRun`).
+- **`endings.js gameOver`**: `'TRACE COMPLETE'` → `traced()` (keeps the HUD at 00:00, `trace-expire`, `*** TRACE COMPLETE ***`, the sequence, then for now the old power-down line and the power panel); every other reason → `shutdown()` (the old overlay, unchanged). The old `GAME_OVER.traceExpired` data ("SIGNAL LOCATED") and its `.shutdown-sequence.trace-expired` CSS are removed.
+- `tools/validate-story.mjs` validates `TRACED.nodes` against the registries and dry-runs it, checking the beat order.
+- Not yet: input lock notice (6.2), cascade / hard cut / aftermath panel (6.3), shared panel + stats (6.4), skip + reduced motion (6.5), safety test + cue doc (6.6).
