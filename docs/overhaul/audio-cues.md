@@ -57,7 +57,7 @@ Rules: do not rename or remove a cue name another file uses (grep first). Scene 
 | `trace-status` | trace | `level01.js` command `trace` |
 | `trace-warning` | trace | `story-data/boot.js` (the warnings after the partition scan) |
 | `trace-critical` | trace | `trace-sound.js`: when the trace crosses 60 s and again at 10 s |
-| `trace-expired` | trace | `endings.js` `gameOver` (when the reason is a trace expiry) |
+| `trace-expired` | trace | `endings.js` `traced()` (as its alias `trace-expire`) when the trace reaches 00:00, before the TRACED sequence (phase 6) |
 | `static` | glitch | `fx-screen.js` `flash`, `glitch`, `staticBurst` |
 | `corrupt` | glitch | `fx-screen.js` `corrupt` |
 | `signal` | glitch | `story-data/ghost.js`, `endings.js` `watcherTakeover` |
@@ -102,7 +102,7 @@ All are in `js/audio/patches.js` and appear in `audio.list()`. "Wired by" says w
 | `relay-connect` | hacking | **phase 4.2, wired**: `casefile.js` `connect` (a pair revealed INTEL) |
 | `breach-alert` | hacking | **phase 4.2, wired**: `casefile.js` `compromiseCheck` (evidence lost to the trace) |
 | `decrypt-progress` (12 per second max), `packet-intercept` | hacking | wired in phase 4.3: `decrypt-progress` ticks with every redraw of the progress line of `scan` and `decrypt`; `packet-intercept` plays once per packet row of `intercept` |
-| `traced-alert`, `system-takeover`, `session-kill` | game over | phase 6 |
+| `traced-alert`, `system-takeover`, `session-kill` | game over | **phase 6, wired** in `story-data/traced.js`: `traced-alert` at the identification, `system-takeover` at INITIATING REMOTE TAKEOVER, `session-kill` at CONNECTION SEVERED BY REMOTE HOST. The TRACED sequence also plays `breach-alert` (lock-on), the `progress-*` cues (its bar), `key-tick`/`terminal-open` (the remote typing, `cmd` nodes), `cmd-fail` (once, the input-locked notice, `endings.js lockInput`), then `audio.stopAll()` for the hard cut and the `shutdown` scene (`ambient-traced` bed) under the game-over panel |
 
 Aliases (different name, same sound; `audio.list()` marks them `kind: 'alias'`): `trace-expire` is `trace-expired`, `identity-reveal` is `identity`.
 

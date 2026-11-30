@@ -97,6 +97,16 @@ Play once on a phone and once on a desktop on the preview. Agents only saw headl
 - [ ] **Smoothness:** does anything stutter on your phone? Most phones start in `perf-lite` automatically (no noise overlay, no scanlines, no text glow, half the rain). **Decision for you after this test:** keep lite on phones, or start phones in full quality? (`?perf=full` only works on localhost, so to compare, tell me and I can add a temporary switch for the preview.)
 - [ ] **Hover:** the colour changes on hover (skip control, CASE FILE button, DEV buttons) are now instant instead of fading. Fine?
 
+## Phase 6 only: the TRACED game over
+
+Let the trace run out once (spend hints: each costs 30 s). Then reboot and let it run out again.
+
+- [ ] **The sequence:** `*** TRACE COMPLETE ***`, CONNECTION SOURCE IDENTIFIED, a fast triangulation bar, a redacted LOCATION and `IP: 203.0.113.███ → [YOUR NODE]` (all fake on purpose: the game never reads your real IP or location), the takeover lines, then the remote operator types `echo "I can see you."` and `cat /etc/shadow` on *your* prompt. Press a key while it types: one quiet `[input locked ...]` line should appear.
+- [ ] **The end:** CONNECTION SEVERED → the screen corrupts and tears away → instant black and about 1.2 s of **silence** → the panel GAME OVER // YOU WERE TRACED / THEY FOUND YOU with your stats. Does the silence feel intended? Is the alarm too loud?
+- [ ] **Second time:** the skip control shows HOLD TO SKIP SEQUENCE; holding it jumps to the panel.
+- [ ] **Other endings:** three wrong `unlock` keys → the shutdown overlay, then the same panel with LOCKED OUT; on the watcher route `abort` → SESSION COMPROMISED. Wording OK?
+- [ ] **Reduced motion (phone setting):** the sequence text appears at once, no corruption effect, then the panel. OK?
+
 ## C. Report format
 
 For each problem: device and OS, browser and version, the steps, what you expected, what happened, screenshot or screen recording. Put it in the PR as a comment or give it to the Claude that fixes it with prompt 4 in `prompts.md`.

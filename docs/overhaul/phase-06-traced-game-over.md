@@ -80,14 +80,14 @@ If the board is merged: at expiry, evidence not yet decrypted becomes `COMPROMIS
 
 ## Tasks
 
-- [ ] Sequence as story-engine data (phase 3 nodes) with `run` nodes for the typed-by-remote beats and the cascade; no ad-hoc timers (use the session)
-- [ ] Input lock during the remote typing; `terminal.abort()` on expiry
-- [ ] Cascade → hard cut → aftermath panel; reboot returns to a clean state (phase 1 abort model)
-- [ ] Panel component shared by all failure reasons; stats from `caseFile.snapshot()`
-- [ ] Skip-after-first-view
-- [ ] Reduced-motion version: same text beats and timing of the *text*, but no flicker/cascade (replace with a simple fade to black); keep flashes ≤ 3/s
-- [ ] Safety test (no geolocation/fetch/timezone use) in `tools/validate-story.mjs`
-- [ ] Update `docs/overhaul/audio-cues.md` for the cues used
+- [x] Sequence as story-engine data (phase 3 nodes) with `run` nodes for the typed-by-remote beats and the cascade; no ad-hoc timers (use the session)
+- [x] Input lock during the remote typing; `terminal.abort()` on expiry
+- [x] Cascade → hard cut → aftermath panel; reboot returns to a clean state (phase 1 abort model)
+- [x] Panel component shared by all failure reasons; stats from `caseFile.snapshot()`
+- [x] Skip-after-first-view
+- [x] Reduced-motion version: same text beats and timing of the *text*, but no flicker/cascade (replace with a simple fade to black); keep flashes ≤ 3/s
+- [x] Safety test (no geolocation/fetch/timezone use) in `tools/validate-story.mjs`
+- [x] Update `docs/overhaul/audio-cues.md` for the cues used
 
 ## Out of scope
 
@@ -95,10 +95,10 @@ Redesigning other endings, a sequel, the dev panel (phase 7 will add a jump to t
 
 ## Verification
 
-- [ ] Smoke test passes; add a run that lets the trace expire (use the dev route or shorten the trace through the trace API in test mode) and asserts the sequence text order, the final panel, and a clean reboot.
-- [ ] Reboot 5 times in a row: no duplicated sequences, no leftover audio, no timers (`session.pending() === 0`).
-- [ ] 390×844 screenshots of each beat; text is readable and nothing overflows.
-- [ ] Reduced motion run passes with the simplified visuals.
+- [x] Smoke test passes; add a run that lets the trace expire (use the dev route or shorten the trace through the trace API in test mode) and asserts the sequence text order, the final panel, and a clean reboot.
+- [x] Reboot 5 times in a row: no duplicated sequences, no leftover audio, no timers (`session.pending() === 0`).
+- [x] 390×844 screenshots of each beat; text is readable and nothing overflows.
+- [x] Reduced motion run passes with the simplified visuals.
 - [ ] The owner reviews the feel and audio (hard cut silence, alarm loudness).
 
 ## Done when
@@ -115,14 +115,19 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 6.2 Input lock + remote typing beats | done | ab470f1 | prompt already closed at expiry; one quiet `[input locked ...]` notice on the first key during the takeover, no focus moved; smoke checks order + one notice |
 | 6.3 Cascade, hard cut, aftermath panel | done | c7a82b7 | `fx.cascade` → `hardCut` (stopAll, HUD + vignette removed, 1.2 s black silence) → power panel as GAME OVER // YOU WERE TRACED; smoke expiry 2/2 |
 | 6.4 Shared panel for all failure reasons + stats | done | fde3aa5 | every reason ends in `showAftermath` with its headline + stats (route, evidence read / lost, hints, time survived); `aftermathStats` tested in validate-story; full smoke |
-| 6.5 Skip after first view + reduced-motion version | done | (this push) | `HOLD TO SKIP SEQUENCE` from the 2nd showing in a page; reduced motion keeps the game-wide rule (pauses collapse), no cascade; smoke 40/40 |
-| 6.6 Safety test + audio-cues.md | todo | | |
+| 6.5 Skip after first view + reduced-motion version | done | b6339a3 | `HOLD TO SKIP SEQUENCE` from the 2nd showing in a page; reduced motion keeps the game-wide rule (pauses collapse), no cascade; smoke 40/40 |
+| 6.6 Safety test + audio-cues.md | done | (this push) | identity/address safety test in validate-story (with self-test); audio-cues.md; 390x844 shots of every beat; 5 reboot rounds clean; full smoke 40/40 |
 
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, after 6.5)
+### Resume point (2026-11-30, phase 6 finished)
+
+- Branch `overhaul/phase-6-traced`, stacked on `overhaul/phase-5-animations` (PR #16): every row 6.1 to 6.6 is done and pushed and the PR is open (base `overhaul/phase-5-animations`; after #16 is merged, merge `main` into this branch and switch the PR base to `main`, no rebase). Last green: the 6.6 commit (full smoke 40/40, `validate-story` pass, `check-animations` 0, `check-fonts` pass). Nothing half edited. Left: the owner's listening and phone test (list below).
+- Local setup (owner's Windows PC): Node `E:\\node`, Playwright 1.63 from `E:\\Vektra\\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\\Website`; git has `core.autocrlf`.
+
+### Resume point (2026-11-30, after 6.5) (historical)
 
 - Branch `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, PR #16). 6.1 to 6.5 done and pushed. Next: **6.6** (safety test in `validate-story.mjs`, `docs/overhaul/audio-cues.md`, 390x844 screenshots of each beat, reboot 5x check, tracker, PR). Last green: the 6.5 commit (full smoke 40/40, `validate-story` pass).
 - Local setup (owner's Windows PC): Node `E:\node`, Playwright 1.63 from `E:\Vektra\node_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:\Website`; git has `core.autocrlf`.
@@ -185,3 +190,19 @@ Re-verified: at expiry `level01.js` `trace.onEnd` already calls `abortCommand()`
 - **Skip:** `engine.js SKIP_TARGETS` gains `'traced'`; `skip-control.js` labels it `HOLD TO SKIP SEQUENCE`. `endings.js` keeps `tracedSeen` for the page (not per run: a reboot keeps it) and runs the sequence with `skippable: 'traced'` once it has been seen to the end. A skip uses the engine's normal fast-forward: waits collapse, `sfx`/`gfx`/`flash` are dropped, text appears at once, `run` nodes still run (`cascade()` is then only the cut, `hardCut`'s silence collapses), and the panel opens. The first showing offers no skip (smoke checks both).
 - **Reduced motion, a decision:** the plan asked for "the same text beats and timing of the text". The whole game collapses story pauses when motion is reduced (`pace.wait`, a README invariant), so the TRACED text now appears at once like every other story beat, in the same order, with no flicker, no cascade (a plain cut) and the same panel. Giving this one sequence its own pacing would make it the only timed part of a reduced-motion run; **owner to confirm** (changing it means using `pace.sleep` for its waits).
 - New smoke scenario `reduced: trace expiry -> TRACED text and panel without the cascade` (watcher route: also checks the ROUTE stat); `desktop: decrypt, then trace expiry -> game over -> reboot` now plays a second expiry and holds the skip.
+
+### 6.6 safety test, cue doc, verification (done)
+
+- **Safety test** (`tools/validate-story.mjs`, traced section): `story-data/traced.js`, `endings.js` and `fx-screen.js` must not contain `geolocation`, `fetch(`, `XMLHttpRequest`, `resolvedOptions().timeZone`, `navigator.userAgent`, `RTCPeerConnection` or `new WebSocket(`; a self-test proves each pattern is caught. Every address in `TRACED` (full or partly redacted) must be in 192.0.2.x, 198.51.100.x or 203.0.113.x. (The game's only `fetch` is `level01.js` reading its own page files for `cat page/...`; it is not part of the sequence.)
+- `docs/overhaul/audio-cues.md`: `traced-alert`, `system-takeover`, `session-kill` are wired; `trace-expired` now plays from `traced()`; the other cues the sequence uses are listed.
+- **Screenshots** (headless, 390x844, not committed): every beat from `*** TRACE COMPLETE ***` to the panel. Text is readable and the page never scrolls sideways. Fixed on the way: `→ [ YOUR NODE ]` wrapped its last bracket, now `→ [YOUR NODE]`. Seen but **not changed** (pre-existing, not phase 6): the DEV tab and the CASE FILE button on the right edge cover the last few characters of long lines on a phone, and the docked HUD covers the top line; added to the known issues (phase 9).
+- **Reboot 5 times in a row** (shortened trace window for that page only, each round skipping the sequence on its later showings): one sequence per round, no leftover HUD or vignette, one `#output`, no console errors.
+- Full smoke **40/40**.
+
+### For the owner (phone and headphones)
+
+Nobody has heard or seen this on a real device:
+- **Sound:** the `traced-alert` alarm loudness, `system-takeover`, `session-kill`, and the hard cut: all sound stops at once, then about 1.2 s of silence before the panel. Does the silence read as intended or as a bug?
+- **Pace:** the whole sequence takes about 25 to 30 s. Too long? (From the second time in a page it can be held to skip.)
+- **Text:** the remote operator typing `echo "I can see you."` and `cat /etc/shadow` on your prompt; the new status lines `THREE WRONG KEYS. SDB9 SEALED ITSELF.` and `THE WATCHER CLOSED YOUR SHELL.` (my wording); `THEY FOUND YOU.` on the panel.
+- **Decide:** with reduced motion the sequence text appears at once (like the rest of the game in that mode), no cascade. OK, or should this one sequence keep its pauses?

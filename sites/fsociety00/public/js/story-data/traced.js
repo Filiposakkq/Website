@@ -27,7 +27,7 @@ export const TRACED = {
     blank(),
     line('  LOCATION: ██████████, ██', 'warn'),
     wait(450),
-    line('  IP: 203.0.113.███ → [ YOUR NODE ]', 'warn'),
+    line('  IP: 203.0.113.███ → [YOUR NODE]', 'warn'),
     wait(450),
     line('  COORDINATES LOCKED', 'warn'),
     wait(900),

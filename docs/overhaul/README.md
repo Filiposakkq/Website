@@ -74,7 +74,7 @@ Update this table in every phase's pull request. Status values: `todo`, `in prog
 | 3 | Story & boot | merged | 1 | `overhaul/phase-3-story` | PR #10, squash commit `1bbc40d` | all rows 3.1–3.10 done, smoke 21/21, validate-story ok; **not heard/seen**: new boot sounds and length (~38 s est.), phone layout of the new boot; see the handoff report |
 | 4 | Evidence board | merged | 1, 3 (2 optional) | `overhaul/phase-4-evidence` | PR #12, squash commit `c976821` | rows 4.1 to 4.7 done; handoff report in the phase file; owner test on the preview pending (touch, sounds, screen reader, tuning feel) |
 | 5 | Animations | in review | 1 (3 recommended) | `overhaul/phase-5-animations` | PR (see GitHub), head `b0e6d8b` + docs | rows 5.1–5.8 done, smoke 39/39, `check-animations` 0 offenders (was 74), perf better or equal to baseline; **owner phone test pending** (list in the phase file); `cascade()` waits for phase 6 |
-| 6 | TRACED game over | in progress | 1, 2, 3, 5 | `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, owner decision 2026-11-30) | | started 2026-11-30 |
+| 6 | TRACED game over | in review | 1, 2, 3, 5 | `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, owner decision 2026-11-30) | PR (see GitHub), base `overhaul/phase-5-animations` | rows 6.1–6.6 done, smoke 40/40; **owner listening + phone test pending**; reduced-motion pacing to confirm |
 | 7 | Developer panel | todo | 1; best after 2–6 | `overhaul/phase-7-devpanel` | | |
 | 8 | Main site | todo | — (independent) | `overhaul/phase-8-main-site` | | |
 | 9 | Extras & polish | todo | all others | `overhaul/phase-9-polish` | | |
@@ -372,6 +372,7 @@ None of these is a regression and none blocks the game; each has a home phase.
 | Trace times (480 / 300 / 120 / 60, `hint` 30 s; the window after the trust choice grew from 120 to 300 s in phase 4b.0b) are untuned: named constants in `story-data/constants.js`, to be tuned after the owner's phone tests. (The per-scene policy is done in phase 3.5: `running` floors at TRACE PENDING, `lethal` after the trust choice, `close` at the ghost script; HUD look is phase 5.4) | Owner tuning; phase 5 (HUD look, 5.4) |
 | The board command line (phase 4b.3) is unverified with a real on-screen keyboard and with a screen reader; the trace sound thresholds (120 s / 60 s) are absolute and now come late in the 300 s window; `hint` (30 s) is a smaller share of it | Owner test, then tune (`owner-test-checklist.md`, phase 4b section) |
 | Trace HUD overlaps the ghost panel label on phones (docks to the top right) | Phase 5: **fixed** in 5.4 (the ghost panel starts 52 px lower on phones) |
+| On a 390 px phone the DEV tab and the CASE FILE button (right edge) cover the last characters of long terminal lines, and the docked HUD covers the top line (seen in the phase 6 screenshots; not new) | Phase 9 (mobile polish) |
 | More ways to be traced (noisy commands, honeypot file, unverified `ghost.sh`, watcher lockout) | Idea only: "Phase 10", see `docs/story/README.md`; needs owner canon decisions |
 | Real-device checks not done: screen reader, audible output (phase 2 sounds have never been heard by anyone), 60 fps of the rain on weak phones | Owner, on the preview of each phase |
 | Firefox/Safari fallback for `cancelAndHoldAtTime` in `audio/render.js` has never been executed | Owner or phase 9 QA |
