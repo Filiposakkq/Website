@@ -20,6 +20,12 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
   const sleep = (ms) => getPace().sleep(ms);
   const wait = (ms) => getPace().wait(ms);
 
+  // One fixed overlay for flash() and the slice tear bands (styles.css #fx); a class shows it, nothing runs otherwise.
+  const fxEl = document.createElement('div');
+  fxEl.id = 'fx';
+  fxEl.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(fxEl);
+
   async function glitch() {
     if (isSkipping() || motionReduced()) return;
     audio.play('static');
@@ -44,9 +50,9 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
   async function flash() {
     if (isSkipping() || motionReduced()) return;
     audio.play('static');
-    screen.classList.add('flash');
+    fxEl.classList.add('flash');
     await sleep(180);
-    screen.classList.remove('flash');
+    fxEl.classList.remove('flash');
   }
 
   // ---------- glitch effects: each one looks different ----------
@@ -57,13 +63,16 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
     audio.play(`glitch-${name}`);
     const cls = 'g-' + name;
     screen.classList.add(cls);
+    if (name === 'slice') fxEl.classList.add('slice');
     await sleep(FX_MS[name]);
     screen.classList.remove(cls);
+    fxEl.classList.remove('slice');
   }
 
   // Noise like a lost signal.
   const noiseEl = document.createElement('div');
   noiseEl.id = 'noise';
+  noiseEl.setAttribute('aria-hidden', 'true');
   (function makeNoise() {
     const c = document.createElement('canvas');
     c.width = c.height = 96;
@@ -146,6 +155,7 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
   function reset() {
     screen.classList.remove('glitch', 'flash', 'g-rgb', 'g-slice', 'g-roll', 'g-invert', 'g-zoom');
     noiseEl.classList.remove('on');
+    fxEl.classList.remove('flash', 'slice');
   }
 
   return { glitch, blackout, flash, gfx, staticBurst, corrupt, glitchHello, wipe, reset };

@@ -100,8 +100,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 | Step | Status | Commit | Notes |
 |---|---|---|---|
-| 5.1 Baseline perf numbers + tools/perf.mjs | done | (this push) | `tools/perf.mjs` + `tools/check-animations.mjs` (74 offenders); baseline below |
-| 5.2 Rework gfx / flash / glitch / blackout / staticBurst / corrupt | todo | | |
+| 5.1 Baseline perf numbers + tools/perf.mjs | done | 25ea115 | `tools/perf.mjs` + `tools/check-animations.mjs` (74 offenders); baseline below |
+| 5.2 Rework gfx / flash / glitch / blackout / staticBurst / corrupt | done | (this push) | transform/opacity only; `#fx` overlay for flash + slice tear; noise moved with translate3d, no blend mode; lint 74 → 65; smoke 38/38 |
 | 5.3 Boot CRT warm-up, screen tear, ghost interference, shutdown RGB split | todo | | |
 | 5.4 Trace HUD reactivity (data-trace, vignette, rain intensity) | todo | | |
 | 5.5 Trust-choice cards, board reveal, cascade() | todo | | |
@@ -112,7 +112,15 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here: baseline vs after frame times, what was removed, what the owner must eyeball)_
 
-### Resume point (2026-11-30, after 5.1)
+### Resume point (2026-11-30, after 5.2)
+
+- Branch `overhaul/phase-5-animations`; 5.1 and 5.2 are done and pushed. Next: **5.3** (boot CRT warm-up + scanline pulse, screen tear transition, ghost interference, shutdown RGB split). Last green commit: the 5.2 commit (smoke 38/38, `--jobs=8`, owner's PC).
+- `node tools/validate-story.mjs` fails on Windows with `ERR_UNSUPPORTED_ESM_URL_SCHEME` (it imports an absolute `E:...` path instead of a `file://` URL); it fails the same way on `9a682ae`, so it is a tool bug on Windows, not a game regression. Not fixed (unverified whether it passes in the Linux container; it did per earlier phases).
+- Local setup (owner's Windows PC): Node `E:
+ode`, Playwright 1.63 from `E:Vektra
+ode_modules` via `PLAYWRIGHT_MODULE_PATH`; the repo now lives at `E:Website`. Git there has `core.autocrlf`: edit with tools that keep CRLF in the working copy.
+
+### Resume point (2026-11-30, after 5.1) (historical)
 
 - Branch `overhaul/phase-5-animations`; 5.1 is done and pushed. Next: **5.2** (rework `gfx` / `flash` / `glitch` / `blackout` / `staticBurst` / `corrupt` in `js/fx-screen.js` and their keyframes in `styles.css`, keep names and signatures).
 - Smoke not run in 5.1 (tools and docs only, no game code changed). Last green commit: unknown on this branch (phase 4b merge `4f6d0de` was green per its PR).
@@ -131,3 +139,19 @@ ode_modules` via `PLAYWRIGHT_MODULE_PATH`.
 
 Reading: headless frame times are flat (raster and compositing run outside the throttled main thread), so the frame columns cannot show the repaint cost of shadow/filter animations; **busy %** and **style+layout** are the comparison numbers for the "after" run. The puzzle screen idles at ~12 % main-thread load and ~12 ms/s of style recalc + layout with nothing happening on screen: that is the infinite keyframe loops (glows, blink) plus the trace tick. Real-phone frame drops can only be judged by the owner.
 `node tools/check-animations.mjs`: 74 animated properties other than transform/opacity.
+
+### 5.2 screen effects (done)
+
+All in `js/fx-screen.js` (names and signatures unchanged, so story data and the dev panel still call them the same way) and `styles.css`:
+
+- `gfx('rgb')`: the pink/cyan channel split is a text-shadow **set** by `.g-rgb`; only a translate/skew twitch animates.
+- `gfx('slice')`: VHS tracking error. The screen jerks sideways with `steps(1)`, and new tear bands (`#fx.slice`: one static repeating gradient on an element 200 % tall) jump vertically with `transform`. Replaces the `clip-path` animation (which hid most of the screen).
+- `gfx('roll')`: translateY drop plus an opacity dip instead of a brightness filter.
+- `gfx('invert')`: a hue-rotated, high-contrast negative **set** by the class (no flashing to white) plus a skew stutter in steps.
+- `gfx('zoom')`: scale punch plus opacity instead of blur/brightness.
+- `glitch()`: magenta/cyan text-shadow set by `.glitch`, transform jitter animated.
+- `flash()`: no longer filters/recolors `#screen`; a white `#fx.flash` overlay fades from 0.85 to 0 in 180 ms (one flash per call).
+- `staticBurst()`: `#noise` is an oversized (`inset: -96px`) pre-rendered tile moved with `translate3d` in steps; `mix-blend-mode: screen` removed (plain opacity 0.3), `visibility: hidden` when off.
+- `blackout()` (inline opacity switch) and `corrupt()` (text scramble, no CSS animation) were already compositor-safe and are unchanged.
+- Remaining lint offenders: 65 (boot/power-on, logo, glows, shutdown, HUD and others: steps 5.3 to 5.7).
+- Screenshots of every effect at t=0 and t=0.3 of its animation, 390x844 and 1280x800, were checked headless (not committed). **Owner to check the feel on a phone:** the slice tear bands, the invert color, and whether the white flash is too strong.

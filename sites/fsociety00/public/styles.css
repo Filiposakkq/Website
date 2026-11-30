@@ -1666,7 +1666,7 @@ body.quiet-motion .case-panel.is-opening [data-reveal-index] { animation: none; 
   100% { opacity: 0; }
 }
 
-.glitch { animation: glitch 0.25s steps(2) 2; }
+.glitch { text-shadow: 3px 0 #f0f, -3px 0 #0ff; animation: glitch 0.25s steps(2) 2; }
 
 /* digitální déšť */
 #rain {
@@ -1827,71 +1827,114 @@ body.powering-down #rain {
 
 /* --- glitch varianty --- */
 
-/* RGB split: barevné rozdělení a škubání */
-.g-rgb { animation: g-rgb 0.42s ease-out 1; }
+/* Glitch variants (fx-screen.js gfx()). Phase 5.2: the colors, shadows and filters are *set* while the class is on
+   (one repaint in, one out) and only transform/opacity are animated, so each frame is compositor work. */
+
+/* rgb: color channels split apart while the picture twitches */
+.g-rgb {
+  text-shadow: 2px 0 #fa4cbb, -2px 0 #49d9ff;
+  animation: g-rgb 0.42s cubic-bezier(.2,.8,.2,1) 1;
+}
 @keyframes g-rgb {
-  0%   { text-shadow: 2px 0 #fa4cbb, -2px 0 #49d9ff; transform: translateX(-1px); }
-  32%  { text-shadow: -3px 0 #fa4cbb, 3px 0 #49d9ff; transform: translateX(2px) skewX(1deg); }
-  68%  { text-shadow: 1px 0 #fa4cbb, -1px 0 #49d9ff; transform: translateX(-1px); }
-  100% { text-shadow: 0 0 6px rgba(51, 255, 102, 0.6); transform: none; }
+  0%   { transform: translateX(-2px); }
+  32%  { transform: translateX(3px) skewX(1deg); }
+  68%  { transform: translateX(-1px); }
+  100% { transform: none; }
 }
 
-/* řez: obraz se láme na pásy, které ujíždějí do stran */
+/* slice: VHS tracking error. The picture jerks sideways in steps while tear bands (#fx.slice) jump over it */
 .g-slice { animation: g-slice 0.46s steps(1) 1; }
 @keyframes g-slice {
-  0%   { clip-path: inset(14% 0 70% 0); transform: translateX(-5px); }
-  18%  { clip-path: inset(44% 0 35% 0); transform: translateX(6px); }
-  38%  { clip-path: inset(72% 0 8% 0); transform: translateX(-4px); }
-  58%  { clip-path: inset(4% 0 84% 0); transform: translateX(4px); }
-  78%  { clip-path: inset(50% 0 18% 0); transform: translateX(-3px); }
-  100% { clip-path: none; transform: none; }
+  0%   { transform: translateX(-5px); }
+  18%  { transform: translateX(6px) skewX(-2deg); }
+  38%  { transform: translateX(-4px); }
+  58%  { transform: translateX(4px) skewX(1.5deg); }
+  78%  { transform: translateX(-3px); }
+  100% { transform: none; }
 }
 
-/* roll: obraz propadne jako při ztrátě vertikální synchronizace */
+/* roll: the picture drops like a lost vertical hold, dimming as it slips */
 .g-roll { animation: g-roll 0.58s cubic-bezier(.2,.8,.2,1) 1; }
 @keyframes g-roll {
-  0%, 100% { transform: translateY(0); filter: none; }
-  28% { transform: translateY(-3%); filter: brightness(1.28) contrast(1.08); }
-  31% { transform: translateY(3%); }
-  65% { transform: translateY(-1%); filter: brightness(1.08); }
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  28% { transform: translateY(-3%); opacity: 0.8; }
+  31% { transform: translateY(3%); opacity: 0.9; }
+  65% { transform: translateY(-1%); opacity: 0.96; }
 }
 
-/* strobe: negativ a změna barev */
-.g-invert { animation: g-invert 0.46s ease-out 1; }
+/* invert: a color-shifted negative that stutters (the filter is set, not animated) */
+.g-invert {
+  filter: hue-rotate(160deg) contrast(1.3) saturate(1.4);
+  animation: g-invert 0.46s steps(1) 1;
+}
 @keyframes g-invert {
-  0%   { filter: hue-rotate(22deg) contrast(1.28); }
-  25%  { filter: hue-rotate(-14deg) saturate(1.35); }
-  48%  { filter: brightness(1.32) contrast(1.12); }
-  72%  { filter: hue-rotate(8deg) saturate(1.18); }
-  100% { filter: none; }
+  0%   { transform: skewX(-1deg); }
+  25%  { transform: translateX(2px); }
+  50%  { transform: skewX(1deg) scaleY(1.01); }
+  75%  { transform: translateX(-1px); }
+  100% { transform: none; }
 }
 
-/* zoom: rozmazaný nárazový záběr */
+/* zoom: a hard push-in that snaps back */
 .g-zoom { animation: g-zoom 0.46s cubic-bezier(.2,.8,.2,1) 1; }
 @keyframes g-zoom {
-  0%   { transform: scale(1.025); filter: blur(1px) brightness(1.35); }
-  42%  { transform: scale(0.994); filter: none; }
-  100% { transform: none; filter: none; }
+  0%   { transform: scale(1.03); opacity: 0.7; }
+  42%  { transform: scale(0.994); opacity: 1; }
+  100% { transform: none; }
 }
 
-/* šum jako ztracený signál */
-#noise {
+/* One fixed overlay for flash() and the slice tear bands; hidden (and not animating) unless a class is on. */
+#fx {
   position: fixed;
   inset: 0;
   z-index: 3;
   pointer-events: none;
+  visibility: hidden;
   opacity: 0;
-  mix-blend-mode: screen;
+}
+#fx.flash {
+  visibility: visible;
+  background: #fff;
+  animation: fx-flash 0.18s ease-out 1;
+}
+@keyframes fx-flash {
+  0%   { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+#fx.slice {
+  visibility: visible;
+  inset: -50% 0; /* taller than the screen, so the moving bands never show an edge */
+  background: repeating-linear-gradient(to bottom,
+    transparent 0 23px, rgba(0, 0, 0, 0.9) 23px 27px, rgba(51, 255, 102, 0.22) 27px 28px, transparent 28px 71px);
+  animation: fx-tear 0.46s steps(1) 1;
+}
+@keyframes fx-tear {
+  0%   { opacity: 1; transform: translateY(8%); }
+  18%  { transform: translateY(-14%); }
+  38%  { transform: translateY(21%); }
+  58%  { transform: translateY(-4%); }
+  78%  { transform: translateY(12%); }
+  100% { opacity: 0; transform: none; }
+}
+
+/* noise like a lost signal: a pre-rendered tile on an oversized layer, moved with transform (no blend mode) */
+#noise {
+  position: fixed;
+  inset: -96px;
+  z-index: 3;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
   background-size: 96px 96px;
   image-rendering: pixelated;
 }
-#noise.on { opacity: 0.34; animation: noise 0.22s steps(4) infinite; }
+#noise.on { visibility: visible; opacity: 0.3; animation: noise 0.22s steps(4) infinite; }
 @keyframes noise {
-  0%   { background-position: 0 0; }
-  25%  { background-position: -30px 20px; }
-  50%  { background-position: 40px -10px; }
-  75%  { background-position: -12px -34px; }
-  100% { background-position: 22px 28px; }
+  0%   { transform: translate3d(0, 0, 0); }
+  25%  { transform: translate3d(-30px, 20px, 0); }
+  50%  { transform: translate3d(40px, -10px, 0); }
+  75%  { transform: translate3d(-12px, -34px, 0); }
+  100% { transform: translate3d(22px, 28px, 0); }
 }
 
 /* odpočet trasování: nejdřív uprostřed obrazovky, pak se přesune do rohu */
@@ -1934,14 +1977,6 @@ body.powering-down #rain {
 }
 #hud.hot { animation: blink 0.6s steps(1) infinite; }
 
-.flash { animation: flash 0.18s steps(2) 1; }
-
-@keyframes flash {
-  0%   { background: var(--warn); filter: invert(1); }
-  50%  { background: #fff; filter: invert(1); }
-  100% { background: transparent; filter: none; }
-}
-
 @keyframes blink { 50% { opacity: 0; } }
 
 @keyframes power-on {
@@ -1952,9 +1987,9 @@ body.powering-down #rain {
 
 @keyframes glitch {
   0%   { transform: translate(0); }
-  25%  { transform: translate(-4px, 1px); text-shadow: 3px 0 #f0f, -3px 0 #0ff; }
+  25%  { transform: translate(-4px, 1px); }
   50%  { transform: translate(4px, -1px); }
-  75%  { transform: translate(-2px, 0); text-shadow: -3px 0 #f0f, 3px 0 #0ff; }
+  75%  { transform: translate(-2px, 0); }
   100% { transform: translate(0); }
 }
 

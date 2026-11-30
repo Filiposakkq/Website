@@ -13,6 +13,7 @@ Facts that bite:
 - Ghost panel on phones (`max-width: 680px`): top, solid background, `max-height: 54vh`.
 - "hello, friend." is centred with `position: fixed` in a `.hello-flight-layer` on `body`, then flies into the log (`moveHelloIntoChat`). Cleanup of overlays: `.elliot-echo, .ghost-sequence, .breach-sequence, .identity-surge, .hello-flight-layer`.
 - Skip control (lower right): `min-width:104px`, hold 3 s. Its logic is `js/skip-control.js` (per session, follows the engine segments); the visual rework (HOLD TO SKIP label, progress bar) is phase 5.
+- Screen effects (phase 5.2, `js/fx-screen.js`): `gfx` toggles `g-rgb|g-slice|g-roll|g-invert|g-zoom` on `#screen`, `glitch()` toggles `.glitch`; their colors/shadows/filters are set by the class and only transform/opacity animate. `flash()` and the slice tear bands use one fixed overlay `#fx` (`.flash`, `.slice`, z-index 3, hidden otherwise); `staticBurst()` shows `#noise` (an oversized pre-rendered tile moved with `translate3d`, no blend mode). Both overlays are created by `fx-screen.js` and cleared by `fx.reset()`.
 - Font size minimum 11px outside `.developer-*` (to fix in phase 7); `.case-*` (the board) is at 11px or more since phase 4.5.
 
 - `.output .voice-blue` (static colour `#4da6ff`, 8.21:1 on black, and a static glow) is the third voice `<???>`: name tag and text (`story-data/voices.js`). It does not animate.
