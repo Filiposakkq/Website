@@ -5,7 +5,7 @@ Valid after: phase 4b (PR #14), `main` `4f6d0de` (as written by the phase PRs; n
 | File | Role |
 |---|---|
 | `index.html` | Launch dialog, `#screen`, `#output` (`role="log"`), prompt line, case trigger, shutdown and power panels (native `<dialog>`), `#srAnnouncer` |
-| `styles.css` | All game CSS in one file. One `prefers-reduced-motion` block near the end; `body.quiet-motion` rules. **Not yet compliant** with "animate only transform/opacity" (phase 5; see Known issues) |
+| `styles.css` | All game CSS in one file. One `prefers-reduced-motion` block near the end; `body.quiet-motion` rules. Compliant with "animate only transform/opacity" since phase 5.7 (`node tools/check-animations.mjs` reports 0) |
 | `js/developer-menu.js` | DEV panel, today localhost only (`isLocalDevelopment()`); phase 7 reworks it and widens it to preview hostnames |
 
 Facts that bite:

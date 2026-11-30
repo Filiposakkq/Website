@@ -105,15 +105,22 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 5.3 Boot CRT warm-up, screen tear, ghost interference, shutdown RGB split | done | e77acf7 | `validate-story.mjs` fixed for Windows in bce2c73; lint 65 → 58; smoke 38/38 |
 | 5.4 Trace HUD reactivity (data-trace, vignette, rain intensity) | done | 32499ac | data-trace looks, pulsing glow, red vignette, rain speed, transform-only dock, phone overlap fixed; lint 58 → 53; smoke 38/38 |
 | 5.5 Trust-choice cards, board reveal, cascade() | done | 46d649c | cards rise staggered, pick pulses / rest fade; board glitch-in; `fx.cascade()` built (not wired: phase 6); smoke 38/38 |
-| 5.6 Performance budget + perf-lite mode | done | (this push) | `js/perf.js` + `body.perf-lite`; rain idle at opacity 0; `:has` vignette replaced (it cost 4x style work); puzzle style+layout 12 → 10 ms/s; smoke 39/39 |
-| 5.7 Reduced-motion + flash-rate review + cleanup | todo | | |
+| 5.6 Performance budget + perf-lite mode | done | f0e38e3 | `js/perf.js` + `body.perf-lite`; rain idle at opacity 0; `:has` vignette replaced (it cost 4x style work); puzzle style+layout 12 → 10 ms/s; smoke 39/39 |
+| 5.7 Reduced-motion + flash-rate review + cleanup | done | (this push) | `check-animations.mjs` 0 offenders (was 74); intrusion flicker fixed; no unused keyframes; smoke 39/39 |
 | 5.8 Skip control rework (HOLD TO SKIP, scaleX progress bar, placement) | todo | | added 2026-11-30: the "Skip control rework" task had no row |
 
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here: baseline vs after frame times, what was removed, what the owner must eyeball)_
 
-### Resume point (2026-11-30, after 5.6)
+### Resume point (2026-11-30, after 5.7)
+
+- Branch `overhaul/phase-5-animations`; 5.1 to 5.7 are done and pushed. Next: **5.8** skip control rework (HOLD TO SKIP label, `scaleX` progress bar, calm idle without lowering text opacity, ≥ 104x44 px, above the prompt on phones; logic in `js/skip-control.js` stays), then final perf numbers, tracker row and the PR. Last green commit: the 5.7 commit (smoke 39/39; `check-animations`, `check-fonts`, `validate-story` pass).
+- Local setup (owner's Windows PC): Node `E:
+ode`, Playwright 1.63 from `E:Vektra
+ode_modules` via `PLAYWRIGHT_MODULE_PATH`; repo at `E:Website`; git has `core.autocrlf` (keep CRLF in the working copy).
+
+### Resume point (2026-11-30, after 5.6) (historical)
 
 - Branch `overhaul/phase-5-animations`; 5.1 to 5.6 are done and pushed. Next: **5.7** (convert the 36 remaining keyframe offenders and 17 hover/focus transitions listed by `node tools/check-animations.mjs`; flash-rate review (`intrusion-hit` is a 180 ms steps(2) infinite red flicker); reduced-motion check of every new animation; delete unused keyframes like `blink` after a grep), then the skip control rework (added row 5.8), then final perf numbers and the PR. Last green commit: the 5.6 commit (smoke 39/39).
 - Local setup (owner's Windows PC): Node `E:
@@ -232,3 +239,11 @@ Re-verified first: the code already had a CRT warm-up (`.screen.boot-entry`, `co
 | puzzle idle 20 s | 11.6–12.8 | 11.6–12.5 | 12.0 / 12.2 | 10.1 / 10.6 | 11.6 / 11.6 | 10.4 / 10.3 |
 
 Frame times stay at p50 = p95 = 16.7 ms everywhere (headless). What is left on the puzzle screen: ~12 ms/s of script (the rain canvas draw and the trace/case-file ticks) and ~10 layouts/s tied to the HUD that were already there before phase 5. `logo-sweep` (an infinite `top` animation on the logo) is converted in 5.7.
+
+### 5.7 compositor-only everywhere, flash rate, reduced motion (done)
+
+- `node tools/check-animations.mjs`: **0 offenders** (74 at the start of the phase, 53 before this step). The 36 keyframes left were converted the same way throughout: a filter/blur/brightness step is dropped (the transform/opacity part stays), a glowing loop keeps its strongest shadow as a **static** value and pulses opacity instead (`ghost-title`, `ghosted-glow`, `secure-beacon`, `reboot-pulse`, `shutdown-line`, `restore-log`, `pending-record-pulse`, `signal-pulse`), `clip-path` reveals became `scaleY` (`breach-in`, `panel-restore`), `letter-spacing` became `scaleX` (`launch-signal-lock`, `restore-title`), `color` + glow became a scale pop (`launch-lock`), `background-position-y` became a 100 px taller striped layer moved with `translateY` (`power-scan`, the panel clips it), `top` became a full-height layer with the line painted at its top (`logo-sweep`), the `translate` property became `transform` keeping the trigger's `translateY(-50%)` (`case-trigger-reveal`). Hover/focus colour transitions (skip control, ghost steps, case trigger, dev trigger and actions, reboot button, launch `filter`) were removed or cut down to transform/opacity: those colour changes are now instant.
+- **Flash rate (WCAG 2.3.1, ≤ 3 per second):** `.screen.intrusion` used to flicker a red drop-shadow on the whole screen every 90 ms (~11 per second); now the red offset is static and only a small sideways jitter runs. Checked the rest: `flash()` is one 180 ms fade per call and no story beat calls it twice within a second; `restore-log` and `pending-record-pulse` dip opacity under 2 times a second on small text; the HUD glow pulses at most once a second; `cascade()` and `voice-arrive` have under 3 opacity dips per second; `gfx('invert')` no longer flashes to white.
+- **Reduced motion:** every new animation of this phase is either skipped in JS when motion is reduced (`gfx`, `flash`, `staticBurst`, the tear in `blackout`, `cascade`, `voice-arrive`, the HUD `dock` flight) or collapsed by the single reduced-motion block / `body.quiet-motion` rule (cards, board, glow, vignette, warm-up). Smoke runs its reduced-motion scenarios green.
+- **Unused keyframes:** none left (every `@keyframes` is referenced; `blink` is still used by the cursor).
+- Checked visually: the power panel after the conversion (dev route `shutdown`, 390 px).
