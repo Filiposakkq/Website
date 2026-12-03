@@ -72,7 +72,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 9.2 Virtual keyboard handling, touch targets, command history | done | 82992e3 | `visualViewport` lifts the bar above the keyboard (`--keyboard`); every game control ≥ 44 px on touch (audited at 360x740); ↑/↓ history + ↑ ↓ ⏎ chips; smoke |
 | 9.3 Source viewer (extra 5) | done | 824fd39 | `source <file>` pager (`js/source-viewer.js`): real source, line numbers, tint; key values redacted before the DOM until found; closes on q/Esc/[CLOSE], abort, trace end; validate-story + smoke |
 | 9.4 Hidden clues | done | 51e863e | three [!] margin notes (index.html, styles.css, js/source.js) → SIGNAL records e20–e22 via the viewer; fixed a 9.3 leak (the styles.css comment named the second key part); stricter leak checks; story bible updated (also the phase 6 ending) |
-| 9.5 Full regression + cross-browser | wip | (this push) | smoke `--browser` and `--viewport` added; Chromium at 360x740 green for the phone scenarios; Firefox/WebKit runs stopped (they played audio out loud), not finished |
+| 9.5 Full regression + cross-browser | done (WebKit pending) | (this push) | Chromium 56/56 at desktop sizes, 390x844 and 360x740; Firefox 56/56 (muted); fixed a dev-only race (board jump covering the console) and two Firefox test issues; perf 60 fps, 0 dropped at 4x throttle; audio-lint, validate-story, fonts, animations ok. **WebKit not run**: it plays sound out loud, waits for the owner |
 | 9.6 Accessibility audit + edge cases | done | (this push) | axe clean on all 8 screens at 1280x800 and 390x844 (label-in-name, scrollable regions, 4 contrast fixes); no-Web-Audio INITIALIZE bug fixed; 6 edge-case smoke scenarios; full smoke 56/56 |
 | 9.7 README/docs update + cleanup + deploy check | todo | | |
 
@@ -80,7 +80,11 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-12-03, after 9.6)
+### Resume point (2026-12-03, after 9.5)
+
+- 9.1–9.6 done (9.5 without WebKit: ask the owner before running it, it plays sound out loud). Last green: the 9.5 commit (Chromium full 56/56 at three sizes, Firefox 56/56). Next: **9.7** (root README fsociety section, overhaul summary, cleanup check, stacked PR on `overhaul/phase-7-devpanel`).
+
+### Resume point (2026-12-03, after 9.6) (historical)
 
 - Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, stacked on phase 7 (nothing merged). 9.1–9.4 and 9.6 done; last green: the 9.6 commit (full smoke 56/56, Chromium, desktop sizes). Next: **9.5** (smoke `--viewport=390x844` and `360x740`, Firefox muted; **WebKit only after asking the owner**: it plays sound out loud), then **9.7** (root README fsociety section, cleanup, stacked PR on `overhaul/phase-7-devpanel`).
 
@@ -158,3 +162,12 @@ Re-verified first: `source` with no argument printed how to inspect the page, `s
 - **Bug fixed:** `audio.js unlock()` threw synchronously without Web Audio, so INITIALIZE did nothing in such a browser. It now warns once and the game runs silently (every cue path already checks for a context).
 - **Edge-case smoke scenarios** (all pass): an ad blocker blocks the voice clip → still winnable; no Web Audio plus a blocked clip → still winnable (fails without the fix); rotating and resizing a phone during the boot (one run, one HUD, no sideways scroll); a hidden tab keeps the trace counting (it uses wall time; hidden is simulated with `visibilitychange`, a headless tab cannot really be hidden); reload mid-game starts over at the launch screen; rapid REBOOT clicks (a burst plus clicks during the reboot) start one clean run.
 - **Not checked:** a real screen reader, keyboard-only play on a phone, the rain really pausing in a hidden tab (code path only, `rain.js` listens for `visibilitychange`). Visual change for the owner to look at: dim lines and the prompt lost their faint glow.
+
+### 9.5 full regression and cross-browser (done, WebKit pending)
+
+- **Chromium:** `node tools/smoke.mjs` 56/56; `--viewport=390x844` and `--viewport=360x740` 56/56 each (only the phone scenarios change size; the desktop board scenarios keep theirs). Reduced motion is part of the suite.
+- **Firefox** (`--browser=firefox`, muted with `media.volume_scale`): 56/56 with `--jobs=6`. With the default 14 pages at once, a few real-time scenarios ran past their 90 s limit: load, not a regression. Found on the way:
+  - a real, developer-only race: the `board` jump opens the board a moment after the jump, so a console reopened in that moment ended up under the board (stuck until Esc). `js/dev/routes.js` now skips opening the board when the console is open again. Chromium only passed by timing.
+  - test-side: Firefox reports the blocked clip as `NS_ERROR_FAILURE` (a scenario's `allowConsole` now also covers request failures, so only those two scenarios excuse the clip), and the phone-map pan check now waits up to 3 s for the pan instead of checking a single frame.
+- **perf** (`tools/perf.mjs`, 390x844, 4x CPU throttle): boot and puzzle idle at 60 fps, 0 dropped frames, main thread 8.5 % / 14.6 % busy. **audio-lint** 0 problems, **validate-story** ok, **check-fonts** ok, **check-animations** ok.
+- **Not done:** WebKit (Playwright cannot mute it; the owner must say when it may play sound), real devices, and the Firefox/Safari `cancelAndHoldAtTime` fallback in `audio/render.js` is still unheard (Firefox runs it now, silently: no errors).

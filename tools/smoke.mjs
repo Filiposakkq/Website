@@ -83,9 +83,10 @@ function watch(page, problems, allow = []) {
   page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
   page.on('requestfailed', (request) => {
     const reason = request.failure()?.errorText ?? '';
-    // (ERR_BLOCKED_BY_CLIENT: the ad-blocker scenario blocks the voice clip on purpose)
-    if (/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT/.test(reason) && request.resourceType() === 'media') return;
-    problems.push(`request failed: ${request.url()} (${reason})`);
+    if (/ERR_ABORTED/.test(reason) && request.resourceType() === 'media') return;
+    const message = `request failed: ${request.url()} (${reason})`;
+    if (allow.some((rx) => rx.test(message))) return;
+    problems.push(message);
   });
   page.on('response', (response) => {
     if (response.status() >= 400) problems.push(`HTTP ${response.status()}: ${response.url()}`);
@@ -794,12 +795,17 @@ for (const [label, contextOptions] of [['desktop', REDUCED], ['mobile', { ...MOB
         if (topo !== 6) throw new Error(`the trace pane should show six path nodes, shows ${topo}`);
         await page.locator('#caseTab-map').click();
         await page.waitForSelector('#casePane-map:not([hidden])');
-        const inside = await page.evaluate(() => {
+        const panned = () => page.evaluate(() => {
           const net = document.querySelector('.case-network').getBoundingClientRect();
           const node = [...document.querySelectorAll('.case-node')].find((n) => n.textContent.includes('e12')).getBoundingClientRect();
-          return node.left >= net.left - 1 && node.right <= net.right + 1 && node.top >= net.top - 1 && node.bottom <= net.bottom + 1;
+          const ok = node.left >= net.left - 1 && node.right <= net.right + 1 && node.top >= net.top - 1 && node.bottom <= net.bottom + 1;
+          const box = (r) => [r.left, r.top, r.right, r.bottom].map(Math.round).join(',');
+          return ok || `map ${box(net)}, node ${box(node)}`;
         });
-        if (!inside) throw new Error('the selected node should be panned fully into the phone map');
+        // the pane pans once it has a size, which can be a frame after the tab shows (Firefox under load)
+        let inside = await panned();
+        for (let i = 0; inside !== true && i < 30; i++) { await sleep(100); inside = await panned(); }
+        if (inside !== true) throw new Error(`the selected node should be panned fully into the phone map: ${inside}`);
         await page.locator('#caseTab-evidence').click();
         await page.waitForSelector('#casePane-evidence:not([hidden])');
       }
@@ -1803,7 +1809,7 @@ for (const [name, noWebAudio] of [['an ad blocker blocks the voice clip', false]
   scenarios.push({
     name: `reduced: ${name} -> still playable`,
     contextOptions: REDUCED,
-    allowConsole: [/Web Audio is not supported/, /ERR_BLOCKED_BY_CLIENT/],
+    allowConsole: [/Web Audio is not supported/, /ERR_BLOCKED_BY_CLIENT/, /request failed: .*hello-friend-mr-robot.mp3/], // (also request failures, see watch())
     async beforeLoad({ page, context }) {
       if (noWebAudio) await context.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; });
       await page.route('**/*.mp3', (route) => route.abort('blockedbyclient'));

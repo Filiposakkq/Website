@@ -26,7 +26,8 @@ export const SCENES = [
   { id: 'puzzle-watcher', label: 'LEVEL 01 // WATCHER ROUTE', description: 'The watcher branch and its isolation decision.', trusted: 'watcher',
     run: (ctx) => puzzle(ctx) },
   { id: 'board', label: 'CASE FILE BOARD', description: 'The puzzle with the evidence board open.',
-    run: (ctx) => puzzle(ctx, () => ctx.deps.caseFile.open()) },
+    // the board comes a moment after the jump: if the console was opened again meanwhile, the board would cover it
+    run: (ctx) => puzzle(ctx, () => { if (!document.querySelector('dialog.developer-panel[open]')) ctx.deps.caseFile.open(); }) },
   { id: 'ending', label: 'GHOST SEQUENCE', description: 'The unlock flow and the ghost sequence.',
     run: ({ deps, trusted, lethalTrace }) => {
       deps.audio.setScene('ghost');
