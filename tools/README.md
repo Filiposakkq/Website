@@ -14,7 +14,7 @@ node tools/smoke.mjs --jobs=8        # at most 8 scenarios at once (default 14; 
 ```
 
 Starts its own static server on a free port (serving `sites/fsociety00/public` on `127.0.0.1`,
-so the localhost-only DEV panel is available), launches headless Chromium through Playwright,
+so the DEV console is available: it runs on localhost and `*.workers.dev` previews only), launches headless Chromium through Playwright,
 and drives the game. Every scenario fails on any `console.error`, uncaught exception, failed
 request or HTTP status >= 400.
 
@@ -125,8 +125,8 @@ start of phase 5; the phase brings it to zero.
 ## `check-fonts.sh` — minimum font size
 
 ```sh
-tools/check-fonts.sh          # ignores .developer-* (phase 7 owns it); .case-* is checked since phase 4.5
-tools/check-fonts.sh --all    # whole file; required to pass from phase 7 on
+tools/check-fonts.sh          # the whole stylesheet (since phase 7.1 nothing is skipped)
+tools/check-fonts.sh --all    # same; kept so old commands still work
 ```
 
 Fails when a declaration can render below 11px: px values under 11, and em/rem values that fall under

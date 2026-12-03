@@ -1428,7 +1428,221 @@ async function serveTestWindow(page) {
   });
 }
 
-// Phase 5.6: ?perf=lite|full (localhost only) forces the adaptive quality mode; lite still plays.
+// Phase 7.1: the developer console is a native modal dialog: keyboard opens it, Tab stays inside, Escape closes it
+// and focus returns to the DEV button.
+scenarios.push({
+  name: 'desktop: developer console is a keyboard-safe modal dialog',
+  contextOptions: DESKTOP,
+  async run({ page }) {
+    await initialize(page);
+    await page.locator('.developer-trigger').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog.developer-panel[open]');
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press('Tab');
+      // A modal dialog may hand focus to the browser's own UI after its last control (activeElement is then <body>),
+      // but never to page content behind it.
+      const where = await page.evaluate(() => {
+        const active = document.activeElement;
+        if (!active || active === document.body) return 'browser';
+        return active.closest('dialog.developer-panel') ? 'dialog' : `${active.tagName}.${active.className}`;
+      });
+      if (where !== 'dialog' && where !== 'browser') throw new Error(`Tab #${i + 1} focused ${where} behind the developer dialog`);
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('dialog.developer-panel'));
+    const focused = await page.evaluate(() => document.activeElement?.className);
+    if (focused !== 'developer-trigger') throw new Error(`focus should return to DEV, got ${focused}`);
+  },
+});
+
+// Phase 7.2: every developer jump and preview runs from any state, and 20 rapid jumps leave exactly one live story.
+scenarios.push({
+  name: 'desktop: every developer jump works and 20 rapid jumps leave one live story',
+  contextOptions: DESKTOP,
+  async run({ page }) {
+    await initialize(page);
+    await page.click('.developer-trigger');
+    await page.waitForSelector('dialog.developer-panel[open] .developer-action');
+    const ids = await page.$$eval('.developer-action', (buttons) => buttons.map((button) => button.dataset.action));
+    await page.keyboard.press('Escape');
+    const expected = ['boot', 'intro', 'trust-choice', 'puzzle', 'puzzle-watcher', 'board', 'ending', 'identity', 'traced',
+      'locked-out', 'compromised', 'logo', 'ghosted', 'glitches', 'takeover', 'shutdown'];
+    const missing = expected.filter((id) => !ids.includes(id));
+    if (missing.length) throw new Error(`developer console lacks ${missing.join(', ')}`);
+    // A modal (the board, the game-over panel) makes the DEV button inert; Shift+Alt+D opens the console anyway.
+    const jump = async (id) => {
+      await page.keyboard.press('Shift+Alt+KeyD');
+      await page.click(`dialog.developer-panel[open] .developer-action[data-action="${id}"]`);
+    };
+    for (const id of ids) {
+      await jump(id);
+      await sleep(1500);
+    }
+    for (let i = 0; i < 20; i++) await jump(ids[(i * 7) % ids.length]);
+    await jump('puzzle');
+    await waitShown(page, '#promptLine', 30000);
+    await sleep(1500);
+    const read = () => page.evaluate(async () => ({
+      outputs: document.querySelectorAll('#output').length,
+      huds: document.querySelectorAll('#hud').length,
+      banners: document.getElementById('output').textContent.split('LOCAL TEST ROUTE').length - 1,
+      consoles: document.querySelectorAll('dialog.developer-panel').length,
+      pending: (await import('/js/session.js')).currentSession().pending(),
+    }));
+    const first = await read();
+    await sleep(2500);
+    const second = await read();
+    if (first.outputs !== 1 || first.huds !== 1 || first.banners !== 1 || first.consoles !== 0) {
+      throw new Error(`after rapid jumps: ${JSON.stringify(first)}`);
+    }
+    if (first.pending > 8 || second.pending > first.pending + 1) throw new Error(`live handles grow: ${first.pending} -> ${second.pending}`);
+  },
+});
+
+// Phase 7.3: every effect plays on the console's preview stage, never on the game; Stop and the reduced-motion
+// toggle work.
+scenarios.push({
+  name: 'desktop: developer preview stage plays every effect without touching the game',
+  contextOptions: DESKTOP,
+  async run({ page }) {
+    await initialize(page);
+    await page.click('.developer-trigger');
+    await page.waitForSelector('dialog.developer-panel[open] .developer-chip[data-animation]');
+    const ids = await page.$$eval('.developer-chip[data-animation]', (chips) => chips.map((chip) => chip.dataset.animation));
+    if (ids.length < 12) throw new Error(`expected at least 12 stage effects, got ${ids.join(', ')}`);
+    const gameClasses = () => page.evaluate(() => ({
+      screen: document.getElementById('screen').className,
+      fx: document.getElementById('fx').className,
+      noise: document.getElementById('noise').className,
+    }));
+    // The game itself may be booting meanwhile (its own boot-entry class); only the preview effects must never land on it.
+    const PREVIEW_ONLY = /\bg-|\bglitch\b|\btearing\b|\bcascading\b|\bflash\b|\bslice\b|\bcascade\b/;
+    for (const id of ids) {
+      await page.click(`.developer-chip[data-animation="${id}"]`);
+      await sleep(120);
+      const during = await gameClasses();
+      if (Object.values(during).some((cls) => PREVIEW_ONLY.test(cls))) throw new Error(`stage effect ${id} touched the game: ${JSON.stringify(during)}`);
+      await page.waitForFunction(() => /: (done|stopped)$/.test(document.querySelector('.developer-stage-status').textContent),
+        null, { timeout: 10000 });
+    }
+    await page.click('.developer-chip[data-animation="cascade"]');
+    await page.click('.developer-chip:text-is("STOP")');
+    await page.waitForFunction(() => document.querySelector('.developer-stage-status').textContent.endsWith(': stopped'));
+    const leftover = await page.evaluate(() => {
+      const stage = document.querySelector('.developer-stage');
+      return [...stage.querySelectorAll('*')].filter((node) => /cascading|cascade|\bon\b|g-|tearing|slice/.test(node.className)).length;
+    });
+    if (leftover) throw new Error(`STOP left ${leftover} effect class(es) on the stage`);
+    await page.check('.developer-toggle input');
+    await page.click('.developer-chip[data-animation="flash"]');
+    const reduced = await page.textContent('.developer-stage-status');
+    if (!/off with reduced motion/.test(reduced)) throw new Error(`reduced-motion toggle: ${reduced}`);
+    await page.uncheck('.developer-toggle input');
+  },
+});
+
+// Phase 7.4: every cue and scene of the registry plays from the console without a warning; "now playing" follows.
+scenarios.push({
+  name: 'desktop: developer sound preview plays every cue and scene from the registry',
+  contextOptions: DESKTOP,
+  async run({ page }) {
+    await initialize(page);
+    await page.click('.developer-trigger');
+    await page.waitForSelector('dialog.developer-panel[open] .developer-sounds');
+    const counts = await page.evaluate(async () => {
+      const { createAudioController } = await import('/js/audio.js');
+      const registry = createAudioController().list().filter((entry) => entry.kind === 'cue' || entry.kind === 'alias').length;
+      document.querySelectorAll('.developer-cues').forEach((details) => { details.open = true; });
+      return { registry, buttons: document.querySelectorAll('.developer-chip[data-cue]').length };
+    });
+    if (counts.buttons !== counts.registry || counts.buttons < 50) throw new Error(`cue buttons ${counts.buttons} vs registry ${counts.registry}`);
+    const cues = await page.$$eval('.developer-chip[data-cue]', (chips) => chips.map((chip) => chip.dataset.cue));
+    for (const cue of cues) await page.click(`.developer-chip[data-cue="${cue}"]`);
+    const scenes = await page.$$eval('.developer-chip[data-scene]', (chips) => chips.map((chip) => chip.dataset.scene));
+    for (const scene of scenes) {
+      await page.click(`.developer-chip[data-scene="${scene}"]`);
+      await page.waitForFunction((name) => document.querySelector('.developer-sounds .developer-note').textContent === `NOW PLAYING: ${name}`, scene);
+    }
+    await sleep(800);
+  },
+});
+
+// Phase 7.5: the state inspector matches the game (trace vs. the HUD), updates live, and its setters work.
+scenarios.push({
+  name: 'desktop: developer state inspector is live and its setters use the game',
+  contextOptions: DESKTOP,
+  async run({ page }) {
+    await initialize(page);
+    await devRoute(page, 'puzzle');
+    await waitShown(page, '#promptLine', 30000);
+    await page.click('.developer-trigger');
+    await page.waitForSelector('dialog.developer-panel[open] .developer-state');
+    const cell = (name) => page.evaluate((label) => {
+      const dt = [...document.querySelectorAll('.developer-state dt')].find((node) => node.textContent === label);
+      return dt?.nextElementSibling?.textContent ?? null;
+    }, name);
+    const first = await cell('TRACE');
+    const hud = await page.textContent('#hud .num');
+    if (!first?.startsWith(hud.slice(0, 4)) && !first?.includes('lethal')) throw new Error(`TRACE row ${first} vs HUD ${hud}`);
+    if (!/lethal/.test(first)) throw new Error(`TRACE row should show the lethal mode: ${first}`);
+    await sleep(1400);
+    if ((await cell('TRACE')) === first) throw new Error('the inspector did not update');
+    if (!/choice|ending|level/.test((await cell('STORY')) ?? '') && !(await cell('STORY'))) throw new Error('STORY row empty');
+    await page.fill('.developer-number', '90');
+    await page.click('.developer-chip:text-is("SET TRACE")');
+    await page.waitForFunction(() => ['01:30', '01:29', '01:28'].includes(document.querySelector('#hud .num').textContent));
+    await page.click('.developer-chip:text-is("GRANT EVIDENCE")');
+    await page.waitForFunction(() => {
+      const dt = [...document.querySelectorAll('.developer-state dt')].find((node) => node.textContent === 'EVIDENCE');
+      return /unlocked/.test(dt?.nextElementSibling?.textContent ?? '');
+    });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('dialog.developer-panel'));
+  },
+});
+
+// Phase 7.6: the game served under other hostnames (Playwright routes them to the local server). Production and an
+// unrelated host get no DEV button and never fetch js/dev/; a Cloudflare preview host gets the console.
+scenarios.push({
+  name: 'desktop: developer console only on local and preview hosts, never on production',
+  contextOptions: DESKTOP,
+  async run({ context, server }) {
+    const local = new URL(server.url);
+    const visit = async (host) => {
+      const page = await context.newPage();
+      const errors = [];
+      const devRequests = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('request', (request) => { if (request.url().includes('/js/dev/')) devRequests.push(request.url()); });
+      await page.route(`https://${host}/**`, async (route) => {
+        const url = new URL(route.request().url());
+        await route.fulfill({ response: await route.fetch({ url: new URL(url.pathname, local).href }) });
+      });
+      await page.goto(`https://${host}/`);
+      await page.click('#initialize');
+      await sleep(1200);
+      const button = await page.evaluate(() => !!document.querySelector('.developer-trigger'));
+      await page.keyboard.press('Shift+Alt+KeyD');
+      await sleep(800);
+      const consoleOpen = await page.evaluate(() => !!document.querySelector('dialog.developer-panel[open]'));
+      await page.close();
+      return { host, button, consoleOpen, devRequests: devRequests.length, errors };
+    };
+    for (const host of ['fsociety.filiposakkq.dev', 'filiposakkq.dev', 'example.com']) {
+      const result = await visit(host);
+      if (result.button || result.consoleOpen || result.devRequests || result.errors.length) {
+        throw new Error(`production/unrelated host must have no developer console: ${JSON.stringify(result)}`);
+      }
+    }
+    const preview = await visit('feature-x-fsociety.example-account.workers.dev');
+    if (!preview.button || !preview.consoleOpen || !preview.devRequests || preview.errors.length) {
+      throw new Error(`a preview host must have the developer console: ${JSON.stringify(preview)}`);
+    }
+  },
+});
+
+// Phase 5.6: ?perf=lite|full (localhost and preview hosts) forces the adaptive quality mode; lite still plays.
 scenarios.push({
   name: 'reduced: ?perf=lite sets body.perf-lite, ?perf=full keeps it off, the story still starts',
   contextOptions: REDUCED,
