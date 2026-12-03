@@ -1,5 +1,7 @@
 # fsociety00 overhaul — master guide
 
+> **What changed (summary, 2026-12-03).** Phases 1–7, 4b and 9 rebuilt the fsociety00 game: shared helpers and an abortable story session (no leaked timers on reboot), a data-driven audio engine with every sound procedural, a data-driven story engine with a realistic boot and Linux shell, a live evidence board with `scan`/`intercept`/`dump`/`decrypt`/`connect` and an ASCII trace map, compositor-only animations with a lighter mode for phones, the TRACED game over, a developer console for local and preview hosts only, a quick-action bar and keyboard handling for phones, a redacting `source` viewer with hidden margin notes, and an accessibility pass (native dialogs, 44 px targets, axe-clean on every screen). Phase 8 (main site) has not started. Nothing after phase 4b is merged yet: phases 5, 6, 7 and 9 wait as stacked PRs for the owner's device test. The player-facing description is in the repository [`README.md`](../../README.md).
+
 > **Start here.** Every phase of the overhaul is its own document in this folder. A Claude (or a human) that picks up a phase must read **this file first**, then the phase file, then do the work.
 
 - Baseline commit these docs were verified against: `8ea680b` ("A lot of editz"), 2026-10-11
@@ -77,7 +79,7 @@ Update this table in every phase's pull request. Status values: `todo`, `in prog
 | 6 | TRACED game over | in review | 1, 2, 3, 5 | `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, owner decision 2026-11-30) | PR #17, base `overhaul/phase-5-animations` | rows 6.1–6.6 done, smoke 40/40; **owner listening + phone test pending**; reduced-motion pacing to confirm |
 | 7 | Developer panel | in review | 1; best after 2–6 | `overhaul/phase-7-devpanel` (stacked on `overhaul/phase-6-traced`) | PR #18, base `overhaul/phase-6-traced` | rows 7.1–7.6 done, full smoke green; **owner test pending** (preview hostname, production `workers.dev` URL off) |
 | 8 | Main site | todo | — (independent) | `overhaul/phase-8-main-site` | | |
-| 9 | Extras & polish | in progress | all others | `overhaul/phase-9-polish` (stacked on `overhaul/phase-7-devpanel`; worktree `E:\Website\.claude\worktrees\phase-9`) | | started 2026-11-30; untested by the owner |
+| 9 | Extras & polish | in review | all others | `overhaul/phase-9-polish` (stacked on `overhaul/phase-7-devpanel`; worktree `E:Website.claudeworktreesphase-9`) | PR pending | rows 9.1–9.7 done, smoke 56/56 in Chromium (3 sizes) and Firefox, axe clean; **WebKit not run** (owner), deploy check and device tests pending |
 | 4b | Case file from the first story mention, explained by a character, with a board command line (owner request 2026-10-15) | merged | 1, 3, 4 | `overhaul/phase-4b-case-file` | PR #14, squash commit `4f6d0de` | owner tested the preview 2026-10-16 (findings not recorded here); not part of the original plan; open questions in the phase file |
 
 ### Dependency graph and what can run in parallel
@@ -382,10 +384,10 @@ None of these is a regression and none blocks the game; each has a home phase.
 | Trace times (480 / 300 / 120 / 60, `hint` 30 s; the window after the trust choice grew from 120 to 300 s in phase 4b.0b) are untuned: named constants in `story-data/constants.js`, to be tuned after the owner's phone tests. (The per-scene policy is done in phase 3.5: `running` floors at TRACE PENDING, `lethal` after the trust choice, `close` at the ghost script; HUD look is phase 5.4) | Owner tuning; phase 5 (HUD look, 5.4) |
 | The board command line (phase 4b.3) is unverified with a real on-screen keyboard and with a screen reader; the trace sound thresholds (120 s / 60 s) are absolute and now come late in the 300 s window; `hint` (30 s) is a smaller share of it | Owner test, then tune (`owner-test-checklist.md`, phase 4b section) |
 | Trace HUD overlaps the ghost panel label on phones (docks to the top right) | Phase 5: **fixed** in 5.4 (the ghost panel starts 52 px lower on phones) |
-| On a 390 px phone the DEV tab and the CASE FILE button (right edge) cover the last characters of long terminal lines, and the docked HUD covers the top line (seen in the phase 6 screenshots; not new) | Phase 9 (mobile polish) |
+| On a 390 px phone the DEV tab and the CASE FILE button (right edge) cover the last characters of long terminal lines, and the docked HUD covers the top line (seen in the phase 6 screenshots; not new) | Phase 9: **fixed** in 9.7 for the tabs (the screen keeps a right strip free while CASE FILE shows); the HUD over the topmost line when scrolled up is still open (small) |
 | More ways to be traced (noisy commands, honeypot file, unverified `ghost.sh`, watcher lockout) | Idea only: "Phase 10", see `docs/story/README.md`; needs owner canon decisions |
 | Real-device checks not done: screen reader, audible output (phase 2 sounds have never been heard by anyone), 60 fps of the rain on weak phones | Owner, on the preview of each phase |
-| Firefox/Safari fallback for `cancelAndHoldAtTime` in `audio/render.js` has never been executed | Owner or phase 9 QA |
+| Firefox/Safari fallback for `cancelAndHoldAtTime` in `audio/render.js` has never been heard (phase 9.5: it runs in Firefox without errors, muted) | Owner (listening) |
 
 ## Decisions and open questions log
 

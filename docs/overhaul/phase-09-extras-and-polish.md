@@ -74,13 +74,17 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 9.4 Hidden clues | done | 51e863e | three [!] margin notes (index.html, styles.css, js/source.js) → SIGNAL records e20–e22 via the viewer; fixed a 9.3 leak (the styles.css comment named the second key part); stricter leak checks; story bible updated (also the phase 6 ending) |
 | 9.5 Full regression + cross-browser | done (WebKit pending) | (this push) | Chromium 56/56 at desktop sizes, 390x844 and 360x740; Firefox 56/56 (muted); fixed a dev-only race (board jump covering the console) and two Firefox test issues; perf 60 fps, 0 dropped at 4x throttle; audio-lint, validate-story, fonts, animations ok. **WebKit not run**: it plays sound out loud, waits for the owner |
 | 9.6 Accessibility audit + edge cases | done | (this push) | axe clean on all 8 screens at 1280x800 and 390x844 (label-in-name, scrollable regions, 4 contrast fixes); no-Web-Audio INITIALIZE bug fixed; 6 edge-case smoke scenarios; full smoke 56/56 |
-| 9.7 README/docs update + cleanup + deploy check | todo | | |
+| 9.7 README/docs update + cleanup + deploy check | done (deploy check: owner) | (this push) | root README fsociety00 section rewritten; overhaul summary on top of the master README; state docs current; CASE FILE tab no longer covers terminal text; no dead CSS, cues or debug logs found; full smoke 56/56, axe clean; deploy check and "every phase merged" wait for the owner |
 
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-12-03, after 9.5)
+### Resume point (2026-12-03, after 9.7)
+
+- Phase 9 is complete apart from what only the owner can do: run (or allow) the WebKit smoke, the Cloudflare deploy/preview check, the device tests, and merging the stacked PRs (#16 ← #17 ← #18 ← phase 9). Last green: the 9.7 commit (full smoke 56/56, axe clean at both sizes). The phase 9 PR is stacked on `overhaul/phase-7-devpanel`.
+
+### Resume point (2026-12-03, after 9.5) (historical)
 
 - 9.1–9.6 done (9.5 without WebKit: ask the owner before running it, it plays sound out loud). Last green: the 9.5 commit (Chromium full 56/56 at three sizes, Firefox 56/56). Next: **9.7** (root README fsociety section, overhaul summary, cleanup check, stacked PR on `overhaul/phase-7-devpanel`).
 
@@ -171,3 +175,11 @@ Re-verified first: `source` with no argument printed how to inspect the page, `s
   - test-side: Firefox reports the blocked clip as `NS_ERROR_FAILURE` (a scenario's `allowConsole` now also covers request failures, so only those two scenarios excuse the clip), and the phone-map pan check now waits up to 3 s for the pan instead of checking a single frame.
 - **perf** (`tools/perf.mjs`, 390x844, 4x CPU throttle): boot and puzzle idle at 60 fps, 0 dropped frames, main thread 8.5 % / 14.6 % busy. **audio-lint** 0 problems, **validate-story** ok, **check-fonts** ok, **check-animations** ok.
 - **Not done:** WebKit (Playwright cannot mute it; the owner must say when it may play sound), real devices, and the Firefox/Safari `cancelAndHoldAtTime` fallback in `audio/render.js` is still unheard (Firefox runs it now, silently: no errors).
+
+### 9.7 docs, cleanup, deploy check (done; deploy check waits for the owner)
+
+- **Root `README.md`:** the fsociety00 section describes the game as it is now: flow, skip, trace times, the command list, the source viewer, the case file, phones (quick bar, 44 px, perf-lite), accessibility, developer tools. Its claims were checked against the code (`?perf=` only on developer hosts; the output log is `aria-live="off"` and speaks through announcements).
+- **`docs/overhaul/README.md`:** a "what changed" summary on top. The tracker rows are **not** marked `merged`: nothing after 4b is merged, and phase 8 has not started.
+- **Mobile polish (carried-over issue):** at 390 px the CASE FILE tab covered the end of long terminal lines (measured: text to x 364, tab from 344). `casefile.js` sets `body.case-available` while the tab shows, and `#screen` then keeps a 52 px right strip free (desktop too: the tab overlapped there as well, 1228 vs 1234). Still open: the docked HUD covers the topmost visible line when the output is scrolled to the top (small; the newest lines are at the bottom).
+- **Cleanup:** no `console.log` left except the puzzle's own (`js/source.js`); every CSS class in `styles.css` is used (the unmatched names are built at runtime: `is-${state}`, `case-pane--${id}`); audio-lint reports every cue in the registry; `tools/` is outside `sites/*/public`, so it is never deployed.
+- **Deploy check:** not done (needs the owner's Cloudflare dashboard): both Workers build from `sites/main` and `sites/fsociety00`, and the preview of this branch works.

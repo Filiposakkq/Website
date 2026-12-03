@@ -2305,6 +2305,8 @@ body.perf-lite .elliot-echo img { mix-blend-mode: normal; filter: none; }
 .quickbar-chip--key { padding: 0 10px; color: #8fd9a0; } /* the history chips: ↑ ↓ ⏎ */
 .quickbar-chip:focus-visible { outline: 2px solid #8bffa1; outline-offset: -2px; }
 /* the newest line and the prompt stay above the bar (and above the on-screen keyboard: --keyboard, set by quickbar.js) */
+/* The CASE FILE tab sits on the right edge: keep the terminal text out from under it (it hid story text on phones). */
+body.case-available > #screen { padding-right: max(52px, env(safe-area-inset-right)); }
 body.quickbar-visible .screen { padding-bottom: calc(72px + var(--keyboard, 0px) + env(safe-area-inset-bottom)); }
 
 /* The `source <file>` viewer (js/source-viewer.js, phase 9.3): a pager over the terminal, no animation. Colours on
