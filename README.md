@@ -40,19 +40,19 @@ In Cloudflare, attach the main Worker to `filiposakkq.dev` and the `fsociety` Wo
 
 ## fsociety00
 
-The terminal game is a static HTML/CSS/JavaScript story and puzzle; it has no build step or server-side code.
+The terminal game is a static HTML/CSS/JavaScript story and puzzle; it has no build step, no dependencies and no server-side code.
 
-- Fullscreen is recommended. Audio starts when you activate the opening screen; browser audio permissions require that interaction.
-- Hold the lower-right skip control for 3 seconds to skip the BIOS or (after BIOS) the story intro. The trust choice and puzzle remain playable.
-- The trace starts at 8 minutes and tightens to 5 minutes at the Level 01 puzzle. The trace continues while the tab is in the background. Reduced-motion preferences are respected.
-- Open the CASE FILE tab or type `board` during the puzzle to inspect the evidence map, artifact provenance, trace status, choices, and session timeline.
-- In the intelligence map, drag the empty board area to pan, use the zoom and fit controls to navigate, and select a node to inspect it. Keyboard users can focus the map and pan with arrow keys, zoom with `+`/`-`, or fit with `Home`; on mobile, pan horizontally to reach nodes beyond the initial view.
-- Trusting Unknown opens a backchannel note and the `verify relay` action. Trusting Watcher opens a session log and the `isolate watcher` action. Inspect `ghost.sh` before running it to record a verified handoff.
-- In the terminal, use `help`, `hint`, and `source map` for instructions.
-- During the Level 01 puzzle, `unlock elliot` briefly shows an original hooded silhouette in the background.
-- On `localhost`, use the `DEV` tab to jump to scenes and preview animations. It is a local testing convenience, not authentication.
-- After GAME OVER, use the centered REBOOT SYSTEM control to restart without reloading the page.
-- The story currently ends after Level 01; a sequel is not implemented.
+**Flow.** Press `[ INITIALIZE SYSTEM ]` (audio may only start after that tap or click). A BIOS and boot run, then an incoming transmission, then the trust choice: tap or type `1` (unknown) or `2` (watcher). Each route has its own note or log and its own action. Level 01 is a shell: find the three parts of the key in the page itself and type `unlock <key>`. Three wrong keys lock you out; the story ends after Level 01.
+
+- **Skip:** hold the lower-right HOLD TO SKIP control for 3 seconds to skip the BIOS, and once more to skip the story intro.
+- **Trace:** a countdown of 8 minutes; 5 minutes after the trust choice; 2 minutes after sdb9 opens. Each `hint` costs 30 seconds. It keeps counting in a background tab. When it runs out you are TRACED: game over, then REBOOT SYSTEM restarts without reloading the page. Reloading the page starts over at the launch screen (progress is not saved).
+- **Commands:** `help` lists what is available right now. Puzzle: `ls`, `cat <file>`, `hint`, `trace --status`, `source` and `source <file>`, `unlock <key>`, `board`; the route actions `verify relay` or `isolate watcher`; the evidence commands `scan`, `intercept`, `dump <file>`, `decrypt <id>`, `connect <id> <id>`; and a few system ones (`whoami`, `pwd`, `ps`, `uname -a`, `clear`, …). ↑ and ↓ walk the command history.
+- **Source viewer:** `source <file>` (`index.html`, `styles.css`, `js/source.js`) opens a pager over the real page source with line numbers and light syntax colors. A key part stays blacked out until you have found that part the normal way (`cat page/...`). Margin notes marked `[!]` add records to the case file. Leave with `q`, Esc or [CLOSE].
+- **Case file:** the CASE FILE button (or `board`) opens the evidence board: an evidence list, a network map, the intercept log, the trace path and a small command line of its own. On the map, drag to pan, wheel or pinch to zoom, and select a node to inspect it; with a keyboard, arrows pan, `+`/`-` zoom and `Home` fits. Evidence you have not secured can be lost as the trace closes in. On a phone the board shows one panel at a time with tabs.
+- **Phones:** a quick-action bar of command chips sits above the on-screen keyboard (`cat ▸` offers the files, `unlock` only types `unlock ` since the key must be typed). Every control is at least 44 px. Phones and low-end devices start in a lighter graphics mode (on developer hosts `?perf=full` or `?perf=lite` overrides it).
+- **Accessibility:** the terminal output is a labelled log and screen readers hear the story through announcements, dialogs are native modal dialogs, everything works with the keyboard, and `prefers-reduced-motion` is respected (the story then appears at once). An axe-core audit (`tools/a11y.mjs`) reports no WCAG 2.1 A/AA violations on any screen. Without Web Audio or with the voice clip blocked, the game plays silently.
+- During Level 01, `unlock elliot` briefly shows an original hooded silhouette in the background.
+- **Developers:** on `localhost` and on Cloudflare preview hosts (`*.workers.dev`) a `DEV` tab (Shift+Alt+D) jumps to scenes, previews effects and sounds, and inspects state. It never loads on the production hostnames. It is a testing convenience, not authentication. Test tools (smoke test, audits) live in [`tools/`](tools/README.md) and are not deployed.
 
 ## Overhaul documentation
 

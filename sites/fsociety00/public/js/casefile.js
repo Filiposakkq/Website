@@ -91,8 +91,9 @@ export function createCaseFile({
 
   function updateTrigger() {
     trigger.hidden = !state.boardUnlocked;
+    document.body.classList.toggle('case-available', state.boardUnlocked); // the screen keeps text clear of the tab
     trigger.querySelector('.case-count').textContent = pad2(state.discoveries.size);
-    trigger.setAttribute('aria-label', `Open evidence board, ${state.discoveries.size} evidence items`);
+    trigger.setAttribute('aria-label', `CASE FILE ${pad2(state.discoveries.size)}: open the evidence board, ${state.discoveries.size} evidence items`); // starts with the visible text (label in name)
   }
 
   function start(route = 'main') {

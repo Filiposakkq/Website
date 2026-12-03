@@ -11,7 +11,13 @@ node tools/smoke.mjs --only=victory  # scenarios whose name contains "victory"
 node tools/smoke.mjs --list          # print scenario names
 node tools/smoke.mjs --serial        # run one scenario at a time (easier to read logs)
 node tools/smoke.mjs --jobs=8        # at most 8 scenarios at once (default 14; all 27 at once exhausted the audio device)
+node tools/smoke.mjs --viewport=360x740  # phone-sized scenarios at 360x740 (desktop scenarios keep their size)
+PLAYWRIGHT_BROWSERS_PATH='E:\pw-browsers' node tools/smoke.mjs --browser=firefox   # or webkit (phase 9.5)
 ```
+
+**Firefox and WebKit play the game's audio out loud** (headless Chromium does not). Firefox runs are muted
+(`media.volume_scale`); WebKit has no such switch, so warn the owner before a WebKit run. Playwright's Windows WebKit has no Web Audio at all: scenarios marked `webAudio: true` print SKIP there and the game's no-Web-Audio warning is allowed (2026-12-03: 52 passed, 4 skipped with `--jobs=4`; the owner's antivirus had to allow `E:pw-browsers` first). On the owner's PC the two
+browsers live in `E:\pw-browsers` (Playwright 1.63 builds, installed 2026-11-30).
 
 Starts its own static server on a free port (serving `sites/fsociety00/public` on `127.0.0.1`,
 so the DEV console is available: it runs on localhost and `*.workers.dev` previews only), launches headless Chromium through Playwright,
@@ -121,6 +127,20 @@ node tools/check-animations.mjs --list   # also print every @keyframes and what 
 Fails when a `@keyframes` block animates anything but `transform`, `opacity` (and the discrete `visibility`), or a
 `transition` names another property (or `all`). Setting a property on a class toggle is fine. 74 offenders at the
 start of phase 5; the phase brings it to zero.
+
+## `a11y.mjs` — accessibility audit with axe-core (phase 9.6)
+
+```sh
+node tools/a11y.mjs                      # every screen at 1280x800, reduced motion; exit 1 on any violation
+node tools/a11y.mjs --viewport=390x844   # the same at phone size
+node tools/a11y.mjs --json               # machine-readable
+```
+
+Plays through the launch dialog, boot, trust choice, Level 01 shell, case board, source viewer, developer console and
+the game-over panel (a 20 s trace window is served to the page) and runs axe-core's WCAG 2.1 A/AA rules on each.
+axe-core is a dev-only download, looked up in `$AXE_CORE_PATH`, `E:\node-tools\node_modules`, the working directory
+and the npm global root. Status (2026-11-30): 11 findings, listed with their fixes in the phase 9 file's resume point.
+It judges markup, not experience: a screen-reader run by a person is still needed.
 
 ## `check-fonts.sh` — minimum font size
 

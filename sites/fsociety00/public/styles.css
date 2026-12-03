@@ -1,3 +1,4 @@
+/* [!] 4096 rows erased. one is still pending. */
 :root {
   --bg: #000;
   --fg: #33ff66;
@@ -90,7 +91,7 @@ body::after {
   overflow-wrap: anywhere;
 }
 
-.output .dim  { color: var(--dim); }
+.output .dim  { color: var(--dim); text-shadow: none; } /* the bright inherited glow around dim text drops it under 4.5:1 (axe) */
 .output .warn { color: var(--warn); text-shadow: 0 0 6px rgba(255, 59, 59, 0.7); }
 .output .big  { font-size: 1.9em; letter-spacing: 0.08em; margin: 0.4em 0; }
 /* The third voice <???> (story-data/voices.js). #4da6ff on #000 is 8.21:1 (node tools/contrast.mjs); a static glow only. */
@@ -103,7 +104,7 @@ body::after {
   align-items: center;
 }
 
-.prompt { color: var(--dim); }
+.prompt { color: var(--dim); text-shadow: none; } /* like .dim: the bright glow drops it under 4.5:1 */
 
 .cursor {
   display: inline-block;
@@ -1171,7 +1172,7 @@ body.quiet-motion .case-panel.is-opening, body.quiet-motion .case-panel.is-openi
   writing-mode: vertical-rl;
   transform: translateY(-50%);
   cursor: pointer;
-  opacity: 0.56;
+  opacity: 0.75; /* 0.56 was 3.6:1; 0.75 keeps it muted and over 4.5:1 */
   transition: opacity 160ms ease;
 }
 .developer-trigger:hover, .developer-trigger:focus-visible {
@@ -1904,10 +1905,11 @@ body.powering-down #rain {
   background: linear-gradient(var(--fg), var(--fg)) top / 100% 3px no-repeat;
   filter: drop-shadow(0 0 10px var(--fg));
   animation: logo-sweep 0.9s linear 1 forwards;
+  pointer-events: none;
 }
 @keyframes logo-sweep {
   0%   { transform: translateY(0); opacity: 1; }
-  100% { transform: translateY(100%); opacity: 0; }
+  100% { transform: translateY(100%); opacity: 0; visibility: hidden; } /* it ends below the logo: gone, not just transparent */
 }
 
 /* občasné zkroucení jednoho písmene */
@@ -2131,8 +2133,7 @@ body.powering-down #rain {
 #hud .lbl {
   display: block;
   font-size: max(11px, 0.32em);
-  letter-spacing: 0.3em;
-  opacity: 0.9;
+  letter-spacing: 0.3em; /* full opacity: at 0.9 the label was 4.3:1 on its red glow */
 }
 #hud.center {
   top: 50%;
@@ -2267,6 +2268,112 @@ body.perf-lite #traceVignette { animation: none; }       /* the trace vignette s
 body.perf-lite .screen, body.perf-lite .output .warn, body.perf-lite .output .ok,
 body.perf-lite .output .voice-blue { text-shadow: none; }
 body.perf-lite .elliot-echo img { mix-blend-mode: normal; filter: none; }
+
+/* The quick-action bar (js/quickbar.js, phase 9.1): one row of command chips fixed to the bottom on phones while the
+   Level 01 shell waits; it scrolls sideways itself so the page never does. */
+.quickbar {
+  position: fixed;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 6px;
+  padding: 8px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-top: 1px solid rgba(51, 255, 102, 0.35);
+  background: rgba(0, 6, 2, 0.96);
+  scrollbar-width: none;
+}
+.quickbar[hidden] { display: none; }
+.quickbar-chip {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(51, 255, 102, 0.45);
+  background: #031008;
+  color: #c9ffd5;
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.quickbar-chip:active { background: #0b2a14; }
+.quickbar-chip--key { padding: 0 10px; color: #8fd9a0; } /* the history chips: ↑ ↓ ⏎ */
+.quickbar-chip:focus-visible { outline: 2px solid #8bffa1; outline-offset: -2px; }
+/* the newest line and the prompt stay above the bar (and above the on-screen keyboard: --keyboard, set by quickbar.js) */
+/* The CASE FILE tab sits on the right edge: keep the terminal text out from under it (it hid story text on phones). */
+body.case-available > #screen { padding-right: max(52px, env(safe-area-inset-right)); }
+body.quickbar-visible .screen { padding-bottom: calc(72px + var(--keyboard, 0px) + env(safe-area-inset-bottom)); }
+
+/* The `source <file>` viewer (js/source-viewer.js, phase 9.3): a pager over the terminal, no animation. Colours on
+   #020703: #5f8f6b 4.9:1 (numbers, comments), #8fe3a6 (strings), #c7ffd3 (tags/keywords), #ffc36a (properties). */
+.source-viewer {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* the top strip stays free for the docked trace HUD (z-index 9, top right): the clock stays readable and it
+     cannot cover [CLOSE] */
+  padding: calc(max(8px, env(safe-area-inset-top)) + 44px) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: #020703;
+  text-shadow: none;
+}
+.source-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(51, 255, 102, 0.3);
+  color: #8fd9a0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.source-close {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(51, 255, 102, 0.5);
+  background: #031008;
+  color: #d6ffe0;
+  font: inherit;
+  cursor: pointer;
+}
+.source-close:focus-visible, .source-body:focus-visible { outline: 2px solid #8bffa1; outline-offset: 2px; }
+.source-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 0;
+  color: #c8e9ce;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}
+.source-number { display: inline-block; margin-right: 1.2em; color: #5f8f6b; user-select: none; }
+.src-comment { color: #5f8f6b; }
+.src-string { color: #8fe3a6; }
+.src-tag, .src-key { color: #c7ffd3; }
+.src-attr, .src-prop { color: #ffc36a; }
+.src-redacted { background: #c8e9ce; color: #c8e9ce; } /* a solid bar; the text under it is only █ anyway */
+/* a margin note marked [!] (phase 9.4): amber, like the HUD's pending look; #ffc36a on black is 11.8:1 */
+.source-clue { background: rgba(255, 195, 106, 0.1); box-shadow: inset 3px 0 #ffc36a; }
+.source-clue .src-comment { color: #ffc36a; }
+
+/* Touch targets (phase 9.2): at least 44 x 44 px on touch screens; measured at 360x740 (the trust cards, the board's
+   CLOSE, rows and map controls were 36 to 40 px). The terminal input is small, but a tap anywhere in the terminal
+   focuses it (tty.js). */
+@media (pointer: coarse) {
+  .choice, .case-close, .case-action, .case-row, .case-map-control { min-height: 44px; }
+  .case-map-control { min-width: 44px; }
+  #promptLine { min-height: 44px; } /* the invisible input covers the prompt line: this is its tap target */
+}
 
 /* Reduced motion: the single block for the whole file (phases 5 and 6 append here). */
 @media (prefers-reduced-motion: reduce) {

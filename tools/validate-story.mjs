@@ -614,7 +614,10 @@ if (story) {
     for (const match of text.matchAll(/caseFile\(\s*['"]discover['"]\s*,\s*['"]([\w-]+)['"]/g)) add(match[1], `${file} caseFile('discover', ...)`);
   }
   Object.entries(level.LEVEL01_FILE_EVIDENCE).forEach(([file, id]) => add(id, `LEVEL01_FILE_EVIDENCE "${file}"`));
-  Object.entries(level.LEVEL01_SOURCE_FILES).forEach(([file, entry]) => add(entry.evidence, `LEVEL01_SOURCE_FILES "${file}"`));
+  Object.entries(level.LEVEL01_SOURCE_FILES).forEach(([file, entry]) => {
+    add(entry.evidence, `LEVEL01_SOURCE_FILES "${file}"`);
+    if (entry.margin) add(entry.margin, `LEVEL01_SOURCE_FILES "${file}" margin`);
+  });
   let badReference = 0;
   for (const { id, where } of references.values()) {
     if (!ids.has(id)) { fail(`${where} names the evidence id "${id}", which does not exist`); badReference++; }
@@ -1243,6 +1246,31 @@ if (story) {
 }
 
 // ---- where the developer console may run (phase 7.6; owner decision: localhost and *.workers.dev, never production)
+// ---- the source viewer (phase 9.3): redaction never leaks a key value, every rule still matches the real page
+console.log('\nsource viewer');
+{
+  const { redact, tint } = await load('source-viewer.js');
+  const { LEVEL01_SOURCE_FILES } = await load('story-data/level01.js');
+  const site = path.join(root, 'sites/fsociety00/public');
+  for (const [name, file] of Object.entries(LEVEL01_SOURCE_FILES)) {
+    const text = await readFile(path.join(site, name.replace(/^page\//, '')), 'utf8');
+    const values = file.redact.flatMap((rule) => [...text.matchAll(rule)].map((match) => [match[1], match[2]]));
+    expect(values.length >= file.redact.length, `${name}: every redaction rule matches the page (${values.length} match(es))`);
+    const hidden = redact(text, file.redact);
+    const leaks = values.filter(([before, value]) => hidden.includes(before + value));
+    expect(!leaks.length && hidden.includes('█'), `${name}: the redacted text hides every key value`);
+    // stricter: no line that mentions sdb9 may still show any key value of this file (a comment naming it counts)
+    const keyValues = [...new Set(values.map(([, value]) => value))];
+    const sdb9Lines = hidden.split(/\r?\n/).filter((row) => /sdb9/i.test(row));
+    const exposed = sdb9Lines.filter((row) => keyValues.some((value) => row.includes(value)));
+    expect(!exposed.length, `${name}: no sdb9 line shows a key value after redaction${exposed.length ? ` (${exposed.length} line(s))` : ''}`);
+    expect(hidden.length === text.length, `${name}: redaction keeps the text length (only the values change)`);
+    const lossless = text.split(/\r?\n/).every((row) => tint(row, name.endsWith('.css') ? 'css' : name.endsWith('.js') ? 'js' : 'html')
+      .map(([part]) => part).join('') === row);
+    expect(lossless, `${name}: tinting keeps every line intact`);
+  }
+}
+
 console.log('\ndeveloper hosts');
 {
   const { isDeveloperHost } = await load('developer-menu.js');

@@ -109,10 +109,13 @@ const terminal = createTerminal({
   promptLine,
   scroll,
   onKeyPress: (key) => audio.play(key === 'Enter' ? 'command-submit' : 'key-tick'),
+  // phase 9.1: the quick-action bar on touch devices; `?quickbar=1` shows it on developer hosts for desktop testing
+  quickBar: matchMedia('(pointer: coarse)').matches
+    || (isLocalDevelopment() && new URLSearchParams(location.search).get('quickbar') === '1'),
 });
 const { abort: ttyAbort, close: closePrompt } = terminal;
 // Rejects with the abort error when the session aborts mid-prompt (no leaked promise).
-const readCommand = () => terminal.readCommand({ signal: session.signal });
+const readCommand = (options) => terminal.readCommand({ ...options, signal: session.signal });
 const sessionTerminal = { readCommand, abort: ttyAbort, close: closePrompt };
 
 lockModal(launch);

@@ -3,13 +3,14 @@ import { formatClock } from './util.js';
 import { topologyState, topologyLines } from './topology.js';
 import { isAbortError } from './session.js';
 import { createRegistry } from './commands.js';
+import { openSourceViewer, redact } from './source-viewer.js';
 import { registerSystemCommands } from './system-commands.js';
 import { registerHackingCommands } from './hacking-commands.js';
 import { TRACE, CASE } from './story-data/constants.js';
 import { SYSTEM_FILES } from './story-data/system.js';
 import {
   LEVEL01_HINTS, LEVEL01_FILES, LEVEL01_FILE_ROUTE, LEVEL01_FILE_EVIDENCE, LEVEL01_LS, LEVEL01_SOURCE_FILES,
-  LEVEL01_SOURCE_MAP,
+  LEVEL01_SOURCE_MAP, MARGIN_MARK,
 } from './story-data/level01.js';
 
 export const level01Hints = LEVEL01_HINTS;
@@ -102,7 +103,7 @@ export function createLevel01(ctx) {
   const discovered = (id) => caseFile.snapshot().discoveries.includes(id);
 
   registry.register({
-    name: 'help', usage: 'help', summary: 'this list',
+    name: 'help', usage: 'help', summary: 'this list', chip: {},
     run(_args, env) {
       audio.play('list-hit');
       registry.helpLines(env).forEach(([text, cls]) => line(text, cls));
@@ -110,7 +111,7 @@ export function createLevel01(ctx) {
   });
 
   registry.register({
-    name: 'ls', usage: 'ls', summary: 'list files',
+    name: 'ls', usage: 'ls', summary: 'list files', chip: {},
     run(_args, env) {
       audio.play('list-hit');
       line(LEVEL01_LS[env.trusted]);
@@ -119,6 +120,9 @@ export function createLevel01(ctx) {
 
   registry.register({
     name: 'cat', usage: 'cat <file>', summary: 'read a file',
+    // the files of this route; the page layers only once `source map` has listed them (the bar must not skip that step)
+    chip: { args: (env) => [...Object.keys(LEVEL01_FILES).filter((file) => (LEVEL01_FILE_ROUTE[file] ?? env.trusted) === env.trusted),
+      ...(env.play.sourceMapped ? Object.keys(sourceFiles) : [])] },
     async run(args, env) {
       audio.play('file-read');
       const file = (args[0] || '').replace(/^\.?\/?(~\/)?/, '');
@@ -149,7 +153,7 @@ export function createLevel01(ctx) {
   });
 
   registry.register({
-    name: 'unlock', usage: 'unlock <key>', summary: 'try a key on sdb9',
+    name: 'unlock', usage: 'unlock <key>', summary: 'try a key on sdb9', chip: { fill: true }, // never a key chip
     async run(args, env) {
       const guess = args.join(' ').toLowerCase().replace(/[\s_]+/g, '-');
       if (!guess) { line('usage: unlock <key>', 'dim'); return; }
@@ -178,7 +182,7 @@ export function createLevel01(ctx) {
   });
 
   registry.register({
-    name: 'hint', usage: 'hint', summary: `ask for help (-${TRACE.hintCost}s)`,
+    name: 'hint', usage: 'hint', summary: `ask for help (-${TRACE.hintCost}s)`, chip: {},
     async run(_args, env) {
       audio.play('hint');
       caseFile.markHint();
@@ -194,7 +198,7 @@ export function createLevel01(ctx) {
   });
 
   registry.register({
-    name: 'trace', usage: 'trace [--status]', summary: 'show monitoring status',
+    name: 'trace', usage: 'trace [--status]', summary: 'show monitoring status', chip: { text: 'trace --status', label: 'trace' },
     run(args, env) {
       audio.play('trace-status');
       const left = env.trace.left();
@@ -208,7 +212,7 @@ export function createLevel01(ctx) {
   });
 
   registry.register({
-    name: 'board', aliases: ['evidence'], usage: 'board', summary: 'review the evidence and decision log',
+    name: 'board', aliases: ['evidence'], usage: 'board', summary: 'review the evidence and decision log', chip: {},
     run() {
       audio.play('file-read');
       caseFile.open();
@@ -216,17 +220,42 @@ export function createLevel01(ctx) {
   });
 
   registry.register({
-    name: 'source', aliases: ['view-source'], usage: 'source map', summary: 'inspect source clues (mobile-friendly)',
-    run(args) {
+    name: 'source', aliases: ['view-source'], usage: 'source [<file>]', summary: 'list the page files, or open one in the viewer',
+    // `map` first; the files once the map has been shown (the bar must not skip that step)
+    chip: { args: (env) => ['map', ...(env.play.sourceMapped ? Object.keys(sourceFiles).map((file) => file.slice(5)) : [])] },
+    async run(args, env) {
       audio.play('file-read');
-      if (args[0] !== 'map') {
-        line('browser source view is not available in every mobile browser.', 'dim');
-        line('use `source map`, then `cat page/index.html`, `cat page/styles.css`,', 'dim');
-        line('and `cat page/js/source.js` to inspect the three page layers.', 'dim');
+      if (!args[0] || args[0] === 'map') {
+        env.play.sourceMapped = true; // the quick-action bar may now offer the page files to `cat` and `source`
+        LEVEL01_SOURCE_MAP.forEach((text) => line(text, 'dim'));
+        line('read each with: cat page/<file>   or view it with: source <file>', 'dim');
         return;
       }
-      LEVEL01_SOURCE_MAP.forEach((text) => line(text, 'dim'));
-      line('read each with: cat page/<file>', 'dim');
+      // phase 9.3: the viewer. The key value is redacted until its layer was found the normal way (cat, hints).
+      const name = `page/${args[0].replace(/^\.?\/?(page\/)?/, '')}`.replace('page/source.js', 'page/js/source.js');
+      const file = sourceFiles[name];
+      if (!file) { line(`source: ${args[0]}: no such page file (try: source map)`, 'warn'); return; }
+      try {
+        const response = await fetch(file.url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const raw = await response.text();
+        session.throwIfAborted();
+        const text = discovered(file.evidence) ? raw : redact(raw, file.redact);
+        line(`[viewer] ${name} :: q or Esc closes it`, 'dim');
+        // phase 9.4: a margin note ([!]) in the file is new evidence the first time the viewer shows it
+        if (file.margin && raw.includes(MARGIN_MARK) && caseFile.discover(file.margin, `found in the source viewer (${name})`)) {
+          line(`${MARGIN_MARK} margin note found: added to the case file`, 'ok');
+        }
+        env.play.viewer = new AbortController(); // the trace running out closes it (trace.onEnd)
+        await openSourceViewer({ name, text, session, signal: env.play.viewer.signal });
+        env.play.viewer = null;
+        // A reboot or developer jump closed it: this run must end here, not wait for another command (it would
+        // compete with the next run's prompt for the same input).
+        session.throwIfAborted();
+      } catch (error) {
+        if (isAbortError(error)) throw error;
+        line(`source: could not read ${name}: ${error.message}`, 'warn');
+      }
     },
   });
 
@@ -237,7 +266,7 @@ export function createLevel01(ctx) {
 
   // The two routes each get their own command; the other route sees them as unknown or as a usage line.
   registry.register({
-    name: 'verify', usage: 'verify relay', summary: 'validate the backchannel (read its note first)',
+    name: 'verify', usage: 'verify relay', summary: 'validate the backchannel (read its note first)', chip: { text: 'verify relay' },
     listed: (env) => env.trusted === 'unknown',
     run(args, env) {
       if (args[0]?.toLowerCase() !== 'relay' || env.trusted !== 'unknown') line('usage: verify relay', 'dim');
@@ -251,7 +280,7 @@ export function createLevel01(ctx) {
   });
 
   registry.register({
-    name: 'isolate', usage: 'isolate watcher', summary: 'quarantine pts/1 (read its log first)',
+    name: 'isolate', usage: 'isolate watcher', summary: 'quarantine pts/1 (read its log first)', chip: { text: 'isolate watcher' },
     listed: (env) => env.trusted === 'watcher',
     run(args, env) {
       if (args[0]?.toLowerCase() !== 'watcher' || env.trusted !== 'watcher') line('usage: isolate watcher', 'dim');
@@ -282,6 +311,7 @@ export function createLevel01(ctx) {
 
     trace.onEnd = () => {
       play.over = 'TRACE COMPLETE';
+      play.viewer?.abort(); // an open source viewer must not hold the game over back
       abortCommand();
     };
     // The case file loses evidence the player has not collected when the trace gets close (once per trace second:
@@ -290,7 +320,7 @@ export function createLevel01(ctx) {
     // The trace sound (tick, warn, critical) is attached where the trace is created (story.js, trace-sound.js).
 
     while (!play.solved && !play.over) {
-      const raw = await readCommand();
+      const raw = await readCommand({ chips: registry.chips(env) });
       // Check expiry first: trace.onEnd wakes the prompt with null, and that must end in game over.
       if (play.over) break;
       if (raw === null) {

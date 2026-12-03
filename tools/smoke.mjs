@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // End-to-end smoke test for the fsociety00 game. See tools/README.md.
 //
-//   node tools/smoke.mjs [--only=<substring>] [--list] [--serial] [--jobs=<n>] [--headed]
+//   node tools/smoke.mjs [--only=<substring>] [--list] [--serial] [--jobs=<n>] [--headed] [--browser=chromium|firefox|webkit] [--viewport=WxH]
 
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -71,6 +71,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Headless Chromium builds may lack the codec for the voice clip: not a game bug.
 const ALLOWED_CONSOLE = [/hello friend voice clip/i];
+// Playwright's Windows WebKit has no Web Audio: the game warns once and plays silently (phase 9.6).
+if (option('browser') === 'webkit') ALLOWED_CONSOLE.push(/Web Audio is not supported/);
 
 function watch(page, problems, allow = []) {
   page.on('console', (msg) => {
@@ -84,7 +86,9 @@ function watch(page, problems, allow = []) {
   page.on('requestfailed', (request) => {
     const reason = request.failure()?.errorText ?? '';
     if (/ERR_ABORTED/.test(reason) && request.resourceType() === 'media') return;
-    problems.push(`request failed: ${request.url()} (${reason})`);
+    const message = `request failed: ${request.url()} (${reason})`;
+    if (allow.some((rx) => rx.test(message))) return;
+    problems.push(message);
   });
   page.on('response', (response) => {
     if (response.status() >= 400) problems.push(`HTTP ${response.status()}: ${response.url()}`);
@@ -264,8 +268,14 @@ function expectClean(state, checks) {
   }
 }
 
-async function rebootAndVerify(page, { reduced }) {
-  await page.click('#restartControl');
+async function rebootAndVerify(page, { reduced, spam = false }) {
+  if (spam) { // rapid REBOOT clicks: a burst at once, then more while the reboot animation runs
+    await page.evaluate(() => { for (let i = 0; i < 5; i++) document.getElementById('restartControl').click(); });
+    for (let i = 0; i < 5; i++) {
+      await page.evaluate(() => document.getElementById('restartControl').click());
+      await sleep(150);
+    }
+  } else await page.click('#restartControl');
   await waitGone(page, '#powerPanel', 60000);
   if (!reduced) {
     // Real-time run: the BIOS is still printing, so one stream means exactly one header.
@@ -787,12 +797,17 @@ for (const [label, contextOptions] of [['desktop', REDUCED], ['mobile', { ...MOB
         if (topo !== 6) throw new Error(`the trace pane should show six path nodes, shows ${topo}`);
         await page.locator('#caseTab-map').click();
         await page.waitForSelector('#casePane-map:not([hidden])');
-        const inside = await page.evaluate(() => {
+        const panned = () => page.evaluate(() => {
           const net = document.querySelector('.case-network').getBoundingClientRect();
           const node = [...document.querySelectorAll('.case-node')].find((n) => n.textContent.includes('e12')).getBoundingClientRect();
-          return node.left >= net.left - 1 && node.right <= net.right + 1 && node.top >= net.top - 1 && node.bottom <= net.bottom + 1;
+          const ok = node.left >= net.left - 1 && node.right <= net.right + 1 && node.top >= net.top - 1 && node.bottom <= net.bottom + 1;
+          const box = (r) => [r.left, r.top, r.right, r.bottom].map(Math.round).join(',');
+          return ok || `map ${box(net)}, node ${box(node)}`;
         });
-        if (!inside) throw new Error('the selected node should be panned fully into the phone map');
+        // the pane pans once it has a size, which can be a frame after the tab shows (Firefox under load)
+        let inside = await panned();
+        for (let i = 0; inside !== true && i < 30; i++) { await sleep(100); inside = await panned(); }
+        if (inside !== true) throw new Error(`the selected node should be panned fully into the phone map: ${inside}`);
         await page.locator('#caseTab-evidence').click();
         await page.waitForSelector('#casePane-evidence:not([hidden])');
       }
@@ -1072,6 +1087,7 @@ scenarios.push({
 scenarios.push({
   name: 'reduced: every audio cue renders offline without errors',
   contextOptions: REDUCED,
+  webAudio: true, // needs a real AudioContext (Playwright's Windows WebKit has none)
   async run({ page }) {
     const result = await page.evaluate(async () => {
       const { createAudioController } = await import('/js/audio.js');
@@ -1138,6 +1154,7 @@ function installAudioProbe() {
 scenarios.push({
   name: 'reduced: no AudioContext exists before the launch click',
   contextOptions: REDUCED,
+  webAudio: true, // needs a real AudioContext (Playwright's Windows WebKit has none)
   async beforeLoad({ page }) { await page.addInitScript(installAudioProbe); },
   async run({ page }) {
     await page.waitForFunction(() => document.getElementById('launch').open, null, { timeout: 10000 });
@@ -1187,6 +1204,7 @@ scenarios.push({
 scenarios.push({
   name: 'reduced: typing ticks are rate limited and ignore modifier and navigation keys',
   contextOptions: REDUCED,
+  webAudio: true, // needs a real AudioContext (Playwright's Windows WebKit has none)
   async beforeLoad({ page }) { await page.addInitScript(installAudioProbe); },
   async run({ page }) {
     await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
@@ -1222,6 +1240,7 @@ scenarios.push({
 scenarios.push({
   name: 'reduced: reboot leaves no sound from the previous run',
   contextOptions: REDUCED,
+  webAudio: true, // needs a real AudioContext (Playwright's Windows WebKit has none)
   async beforeLoad({ page }) { await page.addInitScript(installAudioProbe); },
   async run({ page }) {
     await playToShell(page, { who: 'watcher', how: 'type', reduced: true });
@@ -1617,7 +1636,9 @@ scenarios.push({
       page.on('request', (request) => { if (request.url().includes('/js/dev/')) devRequests.push(request.url()); });
       await page.route(`https://${host}/**`, async (route) => {
         const url = new URL(route.request().url());
-        await route.fulfill({ response: await route.fetch({ url: new URL(url.pathname, local).href }) });
+        // Node's fetch, not route.fetch(): WebKit's route.fetch throws on these rewritten requests
+        const response = await fetch(new URL(url.pathname, local));
+        await route.fulfill({ status: response.status, contentType: response.headers.get('content-type') ?? undefined, body: Buffer.from(await response.arrayBuffer()) });
       });
       await page.goto(`https://${host}/`);
       await page.click('#initialize');
@@ -1642,6 +1663,133 @@ scenarios.push({
   },
 });
 
+// Phase 9.1: the quick-action bar on a phone: context chips from the registry, argument chips, `unlock` only fills
+// the prompt, never a key part as a chip; a desktop gets no bar.
+scenarios.push({
+  name: 'mobile: quick-action bar runs commands, offers arguments, never the key',
+  contextOptions: { ...MOBILE, reducedMotion: 'reduce' },
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    await page.waitForSelector('#quickbar[role="toolbar"]:not([hidden]) .quickbar-chip');
+    const labels = () => page.$$eval('#quickbar .quickbar-chip', (chips) => chips.map((chip) => chip.textContent));
+    const top = await labels();
+    for (const needed of ['help', 'ls', 'cat ▸', 'unlock', 'hint', 'board', 'source ▸', 'scan', 'verify relay']) {
+      if (!top.includes(needed)) throw new Error(`quick bar lacks "${needed}": ${top.join(' | ')}`);
+    }
+    if (top.includes('isolate watcher') || top.includes('abort')) throw new Error(`watcher-route chips on the unknown route: ${top}`);
+    const tap = (label) => page.locator('#quickbar .quickbar-chip', { hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).click();
+    await tap('help');
+    await waitOutput(page, 'commands:');
+    await page.waitForSelector('#quickbar:not([hidden]) .quickbar-chip');
+    await tap('cat ▸');
+    let row = await labels();
+    if (!row.includes('readme.txt') || row.some((label) => label.startsWith('page/'))) throw new Error(`cat chips before source map: ${row}`);
+    await tap('readme.txt');
+    await waitOutput(page, 'sdb9 is sealed with a three-part key.');
+    await page.waitForSelector('#quickbar:not([hidden]) .quickbar-chip');
+    await tap('source ▸');
+    await tap('map');
+    await waitOutput(page, 'SOURCE MAP :: /page');
+    await page.waitForSelector('#quickbar:not([hidden]) .quickbar-chip');
+    await tap('cat ▸');
+    row = await labels();
+    if (!row.includes('page/index.html')) throw new Error(`cat chips after source map: ${row}`);
+    await tap('◂ back');
+    await tap('unlock');
+    const typed = await page.inputValue('.tty-input');
+    if (typed !== 'unlock ') throw new Error(`unlock chip should only fill the prompt, got "${typed}"`);
+    const everything = [...top, ...row].join(' ').toLowerCase();
+    if (/ghost|shell|1337/.test(everything.replace('ghost.sh', ''))) throw new Error(`a chip shows a key part: ${everything}`);
+    // Phase 9.2: ↑ recalls the last command (it replaces the half-typed unlock), ⏎ runs it.
+    await page.locator('#quickbar [aria-label="Previous command"]').click();
+    if ((await page.inputValue('.tty-input')) !== 'source map') throw new Error(`↑ should recall "source map", got "${await page.inputValue('.tty-input')}"`);
+    await page.locator('#quickbar [aria-label="Run the prompt"]').click();
+    await page.waitForFunction(() => document.getElementById('output').textContent.split('SOURCE MAP :: /page').length === 3);
+  },
+});
+
+// Phase 9.3: the source viewer redacts the key values until each layer is found (and never puts them in the DOM),
+// closes on Esc, on [CLOSE], on a developer jump (session abort) and when the trace runs out.
+scenarios.push({
+  name: 'reduced: source viewer redacts until found, never leaks, closes on Esc, abort and trace end',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    const viewerText = () => page.evaluate(() => document.querySelector('.source-viewer')?.textContent ?? null);
+    const leaks = {
+      'index.html': ['content="ghost"', 'layer 1/3 :: ghost'],
+      'styles.css': ['"shell"', 'layer 2/3 :: shell'],
+      'js/source.js': ['49, 51, 51, 55'],
+    };
+    for (const [file, secrets] of Object.entries(leaks)) {
+      await sendCommand(page, `source ${file}`);
+      await page.waitForSelector('.source-viewer .source-body[role="region"]');
+      const text = await viewerText();
+      const leaked = secrets.filter((secret) => text.includes(secret));
+      if (leaked.length || !text.includes('█')) throw new Error(`${file}: the viewer leaked or did not redact (${leaked.join(', ')})`);
+      // phase 9.4: the margin note is marked and added to the case file
+      if (!(await page.evaluate(() => !!document.querySelector('.source-viewer .source-clue')))) throw new Error(`${file}: no [!] margin note`);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('.source-viewer'));
+      await waitShown(page, '#promptLine');
+    }
+    const notes = await page.evaluate(() => document.getElementById('output').textContent.split('[!] margin note found').length - 1);
+    if (notes !== 3) throw new Error(`each of the three margin notes should be found once, got ${notes}`);
+    await sendCommand(page, 'cat page/index.html'); // the original path finds layer 1
+    await sendCommand(page, 'source index.html');
+    await page.waitForSelector('.source-viewer');
+    if (!(await viewerText()).includes('content="ghost"')) throw new Error('a found layer should be shown in the viewer');
+    await page.click('.source-close');
+    await page.waitForFunction(() => !document.querySelector('.source-viewer'));
+    // a developer jump aborts the session: the viewer goes with it
+    await sendCommand(page, 'source styles.css');
+    await page.waitForSelector('.source-viewer');
+    await devRoute(page, 'puzzle');
+    await page.waitForFunction(() => !document.querySelector('.source-viewer'));
+    // the trace running out closes an open viewer and the game over follows
+    await waitShown(page, '#promptLine', 30000);
+    await sendCommand(page, 'source js/source.js');
+    await page.waitForSelector('.source-viewer');
+    await page.keyboard.press('Shift+Alt+KeyD');
+    await page.waitForSelector('dialog.developer-panel[open] .developer-number');
+    await page.fill('.developer-number', '1');
+    await page.click('.developer-chip:text-is("SET TRACE")');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.source-viewer'), null, { timeout: 15000 });
+    await waitOutput(page, '*** TRACE COMPLETE ***', 15000);
+  },
+});
+
+// Phase 9.2: the terminal keeps a command history (ArrowUp / ArrowDown).
+scenarios.push({
+  name: 'reduced: ArrowUp and ArrowDown walk the command history',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    await sendCommand(page, 'ls');
+    await sendCommand(page, 'help');
+    const input = page.locator('.tty-input');
+    await input.press('ArrowUp');
+    await input.press('ArrowUp');
+    if ((await input.inputValue()) !== 'ls') throw new Error(`two ArrowUps should give "ls", got "${await input.inputValue()}"`);
+    await input.press('ArrowDown');
+    if ((await input.inputValue()) !== 'help') throw new Error(`ArrowDown should give "help", got "${await input.inputValue()}"`);
+    await input.press('ArrowDown');
+    if ((await input.inputValue()) !== '') throw new Error('past the newest command the prompt should be empty');
+  },
+});
+
+scenarios.push({
+  name: 'desktop: no quick-action bar without a touch screen',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    await sleep(500);
+    const shown = await page.evaluate(() => !!document.querySelector('#quickbar:not([hidden])'));
+    if (shown) throw new Error('the quick-action bar showed on a desktop');
+  },
+});
+
 // Phase 5.6: ?perf=lite|full (localhost and preview hosts) forces the adaptive quality mode; lite still plays.
 scenarios.push({
   name: 'reduced: ?perf=lite sets body.perf-lite, ?perf=full keeps it off, the story still starts',
@@ -1657,12 +1805,132 @@ scenarios.push({
   },
 });
 
+// ------------------------------------------------------- edge cases (phase 9.6)
+
+const hudSeconds = async (page) => {
+  const [m, s] = (await page.textContent('#hud .num')).split(':').map(Number);
+  return m * 60 + s;
+};
+
+// An ad blocker blocks the voice clip; a browser may also have no Web Audio at all. Both must stay playable.
+for (const [name, noWebAudio] of [['an ad blocker blocks the voice clip', false], ['no Web Audio and a blocked voice clip', true]]) {
+  scenarios.push({
+    name: `reduced: ${name} -> still playable`,
+    contextOptions: REDUCED,
+    allowConsole: [/Web Audio is not supported/, /ERR_BLOCKED_BY_CLIENT/, /request failed: .*hello-friend-mr-robot.mp3/], // (also request failures, see watch())
+    async beforeLoad({ page, context }) {
+      if (noWebAudio) await context.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; });
+      await page.route('**/*.mp3', (route) => route.abort('blockedbyclient'));
+    },
+    async run({ page }) {
+      if (noWebAudio && await page.evaluate(() => 'AudioContext' in window)) throw new Error('AudioContext was not removed');
+      await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+      await winGame(page);
+    },
+  });
+}
+
+// Turning the phone (and resizing the window) while the boot prints must not break the layout or the run.
+scenarios.push({
+  name: 'mobile: rotate and resize during the boot',
+  contextOptions: MOBILE,
+  async run({ page }) {
+    await initialize(page);
+    await waitOutput(page, 'FSOC-BIOS v3.1.4');
+    for (const [width, height] of [[844, 390], [390, 844], [360, 740], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await sleep(400);
+    }
+    await reachTrustChoice(page, { reduced: false });
+    await page.setViewportSize({ width: 844, height: 390 });
+    await sleep(400);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await sleep(400);
+    const state = await snapshotRun(page);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expectClean(state, [
+      [state.trustPrompts === 1, 'the trust prompt should appear exactly once'],
+      [state.choiceBoxes === 1, 'expected exactly one choice box'],
+      [state.huds === 1, 'expected exactly one HUD'],
+      [wide <= 0, `the page scrolls sideways by ${wide}px after rotating`],
+    ]);
+    await chooseTrust(page, 'unknown', 'click');
+    await reachPuzzle(page);
+  },
+});
+
+// A hidden tab does not stop the trace (it counts wall time); the rain listens for visibilitychange and pauses.
+scenarios.push({
+  name: 'reduced: a hidden tab keeps the trace counting',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    const before = await hudSeconds(page);
+    const setHidden = (hidden) => page.evaluate((value) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (value ? 'hidden' : 'visible') });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+    await setHidden(true);
+    await sleep(4000);
+    await setHidden(false);
+    await sleep(1200);
+    const after = await hudSeconds(page);
+    if (before - after < 4) throw new Error(`the trace should keep counting while hidden: ${before}s -> ${after}s`);
+    await sendCommand(page, 'whoami'); // the shell still answers
+    await waitOutput(page, 'guest (uid=1000)');
+  },
+});
+
+// Reloading mid-game starts over at the launch screen (session persistence is out of scope), and plays again.
+scenarios.push({
+  name: 'reduced: reload mid-game restarts at the launch screen',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'watcher', how: 'type', reduced: true });
+    await page.reload();
+    await waitShown(page, '#launch');
+    const state = await snapshotRun(page);
+    expectClean(state, [
+      [state.bios === 0 && state.trustPrompts === 0, 'old output came back after the reload'],
+      [state.huds === 0, 'a HUD before the launch'],
+      [!state.powerShown, 'the power panel is showing'],
+    ]);
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+  },
+});
+
+// Hammering REBOOT must still start exactly one clean run.
+scenarios.push({
+  name: 'reduced: rapid REBOOT clicks start one clean run',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'watcher', how: 'type', reduced: true });
+    await loseByLockout(page);
+    await rebootAndVerify(page, { reduced: true, spam: true });
+  },
+});
+
 // --------------------------------------------------------------------- runner
 
+// Phase 9.5: --viewport=WxH runs the phone scenarios (viewport under 600 px wide) at that size, e.g. 360x740; the
+// desktop scenarios keep theirs (they assert the wide board layout on purpose). Firefox has no `isMobile`.
+function contextFor(options = {}) {
+  const out = { ...options };
+  const size = option('viewport')?.match(/^(\d+)x(\d+)$/);
+  if (size && (out.viewport?.width ?? 1280) < 600) out.viewport = { width: Number(size[1]), height: Number(size[2]) };
+  if (option('browser') === 'firefox') delete out.isMobile;
+  return out;
+}
+
 async function runScenario(browser, server, scenario) {
+  if (scenario.webAudio && browserName === 'webkit') {
+    console.log(`SKIP  ${scenario.name}  (no Web Audio in this WebKit build)`);
+    return true;
+  }
   const started = Date.now();
   const problems = [];
-  const context = await browser.newContext(scenario.contextOptions);
+  const context = await browser.newContext(contextFor(scenario.contextOptions));
   const page = await context.newPage();
   page.setDefaultTimeout(45000);
   watch(page, problems, scenario.allowConsole);
@@ -1713,13 +1981,21 @@ if (!AFTER_TRUST.test(await readFile(path.join(siteDir, 'js/story-data/constants
   process.exit(2);
 }
 
-const { chromium } = loadPlaywright();
+// Phase 9.5: --browser=chromium|firefox|webkit (Firefox and WebKit must be installed: see tools/README.md).
+const browserName = option('browser') ?? 'chromium';
+const engines = loadPlaywright();
+if (!engines[browserName]?.launch) {
+  console.error(`unknown --browser=${browserName} (chromium, firefox or webkit)`);
+  process.exit(2);
+}
 const server = await startServer();
-const browser = await chromium.launch({
+const browser = await engines[browserName].launch({
   headless: !flag('headed'),
-  args: ['--autoplay-policy=no-user-gesture-required'],
+  ...(browserName === 'chromium' ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}),
+  // muted: unlike headless Chromium, Firefox (and WebKit, which has no such switch) play the game's audio out loud
+  ...(browserName === 'firefox' ? { firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.volume_scale': '0.0' } } : {}),
 });
-console.log(`serving ${siteDir} at ${server.url}\nrunning ${selected.length} scenario(s)${flag('serial') ? ' serially' : ' in parallel'}\n`);
+console.log(`serving ${siteDir} at ${server.url}\nrunning ${selected.length} scenario(s)${flag('serial') ? ' serially' : ' in parallel'} in ${browserName}${option('viewport') ? ` at ${option('viewport')}` : ''}\n`);
 
 let results;
 if (flag('serial')) {

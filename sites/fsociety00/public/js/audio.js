@@ -209,7 +209,12 @@ export function createAudioController({
   // ---- lifecycle ----
 
   function unlock() {
-    ensureContext();
+    try {
+      ensureContext();
+    } catch (error) { // no Web Audio: the game plays on without sound (every cue path checks `context`)
+      warnOnce('no-web-audio', `${error.message} The game continues without sound.`);
+      return Promise.resolve();
+    }
     voiceClip.muted = true;
     const voiceUnlock = voiceClip.play().then(() => {
       voiceClip.pause();

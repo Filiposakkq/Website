@@ -1,5 +1,7 @@
 # fsociety00 overhaul — master guide
 
+> **What changed (summary, 2026-12-03).** Phases 1–7, 4b and 9 rebuilt the fsociety00 game: shared helpers and an abortable story session (no leaked timers on reboot), a data-driven audio engine with every sound procedural, a data-driven story engine with a realistic boot and Linux shell, a live evidence board with `scan`/`intercept`/`dump`/`decrypt`/`connect` and an ASCII trace map, compositor-only animations with a lighter mode for phones, the TRACED game over, a developer console for local and preview hosts only, a quick-action bar and keyboard handling for phones, a redacting `source` viewer with hidden margin notes, and an accessibility pass (native dialogs, 44 px targets, axe-clean on every screen). Phase 8 (main site) has not started. Phases 5, 6, 7 and 9 were merged on 2026-12-03, before the owner's device test (owner decision). The player-facing description is in the repository [`README.md`](../../README.md).
+
 > **Start here.** Every phase of the overhaul is its own document in this folder. A Claude (or a human) that picks up a phase must read **this file first**, then the phase file, then do the work.
 
 - Baseline commit these docs were verified against: `8ea680b` ("A lot of editz"), 2026-10-11
@@ -73,11 +75,11 @@ Update this table in every phase's pull request. Status values: `todo`, `in prog
 | 2 | Audio | merged | 1 | `overhaul/phase-02-audio` | PR #7, squash commit `b0ea8ee` | all rows done, smoke 20/20, audio-lint 0 problems; **not yet listened to**: owner checklist "Phase 2 only" |
 | 3 | Story & boot | merged | 1 | `overhaul/phase-3-story` | PR #10, squash commit `1bbc40d` | all rows 3.1–3.10 done, smoke 21/21, validate-story ok; **not heard/seen**: new boot sounds and length (~38 s est.), phone layout of the new boot; see the handoff report |
 | 4 | Evidence board | merged | 1, 3 (2 optional) | `overhaul/phase-4-evidence` | PR #12, squash commit `c976821` | rows 4.1 to 4.7 done; handoff report in the phase file; owner test on the preview pending (touch, sounds, screen reader, tuning feel) |
-| 5 | Animations | in review | 1 (3 recommended) | `overhaul/phase-5-animations` | PR #16, head `b0e6d8b` + docs | rows 5.1–5.8 done, smoke 39/39, `check-animations` 0 offenders (was 74), perf better or equal to baseline; **owner phone test pending** (list in the phase file); `cascade()` waits for phase 6 |
-| 6 | TRACED game over | in review | 1, 2, 3, 5 | `overhaul/phase-6-traced` (stacked on `overhaul/phase-5-animations`, owner decision 2026-11-30) | PR #17, base `overhaul/phase-5-animations` | rows 6.1–6.6 done, smoke 40/40; **owner listening + phone test pending**; reduced-motion pacing to confirm |
-| 7 | Developer panel | in review | 1; best after 2–6 | `overhaul/phase-7-devpanel` (stacked on `overhaul/phase-6-traced`) | PR #18, base `overhaul/phase-6-traced` | rows 7.1–7.6 done, full smoke green; **owner test pending** (preview hostname, production `workers.dev` URL off) |
+| 5 | Animations | merged | 1 (3 recommended) | `overhaul/phase-5-animations` | PR #16, squash commit `531964b` | rows 5.1–5.8 done, smoke 39/39, `check-animations` 0 offenders (was 74); merged 2026-12-03 **before** the owner's device test (owner decision); phone test (list in the phase file) still to do |
+| 6 | TRACED game over | merged | 1, 2, 3, 5 | `overhaul/phase-6-traced` (was stacked on phase 5) | PR #17, squash commit `094435e` | rows 6.1–6.6 done, smoke 40/40; merged 2026-12-03 before the device test (owner decision); listening + phone test and reduced-motion pacing still to confirm |
+| 7 | Developer panel | merged | 1; best after 2–6 | `overhaul/phase-7-devpanel` (was stacked on phase 6) | PR #18, squash commit `fddb4f0` | rows 7.1–7.6 done; merged 2026-12-03; still open: the real preview hostname and whether the production Worker's own `workers.dev` URL is off |
 | 8 | Main site | todo | — (independent) | `overhaul/phase-8-main-site` | | |
-| 9 | Extras & polish | todo | all others | `overhaul/phase-9-polish` | | |
+| 9 | Extras & polish | merged | all others | `overhaul/phase-9-polish` (was stacked on phase 7; worktree `E:\Website\.claude\worktrees\phase-9`) | PR #21 (squash commit: see `git log`) | rows 9.1–9.7 done, smoke 56/56 in Chromium (3 sizes) and Firefox, WebKit 52 passed + 4 skipped (no Web Audio in that build), axe clean; merged 2026-12-03 before the device test (owner decision); Cloudflare deploy check and phone tests still to do |
 | 4b | Case file from the first story mention, explained by a character, with a board command line (owner request 2026-10-15) | merged | 1, 3, 4 | `overhaul/phase-4b-case-file` | PR #14, squash commit `4f6d0de` | owner tested the preview 2026-10-16 (findings not recorded here); not part of the original plan; open questions in the phase file |
 
 ### Dependency graph and what can run in parallel
@@ -273,9 +275,19 @@ Sessions end without warning: a usage limit, a closed tab, or a cloud container 
 4. Continue at the first row that is not `done`. Verify the last `done` row quickly instead of redoing it.
 5. If the previous branch is badly broken, say so and either fix forward on the same branch or ask the owner; do not delete it.
 
+## Working locally (Claude Code on the owner's PC, since 2026-11-30)
+
+The owner now works with Claude Code (desktop app) on a Windows PC; the cloud-chat notes below still apply if a claude.ai cloud session is used again.
+
+1. **The repo** is at `E:\Website` (it was at `D:\Coding stuff\Website`). Anything installed for it goes on **E:** too (owner request).
+2. **Node** is `E:\node\node.exe` (not on the bash PATH: `export PATH="/e/node:$PATH"`). **Playwright** 1.63 is used from `E:\Vektra\node_modules`: `export PLAYWRIGHT_MODULE_PATH=/e/Vektra/node_modules`; its Chromium is already in the user's Playwright cache. Firefox/WebKit are not installed (ask before downloading them, and put them on E:).
+3. **Line endings:** git has `core.autocrlf`, so the working copy uses CRLF. Scripted edits must match `\r\n` (or normalise and write back CRLF); the committed blobs stay LF.
+4. **Two chats at once:** each needs its own folder. Give the second one a **git worktree** (`git worktree add -b <branch> .claude/worktrees/<name> <base>`; `.claude/worktrees/` is in `.git/info/exclude`), otherwise a branch switch or a `git add -A` in one chat changes or captures the other chat's files. Phase 9 runs in `E:\Website\.claude\worktrees\phase-9`.
+5. **Testing:** the owner still tests on a phone and on desktop through **Cloudflare preview deploys** of the pushed branch/PR. Commit and push after every sub-step as before: sessions can still end (usage limits), and a pushed branch is what the next session continues from.
+
 ## Working in a cloud chat session
 
-The owner works in claude.ai chat sessions, not in a local editor. Every session starts in a **fresh, ephemeral Linux container**: only what is pushed to GitHub survives. Read this before touching git.
+The owner used to work in claude.ai chat sessions (until 2026-11), not in a local editor. In such a session every session starts in a **fresh, ephemeral Linux container**: only what is pushed to GitHub survives. Read this before touching git.
 
 1. **Get the repo.** Attach `Filiposakkq/Website` through the GitHub connection your session offers (an "add repo" style tool) and clone it **once**: `git clone --depth 1 https://github.com/Filiposakkq/Website /home/claude/fsociety00-dat` (the git proxy allows about 2 concurrent git operations; on an HTTP 429 wait 10 s and retry once, never in a loop). Give the clone a generous timeout. If you cannot access the repository, **stop and tell the owner** (the Claude GitHub app must be installed on the repo and the GitHub connection linked); never recreate the project from memory or from the docs.
 2. **The clone is shallow and single-branch.** `git fetch --all` or `git checkout origin/<branch>` may not see other branches. Use `git fetch origin '+refs/heads/*:refs/remotes/origin/*'` (add `--depth=50` when you need history). To start work: `git checkout -b overhaul/phase-N-<slug>` then `git push -u origin overhaul/phase-N-<slug>`.
@@ -283,7 +295,7 @@ The owner works in claude.ai chat sessions, not in a local editor. Every session
 4. **Commit identity:** if git has no `user.name`/`user.email`, use `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit …`, and add any attribution lines your environment asks for.
 5. **Tools:** Chromium is preinstalled for Playwright (`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`; never run `playwright install`; launch with `executablePath: '/opt/pw-browsers/chromium'` if needed). npm and pip reach their registries; almost every other website is blocked from the shell, so tests must not depend on CDNs or external fonts (the game's CSS imports a Google Font; tests must tolerate that request failing). If the `playwright` npm package is missing, install it outside the deployed folders (`npm install --no-save playwright` in `tools/` or a scratch dir) and never commit `node_modules`.
 6. **The owner tests on a phone through Cloudflare preview deploys** of your pushed branch/PR, not locally. You cannot hear audio or judge animation feel; say what the owner should check (the phase files list it).
-7. **Usage limits.** The owner is on the free plan, so a session can end mid-phase. That is why the Checkpoints rules exist. Prefer finishing and pushing one numbered step over starting two.
+7. **Usage limits.** A session can end mid-phase (the owner was on the free plan until 2026-11; limits still exist on any plan). That is why the Checkpoints rules exist. Prefer finishing and pushing one numbered step over starting two.
 
 ## Merging, conflicts, questions, size
 
@@ -372,15 +384,16 @@ None of these is a regression and none blocks the game; each has a home phase.
 | Trace times (480 / 300 / 120 / 60, `hint` 30 s; the window after the trust choice grew from 120 to 300 s in phase 4b.0b) are untuned: named constants in `story-data/constants.js`, to be tuned after the owner's phone tests. (The per-scene policy is done in phase 3.5: `running` floors at TRACE PENDING, `lethal` after the trust choice, `close` at the ghost script; HUD look is phase 5.4) | Owner tuning; phase 5 (HUD look, 5.4) |
 | The board command line (phase 4b.3) is unverified with a real on-screen keyboard and with a screen reader; the trace sound thresholds (120 s / 60 s) are absolute and now come late in the 300 s window; `hint` (30 s) is a smaller share of it | Owner test, then tune (`owner-test-checklist.md`, phase 4b section) |
 | Trace HUD overlaps the ghost panel label on phones (docks to the top right) | Phase 5: **fixed** in 5.4 (the ghost panel starts 52 px lower on phones) |
-| On a 390 px phone the DEV tab and the CASE FILE button (right edge) cover the last characters of long terminal lines, and the docked HUD covers the top line (seen in the phase 6 screenshots; not new) | Phase 9 (mobile polish) |
+| On a 390 px phone the DEV tab and the CASE FILE button (right edge) cover the last characters of long terminal lines, and the docked HUD covers the top line (seen in the phase 6 screenshots; not new) | Phase 9: **fixed** in 9.7 for the tabs (the screen keeps a right strip free while CASE FILE shows); the HUD over the topmost line when scrolled up is still open (small) |
 | More ways to be traced (noisy commands, honeypot file, unverified `ghost.sh`, watcher lockout) | Idea only: "Phase 10", see `docs/story/README.md`; needs owner canon decisions |
 | Real-device checks not done: screen reader, audible output (phase 2 sounds have never been heard by anyone), 60 fps of the rain on weak phones | Owner, on the preview of each phase |
-| Firefox/Safari fallback for `cancelAndHoldAtTime` in `audio/render.js` has never been executed | Owner or phase 9 QA |
+| Firefox/Safari fallback for `cancelAndHoldAtTime` in `audio/render.js` has never been heard (phase 9.5: it runs in Firefox without errors, muted) | Owner (listening) |
 
 ## Decisions and open questions log
 
 | Date | Decision / question | Status |
 |---|---|---|
+| 2026-12-03 | **Phases 5, 6, 7 and 9 merged to `main` before the device test** (owner: "merge the prs", confirmed after being told it deploys to production untested). Squash-merged in order #16, #17, #18, #21; each later branch first got `main` merged in (conflicts only in docs and CHANGELOG; the branch's tested tree won, `sites/main` came from `main`; one file the phase 7 move had deleted, `js/dev-routes.js`, came back in that merge and was removed again). The device tests in `owner-test-checklist.md` now happen on production | Decided by owner |
 | 2026-11-30 | **Test status:** the owner has not tested phases 5 and 6 on any device yet (said 2026-11-30). Every look, sound and timing of those phases is unverified until the owner's phone/desktop run (`owner-test-checklist.md`, "Phase 5 only" and "Phase 6 only"); the stacked PRs #16 and #17 must not be merged before it | Open: owner test |
 | 2026-11-30 | Phase 6 defaults, owner to confirm after testing: (1) with reduced motion the TRACED text appears at once like the rest of the story (the plan said "same timing of the text"); (2) the new game-over status lines `THREE WRONG KEYS. SDB9 SEALED ITSELF.`, `THE WATCHER CLOSED YOUR SHELL.`, `THEY FOUND YOU.` are Claude's wording; (3) the 1.2 s silence after the hard cut and the ~25–30 s length are first guesses | Default; owner to decide after testing |
 | 2026-11-30 | Phase 5.6: phones (coarse pointer and a short side under 500 px), devices with 4 cores or fewer and devices with 4 GB or less start in `body.perf-lite` (the plan's rule). **Open:** the owner has not tested it yet and will decide after the phone test whether phones should start in full quality | Default; owner to decide after testing |
@@ -389,7 +402,7 @@ None of these is a regression and none blocks the game; each has a home phase.
 | 2026-10-13 | Developer panel is available on `localhost` and on Cloudflare preview URLs, never on production. **Open:** the exact preview hostname pattern (assumed `*.workers.dev`, unverified) and whether the production Workers' own `workers.dev` URLs are disabled (otherwise the panel would show there too) | Decided by owner; confirmed again 2026-11-30 ("allowed on *.workers.dev, never on production"); implemented in phase 7.6. **Still open:** the real preview hostname and whether the production Worker's own `workers.dev` URL is disabled |
 | 2026-10-13 | "hello, friend." was off-screen in the real reveal and the ghost panel was painted under the terminal text; fixed on branch `fix/hello-center-ghost-mobile` (not part of any phase) | Done, owner to merge |
 | 2026-10-11 | Extras 1, 2, 3, 7 are out of scope; extras 4, 5, 6, 8 are in | Decided by owner |
-| 2026-10-12 | The owner uses claude.ai chat sessions (no local editor); tests happen on Cloudflare preview deploys; see "Working in a cloud chat session" | Decided by owner |
+| 2026-10-12 | The owner uses claude.ai chat sessions (no local editor); tests happen on Cloudflare preview deploys; see "Working in a cloud chat session". **Superseded 2026-11-30:** the owner works locally in Claude Code (see "Working locally"); previews are still how the owner tests | Decided by owner |
 | 2026-10-11 | Delivery: one branch + PR per phase (owner had not yet answered "PR vs straight to main"; PR is the safe default) | Confirmed by owner 2026-11-30 |
 | 2026-10-11 | Review item 12 (`--dim` contrast on fsociety00) is wrong: measured 5.03:1 | Verified |
 | 2026-10-11 | Review items 16 and 19 (main site) appear already fixed in `8ea680b` | Verify in phase 8 |
