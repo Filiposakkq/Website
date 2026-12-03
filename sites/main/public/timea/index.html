@@ -332,6 +332,133 @@
     .burst { position: fixed; top: -40px; pointer-events: none; z-index: 10; animation: fall linear forwards; }
     @keyframes fall { to { transform: translate(var(--drift), 112vh) rotate(var(--spin)); } }
 
+    /* ===== winter chapter ===== */
+    .new-badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--gold); color: #fff; font-size: 12px; letter-spacing: .08em; vertical-align: middle; }
+    #toWinter:not(.seen) { animation: bob 2s ease-in-out infinite; }
+    .wcard h2 { font-size: 38px; }
+    .wcard .muted { margin: 4px auto 14px; }
+
+    /* gift */
+    .gift { position: relative; width: 180px; height: 200px; border: 0; background: none; cursor: pointer; margin-top: 20px; }
+    .gift:not(.open) { animation: wiggle 2.4s ease-in-out infinite; }
+    .gift-box { position: absolute; left: 20px; right: 20px; bottom: 0; height: 110px; border-radius: 12px; background: linear-gradient(#f0628d, #c93a68); box-shadow: var(--shadow); }
+    .gift-lid { position: absolute; left: 10px; right: 10px; bottom: 104px; height: 38px; border-radius: 10px; background: linear-gradient(#ff8fb4, #e0517f); z-index: 2;
+      transition: transform .8s cubic-bezier(.5, -0.2, .3, 1.4), opacity .6s ease .3s; }
+    .gift-box::before, .gift-lid::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 22px; margin-left: -11px; background: #ffe7a3; }
+    .gift-bow { position: absolute; left: 50%; top: -36px; margin-left: -22px; font-size: 40px; line-height: 1; }
+    .gift.open .gift-lid { transform: translateY(-90px) rotate(-14deg); opacity: 0; }
+    .gift-pop { position: absolute; left: 50%; bottom: 50px; margin-left: -34px; font-size: 64px; line-height: 1; opacity: 0; z-index: 1;
+      transform: translateY(20px) scale(.5); transition: transform .9s ease .4s, opacity .6s ease .4s; }
+    .gift.open .gift-pop { opacity: 1; transform: translateY(-70px) scale(1.15); }
+
+    /* pexeso */
+    .memory { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(100%, 360px); }
+    .mem { aspect-ratio: 3 / 4; perspective: 600px; border: 0; background: none; cursor: pointer; padding: 0; }
+    .mem-inner { position: relative; width: 100%; height: 100%; transition: transform .45s ease; transform-style: preserve-3d; }
+    .mem.up .mem-inner, .mem.matched .mem-inner { transform: rotateY(180deg); }
+    .mem-face { position: absolute; inset: 0; border-radius: 14px; display: grid; place-items: center;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 4px 12px rgba(201, 58, 104, .15); }
+    .mem-cover { background: linear-gradient(135deg, #ffc2d4, #ff9dba); font-size: 22px; }
+    .mem-front { background: #fff; transform: rotateY(180deg); font-size: 32px; }
+    .mem.matched .mem-front { box-shadow: 0 0 0 3px var(--gold); }
+    #memMsg { min-height: 1.6em; font-weight: 800; color: var(--rose-dark); }
+
+    /* advent calendar */
+    .advent { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .door { position: relative; aspect-ratio: 1; border: 0; border-radius: 14px; cursor: pointer; font: 800 20px "Nunito", sans-serif; color: #fff;
+      background: linear-gradient(135deg, #f0628d, #c93a68); box-shadow: 0 4px 12px rgba(201, 58, 104, .25); transition: transform .2s ease; }
+    .door:nth-child(3n+2) { background: linear-gradient(135deg, #5cc98a, #2e9e62); }
+    .door:nth-child(3n) { background: linear-gradient(135deg, #e8b54a, #c48a1c); }
+    .door:active { transform: scale(.94); }
+    .door.locked { opacity: .4; }
+    .door.opened { background: #fff; color: var(--rose-dark); font-size: 26px; }
+    .door.opened small { position: absolute; left: 0; right: 0; bottom: 3px; font-size: 11px; color: var(--ink-soft); }
+    .door.today:not(.opened) { animation: bob 1.8s ease-in-out infinite; }
+    .door.special::after { content: "💗"; position: absolute; top: -7px; right: -5px; font-size: 16px; }
+    #adventCount { font-weight: 800; color: var(--rose-dark); }
+
+    /* christmas tree */
+    .tree { display: block; width: min(100%, 260px); height: auto; margin: 0 auto; cursor: pointer; touch-action: manipulation; overflow: visible; }
+    .tree .orn { font-size: 15px; transform-box: fill-box; transform-origin: center; animation: pop .45s ease; }
+    .tree .top-star { font-size: 34px; transform-box: fill-box; transform-origin: center; animation: pop .7s ease; filter: drop-shadow(0 0 4px #ffe7a3); }
+    #treeHint { margin: 6px auto 10px; }
+    .link-btn { font: 600 13px "Nunito", sans-serif; color: var(--rose-dark); background: none; border: 0; cursor: pointer; text-decoration: underline; margin-top: 10px; }
+
+    /* snow globe */
+    .globe-wrap { position: relative; width: 220px; margin: 0 auto; }
+    .globe { position: relative; width: 220px; height: 220px; border-radius: 50%; overflow: hidden; border: 0; cursor: pointer; padding: 0;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e6f0ff 35%, #c9d8f5 100%); box-shadow: inset 0 -12px 30px rgba(90, 110, 170, .25), var(--shadow); }
+    .globe.shaking { animation: shake .5s ease; }
+    .globe-scene { position: absolute; left: 0; right: 0; bottom: 18px; font-size: 40px; line-height: 1; }
+    .globe-names { position: absolute; left: 0; right: 0; top: 64px; font-family: "Dancing Script", cursive; font-size: 32px; color: var(--rose-dark); }
+    .gflake { position: absolute; top: 0; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(120, 140, 200, .6);
+      transform: translateY(200px); opacity: .9; }
+    .gflake.fall { animation: globeFall var(--dur) ease-out var(--delay) both; }
+    @keyframes globeFall { 0% { transform: translate(0, -10px); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--drift), 200px); opacity: .9; } }
+    .globe-base { width: 150px; height: 34px; margin: -10px auto 0; border-radius: 10px 10px 16px 16px; background: linear-gradient(#c93a68, #8f2348); position: relative; z-index: -1; }
+    #globeLine { min-height: 3em; margin: 12px auto 0; font-weight: 700; color: var(--rose-dark); }
+
+    /* jar of notes */
+    .jar { position: relative; border: 0; background: none; cursor: pointer; font-size: 84px; line-height: 1; padding: 0; animation: bob 2.8s ease-in-out infinite; }
+    .jar-hearts { position: absolute; left: 0; right: 0; bottom: 18px; font-size: 18px; }
+    .jar:active { transform: scale(.94); }
+    .note { margin: 14px auto 0; max-width: 300px; background: #fffdf6; border: 1px solid #ecd9c4; border-radius: 6px; padding: 18px 16px;
+      font-family: "Dancing Script", cursive; font-size: 26px; line-height: 1.25; color: var(--ink); box-shadow: 0 6px 18px rgba(201, 58, 104, .15); }
+    .note.pop { animation: notePop .6s ease both; }
+    @keyframes notePop { 0% { opacity: 0; transform: translateY(-40px) rotate(-8deg) scale(.6); } 100% { opacity: 1; transform: rotate(-1.5deg); } }
+
+    /* promises */
+    .promises { text-align: left; padding-left: 26px; margin: 4px 0 14px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; line-height: 1.45; }
+    .promises li { animation: fadeIn .7s ease both; }
+    .promises li::marker { color: var(--rose-dark); font-weight: 800; }
+
+    /* if I were with you (night) */
+    #s-dream { gap: 22px; }
+    #s-dream .reveal-line { color: #e9defa; font-size: 21px; margin: 0 auto 18px; }
+    #s-dream .reveal-line.big { color: #ffd6e6; font-size: clamp(36px, 10vw, 52px); }
+
+    /* hidden hearts hunt */
+    .hunt-line { font: 700 15px "Nunito", sans-serif; color: var(--rose-dark); background: rgba(255, 255, 255, .7); border: 2px dashed var(--pink-3);
+      border-radius: 99px; padding: 8px 16px; cursor: default; max-width: 340px; }
+    .hunt-line.done { cursor: pointer; border-style: solid; border-color: var(--rose); animation: bob 2s ease-in-out infinite; }
+    .hidden-heart { border: 0; background: none; padding: 4px; cursor: pointer; font-size: 16px; line-height: 1; opacity: .75; vertical-align: middle; }
+    .hidden-heart.found { opacity: 1; animation: pop .5s ease; }
+    .hidden-heart.on-base { position: absolute; left: 50%; bottom: 2px; margin-left: -14px; font-size: 15px; }
+    text.hidden-heart { cursor: pointer; transform-box: fill-box; transform-origin: center; }
+    #s-iloveyou { gap: 22px; }
+    #s-iloveyou .reveal-line { color: #e9defa; font-size: 22px; margin: 0 auto 16px; }
+    #s-iloveyou .reveal-line.big { color: #ffd6e6; font-size: clamp(54px, 15vw, 80px); }
+
+    /* mistletoe */
+    .mistletoe { position: absolute; top: 0; left: 18px; z-index: 2; border: 0; background: none; cursor: pointer; font-size: 34px; line-height: 1;
+      padding: 40px 6px 6px; transform-origin: top center; animation: swing 3.5s ease-in-out infinite; }
+    .mistletoe::before { content: ""; position: absolute; top: 0; left: 50%; width: 2px; height: 42px; margin-left: -1px; background: #c48a1c; }
+    @keyframes swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+
+    /* open-when letters */
+    .openwhen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ow { background: #fff; border: 2px dashed var(--pink-3); border-radius: 16px; padding: 12px 8px; font: 700 15px "Nunito", sans-serif; color: var(--ink); cursor: pointer; line-height: 1.3; }
+    .ow span { display: block; font-size: 30px; margin-bottom: 4px; }
+    .ow.read { border-style: solid; border-color: var(--rose); }
+
+    /* wish to Ježíšek */
+    .wish textarea { width: 100%; min-height: 110px; font: 600 17px "Nunito", sans-serif; color: var(--ink); background: #fff; resize: vertical;
+      border: 2px solid var(--pink-3); border-radius: 16px; padding: 12px; outline: none; margin-bottom: 12px; }
+    .wish textarea:focus { border-color: var(--rose); }
+    .wish-fly { position: fixed; left: 50%; top: 50%; margin: -30px 0 0 -30px; font-size: 54px; line-height: 1; z-index: 12; pointer-events: none; animation: wishFly 2.2s ease-in forwards; }
+    @keyframes wishFly { 0% { transform: scale(1); opacity: 1; } 100% { transform: translate(30px, -70vh) scale(.3) rotate(20deg); opacity: 0; } }
+
+    /* pop-up card (advent doors, letters) */
+    .modal { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; padding: 20px; background: rgba(90, 42, 58, .45);
+      opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
+    .modal.show { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .35s ease; }
+    .modal .card { transform: scale(.9); transition: transform .35s ease; max-height: 85dvh; overflow: auto; text-align: center; background: #fff; }
+    .modal.show .card { transform: none; }
+    .modal .card.coupon-mode { border: 3px dashed var(--rose); }
+    .modal-emoji { font-size: 60px; line-height: 1.2; }
+    .modal h3 { font-family: "Dancing Script", cursive; font-size: 36px; color: var(--rose-dark); margin: 4px 0 10px; }
+    .modal p { margin: 0 auto 18px; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       .letter > *, .reveal-line, .scan-row, .scan-result, .star-name { opacity: 1 !important; }
@@ -541,6 +668,7 @@
     <!-- final -->
     <section class="scene" id="s-final">
       <h1 id="finalTitle">Je to oficiální 💍</h1>
+      <button class="btn" type="button" id="toWinter">Zimní kapitola 🎄<span class="new-badge" id="newBadge">NOVÉ</span></button>
       <div class="card">
         <p><b>Smlouva podepsána ✅</b></p>
         <img id="finalSign" alt="Podpis Timi" class="hidden">
@@ -573,7 +701,151 @@
       <p class="muted">P.S. Jsou tu schovaný tajemství. 👀</p>
       <button class="btn ghost small" type="button" id="replayBtn">Projít to celé znovu 🔁</button>
     </section>
+
+    <!-- ===== winter chapter ===== -->
+    <!-- gift -->
+    <section class="scene" id="s-new">
+      <p class="muted">Počkej… 👀</p>
+      <h1>Myslela sis, že to bylo všechno? 😏</h1>
+      <p>Prý jsi z toho minule byla úplně mimo. 🙈 Tak jsem si řekl, že nemůžu přestat.</p>
+      <button class="gift" id="gift" type="button" aria-label="Otevřít dárek">
+        <span class="gift-pop" aria-hidden="true">💌</span>
+        <div class="gift-lid"><span class="gift-bow" aria-hidden="true">🎀</span></div>
+        <div class="gift-box"></div>
+      </button>
+      <p class="muted" id="giftHint">Klepni na dárek 🎁</p>
+    </section>
+
+    <!-- second letter -->
+    <section class="scene" id="s-letter2">
+      <div class="card letter">
+        <p class="greet" style="animation-delay:.2s">Timi,</p>
+        <p style="animation-delay:.9s">když jsem slyšel, jak moc se ti to minule líbilo, měl jsem z toho asi větší radost než ty. (Jo, to jde.) 🙈</p>
+        <p style="animation-delay:1.8s">Je prosinec, venku je zima a tma už v pět. A stejně je mi celej den teplo, protože mi píšeš ty. ❄️</p>
+        <p style="animation-delay:2.7s">Tak jsem ti udělal zimní kapitolu. Je tu adventní kalendář, který se otevírá každý den až do Vánoc, takže se sem budeš muset vracet. 😏 To byl plán od začátku.</p>
+        <p style="animation-delay:3.6s">Ale nejdřív malá hra.</p>
+        <p class="sign" style="animation-delay:4.4s">Tvůj Fíla</p>
+      </div>
+      <button class="btn" type="button" data-next="s-memory">Hrát 🃏</button>
+    </section>
+
+    <!-- pexeso -->
+    <section class="scene" id="s-memory">
+      <h2>Pexeso 🃏</h2>
+      <p class="muted">Najdi všechny páry. Já už jsem svůj našel. 😌 &nbsp;<b id="memMoves">Tahy: 0</b></p>
+      <div class="memory" id="memory"></div>
+      <div id="memMsg" role="status" aria-live="polite"></div>
+      <button class="btn hidden" type="button" id="memNext">Dál 🎄</button>
+    </section>
+
+    <!-- winter hub -->
+    <section class="scene" id="s-winter">
+      <button class="mistletoe" type="button" id="mistletoe" aria-label="Jmelí">🌿</button>
+      <h1>Zimní kapitola 🎄</h1>
+      <p class="muted" id="winterLine"></p>
+      <button class="hunt-line" type="button" id="huntLine"></button>
+
+      <div class="card wcard">
+        <h2>Adventní kalendář</h2>
+        <p class="muted">Každý den jedno okýnko. Až do Vánoc.<br>Otevřeno: <span id="adventCount"></span></p>
+        <div class="advent" id="advent"></div>
+      </div>
+
+      <div class="card wcard">
+        <h2>Sklenice vzkazů 🫙</h2>
+        <p class="muted">Vytáhni si lísteček. Kdykoliv. Hlavně když ti bude smutno.</p>
+        <button class="jar" type="button" id="jar" aria-label="Vytáhnout lísteček">🫙<span class="jar-hearts" aria-hidden="true">💗💌💗</span></button>
+        <div class="note hidden" id="note" role="status" aria-live="polite"></div>
+        <p class="muted" id="jarCount" style="margin-top:10px"></p>
+      </div>
+
+      <div class="card wcard">
+        <h2>Kdybych teď byl u tebe… 🤍</h2>
+        <p class="muted">Najdi si chvilku, kdy budeš sama. Ideálně večer.</p>
+        <button class="btn" type="button" data-next="s-dream">Číst 🌙</button>
+      </div>
+
+      <div class="card wcard">
+        <h2>Náš stromeček 🎄</h2>
+        <p class="muted" id="treeHint"></p>
+        <svg class="tree" id="tree" viewBox="0 0 200 240" role="img" aria-label="Vánoční stromeček, klepni pro ozdobu">
+          <polygon points="100,105 182,200 18,200" fill="#2e9e62"/>
+          <polygon points="100,60 166,148 34,148" fill="#3bb072"/>
+          <polygon points="100,22 150,95 50,95" fill="#4cc283"/>
+          <rect x="88" y="200" width="24" height="28" rx="4" fill="#9a6a3a"/>
+          <g id="ornaments"></g>
+          <text class="hidden-heart" data-h="1" x="100" y="215" text-anchor="middle" dominant-baseline="central" font-size="11" role="button" tabindex="0" aria-label="Srdíčko">🤍</text>
+        </svg>
+        <button class="btn hidden" type="button" id="starBtn">Nasadit hvězdu ⭐</button>
+        <button class="link-btn hidden" type="button" id="treeReset">ozdobit znovu</button>
+      </div>
+
+      <div class="card wcard">
+        <h2>Sněhová koule ❄️</h2>
+        <p class="muted">Klepni na ni a zatřes. 🙃</p>
+        <div class="globe-wrap">
+          <button class="globe" type="button" id="globe" aria-label="Zatřást sněhovou koulí">
+            <span class="globe-names" aria-hidden="true">Timi ❤️ Fíla</span>
+            <span class="globe-scene" aria-hidden="true">🌲🏠🌲</span>
+          </button>
+          <div class="globe-base" aria-hidden="true"></div>
+          <button class="hidden-heart on-base" type="button" data-h="0" aria-label="Srdíčko">🤍</button>
+        </div>
+        <p id="globeLine" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="card wcard">
+        <h2>Otevři, když… 💌</h2>
+        <p class="muted">Dopisy na horší (i lepší) chvíle.</p>
+        <div class="openwhen" id="openWhen"></div>
+      </div>
+
+      <div class="card wcard">
+        <h2>Co ti slibuju 🤍</h2>
+        <ol class="promises" id="promises"></ol>
+        <button class="btn ghost small" type="button" id="promiseBtn">Další slib 🤞</button>
+      </div>
+
+      <div class="card wcard wish">
+        <h2>Přání Ježíškovi 🎅</h2>
+        <p class="muted">Napiš, co by sis přála. Od Ježíška… nebo ode mě. 😏</p>
+        <textarea id="wishText" maxlength="220" placeholder="Milý Ježíšku…" aria-label="Tvoje přání"></textarea>
+        <button class="btn" type="button" id="wishBtn">Poslat ✉️</button>
+        <div class="hidden" id="wishDone" role="status" aria-live="polite">
+          <p style="margin:14px auto 10px;font-weight:800;color:var(--rose-dark)">Doručeno! 🎅 Ježíšek ho tajně přeposlal Fílovi.</p>
+          <button class="btn ghost small" type="button" id="wishShare">Pošli to Fílovi 📩</button>
+        </div>
+      </div>
+
+      <p class="script" style="font-size:38px;color:var(--rose-dark)">Tvůj Fíla <button class="hidden-heart" type="button" data-h="2" aria-label="Srdíčko">🤍</button></p>
+      <button class="btn ghost small" type="button" id="winterReplay">Projít zimní kapitolu znovu 🔁</button>
+    </section>
+
+    <!-- hidden: found all three white hearts -->
+    <section class="scene" id="s-iloveyou">
+      <div id="loveLines"></div>
+      <div class="answers hidden" id="loveAnswers">
+        <button class="btn" type="button" id="loveToo">Já tebe taky ❤️</button>
+        <button class="btn ghost" type="button" id="loveBack">Zpátky 🎄</button>
+      </div>
+    </section>
+
+    <!-- if I were with you -->
+    <section class="scene" id="s-dream">
+      <div id="dreamLines"></div>
+      <button class="btn hidden" type="button" id="dreamBack">Zpátky 🎄</button>
+    </section>
   </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="card" id="modalCard">
+      <div class="modal-emoji" id="modalEmoji" aria-hidden="true"></div>
+      <h3 id="modalTitle"></h3>
+      <p id="modalText"></p>
+      <button class="btn ghost small hidden" type="button" id="modalPlay" style="margin:0 6px 10px">Pusť ji 🎧</button>
+      <button class="btn small" type="button" id="modalClose">Zavřít 💗</button>
+    </div>
+  </div>
 
   <button class="music-btn hidden" type="button" id="musicBtn" aria-label="Vypnout hudbu">🔊</button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -667,16 +939,126 @@
       ["Přání 😏", "😏 Jedno přání, který nesmím odmítnout"],
     ];
     const SECRET = "🤫 Tajná zpráva: tohle celý jsem stavěl jen kvůli tobě. Trvalo to dlouho. Stálo to za to. ❤️";
+
+    /* --- winter chapter texts --- */
+    const ADVENT_YEAR = 2026;
+    // one per day, 1.–24. 12.: [emoji, text, optional "coupon" (coupon look) or "song:<track id>" (play button)]
+    const ADVENT = [
+      ["❄️", "První okýnko! Ode dneška se sem budeš vracet každý den až do Vánoc. Jo, přesně tohle byl můj plán. 😏"],
+      ["🍫", "KUPÓN na jednu čokoládu od Fíly. Splatné při prvním setkání.", "coupon"],
+      ["🎧", "Dneska večer si pusť Sunset od The Midnight a mysli na mě.", "song:sunset"],
+      ["📱", "Fakt: od té doby, co si píšeme, kontroluju mobil asi 400× denně. Kvůli tobě."],
+      ["🤗", "KUPÓN na objetí zezadu, když to nebudeš čekat.", "coupon"],
+      ["🎅", "Dneska je Mikuláš. Byla jsi hodná? …Ne, nebyla. 😏 Ale nadílku dostaneš stejně. 🍬"],
+      ["📸", "Úkol na dnes: pošli mi fotku, kde se usmíváš. Bez výmluv."],
+      ["🌙", "Až dneska půjdeš spát, napiš mi dobrou noc. Já tobě taky. Platí to i zítra. A pozítří. A…"],
+      ["🍪", "KUPÓN na společný pečení cukroví. Ty pečeš, já jím. Spravedlivý. 😌", "coupon"],
+      ["🧣", "Venku je zima, tak se teple obleč. To je rozkaz. (A vyfoť to, ať vím, že posloucháš.)"],
+      ["✨", "Tři věci, co na tobě zbožňuju: tvůj smích, jak se umíš nadchnout pro blbosti a jak jsi drzá, když se ve skutečnosti stydíš. 🙈"],
+      ["☕", "KUPÓN na rande s horkou čokoládou. Kam, vybíráš ty.", "coupon"],
+      ["🎶", "Dneska ti zazpívám. …Dělám si srandu. Zatím. 😬 (Viz kolo štěstí.)"],
+      ["✈️", "Otázka na dnes: kam bys jela, kdybychom mohli úplně kamkoliv? Napiš mi. Plánuju."],
+      ["🐰", "Ukolébavka v playlistu je pořád trochu strašidelná. Ale neboj, já tě ochráním."],
+      ["💋", "KUPÓN na pusu navíc. Kdykoliv. Bez vysvětlování.", "coupon"],
+      ["📈", "Mám tě rád každý den o kousek víc. To není romantika, to je matematika."],
+      ["🍿", "KUPÓN na filmovej večer. Ty vybereš film, já deku.", "coupon"],
+      ["🕯️", "Zítra je to přesně měsíc. Nezapomeň zítra otevřít okýnko. 👀"],
+      ["💗", "MĚSÍC! 🎉 Přesně před měsícem jsme si začali psát. A napsala jsi první ty. 🙈 Díky. Byla to nejlepší zpráva, co jsem kdy dostal."],
+      ["❄️", "Dneska je nejkratší den v roce. S tebou mi ale žádnej den nepřijde krátkej ani dlouhej. Prostě dobrej."],
+      ["🎁", "Úkol: napiš přání Ježíškovi (je tady dole). Kdo ví, třeba ho někdo splní. 😏"],
+      ["🎄", "Zítra jsou Vánoce. Jestli budeš u stolu myslet na někoho, kdo tě má rád… to budu já. 🙈"],
+      ["🎄", "Veselé Vánoce, Timi! Tohle je poslední okýnko. Letos jsem dostal nejlepší dárek dřív, než přišel Ježíšek: tebe. 💗 Příští Vánoce ti to řeknu naživo."],
+    ];
+    const SPECIAL_DAYS = [20, 24];
+    // "Otevři, když…": [emoji, button label, text]
+    const OPEN_WHEN = [
+      ["🥺", "ti je smutno", "Hej. Ať se stalo cokoliv, nejsi na to sama. Napiš mi, i kdyby to bylo jen „je mi blbě“. Nemusíš nic vysvětlovat. Jsem tu. 🤍"],
+      ["🌙", "nemůžeš usnout", "Zavři oči. Představ si, že ležíš vedle mě a já ti hraju s vlasama. Dýchej pomalu. …Ještě jednou. Dobrou noc, Timi. 🌙"],
+      ["💭", "ti chybím", "Ty mně taky. Určitě víc. A jednou tu nebudou žádný zprávy, jen my dva a to objetí z kupónu. Do tý doby: napiš mi. Hned. 😌"],
+      ["😤", "jsi na mě naštvaná", "Promiň. Ať jsem udělal cokoliv, byl jsem blbec. 🙈 Tady máš pusu na usmířenou 💋 a slib, že to napravím. Platí?"],
+      ["😴", "se nudíš", "Nuda? Tak mi napiš jen „bum“. Nic víc. A uvidíš, co se stane. 😏"],
+      ["🎉", "máš skvělej den", "Jupí! Řekni mi všechno. Fakt všechno. Mám radost, když máš radost ty. 🎉"],
+    ];
+    const MEMORY = ["💋", "🤗", "🌙", "🎄", "💍", "🐰"];
+    // christmas tree: ornaments cycle in this order; the star is offered after TREE_GOAL of them
+    const ORNAMENTS = ["🔴", "🟡", "🔵", "🎀", "🍬", "🔔", "🟣", "❄️", "🍭", "💗"];
+    const TREE_GOAL = 10;
+    const TREE_DONE = ["🎄", "Náš stromeček", "Je krásnej. Skoro tak jako ty. 😌 Až budeme mít jednou vlastní, budeme ho zdobit spolu. Ty ozdoby, já… dohled. 😏"];
+    // snow globe: one line per shake
+    const GLOBE = [
+      "Kdyby byla zima tak hezká jako ty, nikdo by si nestěžoval. ❄️",
+      "V týhle kouli jsme jen my dva. Nikdo jinej. Dobrej plán. 🏠",
+      "Třeseš se zimou? Tak to potřebuješ objetí. Kupón máš. 🤗",
+      "Sníh se pomalu usadí. Já se z tebe nevzpamatuju nikdy. 🙈",
+      "Až se uvidíme, půjdeme se koulovat. Prohraješ. 😏",
+      "Teplý ponožky, deka, čaj a ty. Víc nepotřebuju. ☕",
+      "Každá vločka je jiná. Ty jsi ta nejhezčí. Fakt jsem je počítal. ❄️",
+      "Zatřes ještě jednou. Chci vidět, jak se usmíváš. 😌",
+    ];
+    // jar of notes: one per tap, unread ones first
+    const NOTES = [
+      "Jsi první, na koho myslím ráno, a poslední, na koho myslím večer.",
+      "Nevěřil jsem, že mi může tak chybět někdo, koho jsem ještě neviděl naživo.",
+      "Když se ti něco nepovede, pro mě jsi pořád ta nejlepší.",
+      "Děkuju, že máš trpělivost, i když jsem občas blbec.",
+      "Tvoje „dobrou noc“ je nejhezčí část mýho dne.",
+      "Nemusíš bejt pořád v pohodě. U mě můžeš bejt jakákoliv.",
+      "Jsem na tebe pyšnej. Víc, než si myslíš.",
+      "Když mi píšeš, zapomenu na všechno ostatní.",
+      "Chci tě znát i za rok. A za deset.",
+      "Jsi důvod, proč se těším na zítřek.",
+      "Miluju, jak se směješ vlastním vtipům.",
+      "I ve dnech, kdy si nevěříš, já ti věřím za dva.",
+      "Jsi hezčí, než si myslíš. A to si myslím hodně.",
+      "Nejlepší věc, co se mi letos stala? Ty. Ani nebylo těžký vybrat.",
+      "Kdybych si mohl vybrat kohokoliv na světě, vybral bych zase tebe.",
+      "Díky tobě vím, jaký to je, když se na někoho opravdu těšíš.",
+      "Chci bejt ten, komu napíšeš jako prvnímu. Když se stane něco dobrýho. I špatnýho.",
+      "Nic bych na tobě neměnil. Ani tu drzost.",
+      "Když jsi smutná, je mi to líto víc, než ti dokážu napsat.",
+      "Mám tě rád. Napořád, ne jen do Vánoc. 🤍",
+    ];
+    // "Kdybych teď byl u tebe…": lines appear one by one; the last one is big
+    const DREAM = [
+      "Kdybych teď byl u tebe…",
+      "…zalezli bychom pod deku. Ty bys samozřejmě ukradla větší půlku. 😌",
+      "Pustili bychom si film. Ale stejně bychom ho nesledovali.",
+      "Venku by padal sníh a ty bys mi strčila studený ruce pod mikinu. A já bych neřekl ani slovo.",
+      "Opřela by sis hlavu o moje rameno a já bych ti hrál s vlasama, dokud neusneš.",
+      "A já bych se jen díval a nemohl uvěřit, že jsi fakt moje.",
+      "Jednou to tak bude. Slibuju. 🤍",
+    ];
+    const PROMISES = [
+      "Že tě budu poslouchat. I když budeš mluvit o něčem, čemu vůbec nerozumím.",
+      "Že ti budu psát dobrou noc. Každej večer.",
+      "Že tě nikdy nenechám jít spát naštvanou.",
+      "Že tě budu rozesmívat, když budeš smutná. I blbejma vtipama.",
+      "Že budu na tvý straně. Vždycky.",
+      "Že nebudu nic hrát. U mě víš, na čem jsi.",
+      "Že tě jednou obejmu tak, že na všechny ty zprávy zapomeneš a zůstane jen to objetí.",
+    ];
+    // hidden: 3 white hearts (snow globe stand, tree trunk, Fíla's signature) open this
+    const LOVE = [
+      "Timi…",
+      "Minule jsem ti napsal, že se do tebe zamilovávám.",
+      "Tak to už neplatí. 🙈",
+      "Protože už to dávno není „zamilovávám“.",
+      "Miluju tě. ❤️",
+      "Fakt. Dlouho jsem přemejšlel, jak ti to říct. Tak jsem to schoval sem, ať si to najdeš sama.",
+    ];
+    const MISTLETOE = ["💋", "Pod jmelím", "Pravidlo je pravidlo: kdo stojí pod jmelím, musí dostat pusu. Takže… dlužím ti jednu. Teda, deset. 😏 KUPÓN platí naživo."];
     /* ===================================== */
 
     /* --- background hearts --- */
     const sky = $("sky");
     const HEARTS = ["💗", "💕", "🤍", "💖", "🌸"];
+    const SNOW = ["❄️", "❄️", "❄️", "🤍", "💗"];
     function spawnHeart() {
       if (reduce || document.hidden || sky.childElementCount > 18 || document.body.classList.contains("is-night")) return;
       const h = document.createElement("span");
       h.className = "float-heart";
-      h.textContent = HEARTS[Math.random() * HEARTS.length | 0];
+      const set = document.body.classList.contains("is-winter") ? SNOW : HEARTS;
+      h.textContent = set[Math.random() * set.length | 0];
       h.style.left = Math.random() * 100 + "vw";
       h.style.fontSize = 14 + Math.random() * 18 + "px";
       h.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
@@ -704,7 +1086,8 @@
     function go(id) {
       const next = $(id);
       current.classList.add("leaving");
-      document.body.classList.toggle("is-night", id === "s-stars");
+      document.body.classList.toggle("is-night", ["s-stars", "s-dream", "s-iloveyou"].includes(id));
+      document.body.classList.toggle("is-winter", ["s-new", "s-letter2", "s-memory", "s-winter"].includes(id));
       setTimeout(() => {
         current.classList.remove("active", "leaving");
         next.classList.add("active");
@@ -903,10 +1286,12 @@
         $("lockMsg").textContent = "Věděl jsem, že to budeš ty 💗";
         input.blur();
         startMusic();
-        const replay = new URLSearchParams(location.search).has("znovu");
+        const params = new URLSearchParams(location.search);
         setTimeout(() => {
-          if (store.get("timi-done") && !replay) showFinal(true);
-          else go("s-scan");
+          // part 1 is hidden now: only ?znovu still opens it
+          if (params.has("znovu")) go("s-scan");
+          else if (params.has("zima") || !store.get("timi-ch2")) go("s-new");
+          else showWinter();
         }, 700);
         return;
       }
@@ -1344,18 +1729,20 @@
       const blob = await new Promise((r) => c.toBlob(r, "image/png"));
       if (blob) shareFile = new File([blob], "smlouva-timi.png", { type: "image/png" });
     }
-    $("shareBtn").addEventListener("click", async () => {
-      if (!shareFile) { toast("Chvilku, připravuju obrázek… ✨"); await buildShareImage(); }
-      if (!shareFile) return;
-      if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
-        try { await navigator.share({ files: [shareFile], title: "Smlouva podepsána ✅" }); return; }
+    async function shareFileOrSave(file, title) {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title }); return; }
         catch (err) { if (err.name === "AbortError") return; }
       }
       // no share menu (e.g. computer): save the image instead
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(shareFile); a.download = shareFile.name;
+      a.href = URL.createObjectURL(file); a.download = file.name;
       document.body.appendChild(a); a.click(); a.remove();
       toast("Obrázek uložen 📥 Pošli ho Fílovi na Instagram 😌");
+    }
+    $("shareBtn").addEventListener("click", async () => {
+      if (!shareFile) { toast("Chvilku, připravuju obrázek… ✨"); await buildShareImage(); }
+      if (shareFile) shareFileOrSave(shareFile, "Smlouva podepsána ✅");
     });
 
     /* --- easter eggs --- */
@@ -1381,6 +1768,429 @@
       if (++signTaps === 5) { bubble(SECRET); burst(30, ["🤫", "❤️", "💗"]); signTaps = 0; }
     });
     $("replayBtn").addEventListener("click", () => { location.href = location.pathname + "?znovu"; });
+
+    /* ===== winter chapter ===== */
+    // what day is it? On localhost, ?den=N pretends it is N. 12. (for testing the calendar)
+    function now() {
+      const fake = Number(new URLSearchParams(location.search).get("den"));
+      const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+      return local && fake >= 1 && fake <= 31 ? new Date(ADVENT_YEAR, 11, fake, 12) : new Date();
+    }
+    const dayStart = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+    const daysUntil = (date) => Math.round((dayStart(date) - dayStart(now())) / 864e5);
+
+    // pop-up card
+    let modalSong = null;
+    function openModal(emoji, title, text, kind = "") {
+      $("modalEmoji").textContent = emoji;
+      $("modalTitle").textContent = title;
+      $("modalText").textContent = text;
+      $("modalCard").classList.toggle("coupon-mode", kind === "coupon");
+      modalSong = kind.startsWith("song:") ? kind.slice(5) : null;
+      $("modalPlay").classList.toggle("hidden", !modalSong);
+      $("modal").classList.add("show");
+      $("modalClose").focus();
+    }
+    const closeModal = () => $("modal").classList.remove("show");
+    $("modalClose").addEventListener("click", closeModal);
+    $("modalPlay").addEventListener("click", () => {
+      if (player.current?.id !== modalSong || player.muted) player.tap(modalSong);
+      const t = TRACKS.find((x) => x.id === modalSong);
+      if (t) toast(`🎵 ${t.artist} – ${t.title}`);
+    });
+    $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+    // final screen -> winter chapter
+    function syncWinterBtn() {
+      const seen = !!store.get("timi-ch2");
+      $("newBadge").classList.toggle("hidden", seen);
+      $("toWinter").classList.toggle("seen", seen);
+    }
+    syncWinterBtn();
+    $("toWinter").addEventListener("click", () => (store.get("timi-ch2") ? showWinter() : go("s-new")));
+    $("winterReplay").addEventListener("click", () => { location.href = location.pathname + "?zima"; });
+
+    // gift
+    $("gift").addEventListener("click", function () {
+      if (this.classList.contains("open")) return;
+      this.classList.add("open");
+      $("giftHint").textContent = "Pro tebe 💌";
+      burst(20, ["❄️", "💗", "✨", "🎁"]);
+      setTimeout(() => go("s-letter2"), reduce ? 300 : 2000);
+    });
+
+    // pexeso
+    let memFirst = null, memLock = false, memMoves = 0, memPairs = 0;
+    function buildMemory() {
+      const deck = [...MEMORY, ...MEMORY];
+      for (let i = deck.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [deck[i], deck[j]] = [deck[j], deck[i]]; }
+      const grid = $("memory");
+      grid.innerHTML = "";
+      deck.forEach((e, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "mem"; b.dataset.e = e;
+        b.setAttribute("aria-label", `Kartička ${i + 1}`);
+        b.innerHTML = `<div class="mem-inner"><div class="mem-face mem-cover">❄️</div><div class="mem-face mem-front">${e}</div></div>`;
+        b.addEventListener("click", () => flipMem(b));
+        grid.appendChild(b);
+      });
+    }
+    function flipMem(b) {
+      if (memLock || b === memFirst || b.classList.contains("matched")) return;
+      b.classList.add("up");
+      b.setAttribute("aria-label", b.dataset.e);
+      if (!memFirst) { memFirst = b; return; }
+      memMoves++;
+      $("memMoves").textContent = `Tahy: ${memMoves}`;
+      const a = memFirst; memFirst = null;
+      if (a.dataset.e === b.dataset.e) {
+        a.classList.add("matched"); b.classList.add("matched");
+        if (++memPairs === MEMORY.length) memoryWon();
+        return;
+      }
+      memLock = true;
+      setTimeout(() => {
+        [a, b].forEach((x) => { x.classList.remove("up"); x.setAttribute("aria-label", "Kartička"); });
+        memLock = false;
+      }, reduce ? 500 : 900);
+    }
+    function memoryWon() {
+      const praise = memMoves <= 9 ? "To je skoro podezřelý. Podvádíš? 🤨" : memMoves <= 14 ? "Chytrá i krásná. Nefér. 😌" : "Hlavně že to máš. Já bych to dal za 50. 😅";
+      $("memMsg").textContent = `Hotovo za ${memMoves} tahů! ${praise}`;
+      burst(24, ["💗", "❄️", "✨", "🎉"]);
+      setTimeout(() => { $("memNext").classList.remove("hidden"); $("memNext").classList.add("fade-in"); }, 900);
+    }
+    buildMemory();
+    $("memNext").addEventListener("click", () => {
+      showWinter();
+      setTimeout(() => toast("🎄 Vítej v zimní kapitole! Začni okýnkem v kalendáři."), 1200);
+    });
+
+    // hub
+    function showWinter() {
+      store.set("timi-ch2", "1");
+      syncWinterBtn();
+      renderAdvent();
+      renderWinterLine();
+      go("s-winter");
+    }
+    function renderWinterLine() {
+      const xmas = daysUntil(new Date(ADVENT_YEAR, 11, 24));
+      const month = daysUntil(new Date(ADVENT_YEAR, 11, 20));
+      const dny = (n) => (n === 1 ? "den" : n < 5 ? "dny" : "dní");
+      const parts = [];
+      if (month > 0) parts.push(`Měsíc spolu: za ${month} ${dny(month)} 💗`);
+      else if (month === 0) parts.push("Dneska je to přesně měsíc! 💗");
+      if (xmas > 0) parts.push(`Do Vánoc ${xmas >= 2 && xmas <= 4 ? "zbývají" : "zbývá"} ${xmas} ${dny(xmas)} 🎄`);
+      else if (xmas === 0) parts.push("Dneska jsou Vánoce! 🎄");
+      $("winterLine").innerHTML = parts.join("<br>");
+    }
+
+    // advent calendar
+    const openedDoors = () => { try { return JSON.parse(store.get("timi-doors")) || []; } catch { return []; } };
+    function renderAdvent() {
+      const grid = $("advent"), opened = openedDoors(), n = now();
+      const todayNum = n.getFullYear() === ADVENT_YEAR && n.getMonth() === 11 ? n.getDate() : 0;
+      grid.innerHTML = "";
+      ADVENT.forEach(([emoji, text, kind], i) => {
+        const d = i + 1;
+        const open = opened.includes(d);
+        const ready = n >= new Date(ADVENT_YEAR, 11, d);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "door" + (open ? " opened" : "") + (ready ? "" : " locked") + (d === todayNum ? " today" : "") + (SPECIAL_DAYS.includes(d) ? " special" : "");
+        b.innerHTML = open ? `${emoji}<small>${d}.</small>` : String(d);
+        b.setAttribute("aria-label", `${d}. prosince${open ? ", otevřeno" : ready ? "" : ", zatím zamčeno"}`);
+        b.addEventListener("click", () => {
+          if (!ready) { toast(`Ještě ne! 🙈 Tohle okýnko se otevře ${d}. prosince.`); return; }
+          if (!open) {
+            store.set("timi-doors", JSON.stringify([...openedDoors(), d]));
+            renderAdvent();
+            burst(SPECIAL_DAYS.includes(d) ? 40 : 12, ["❄️", "💗", "✨", "🎄"]);
+          }
+          openModal(emoji, `${d}. prosince`, text, kind);
+        });
+        grid.appendChild(b);
+      });
+      const count = opened.length;
+      $("adventCount").textContent = `${count} / ${ADVENT.length}`;
+    }
+
+    // christmas tree
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const TIERS = [[[100, 105], [182, 200], [18, 200]], [[100, 60], [166, 148], [34, 148]], [[100, 22], [150, 95], [50, 95]]];
+    function inTriangle([px, py], [a, b, c]) {
+      const s = (p1, p2, p3) => (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1]);
+      const d1 = s([px, py], a, b), d2 = s([px, py], b, c), d3 = s([px, py], c, a);
+      return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+    }
+    const treeOrns = (() => { try { return JSON.parse(store.get("timi-tree")) || []; } catch { return []; } })();
+    function treeText(x, y, txt, cls) {
+      const t = document.createElementNS(SVG_NS, "text");
+      t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("class", cls);
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("dominant-baseline", "central");
+      t.textContent = txt;
+      $("ornaments").appendChild(t);
+    }
+    function renderTree() {
+      $("ornaments").innerHTML = "";
+      treeOrns.forEach(([x, y, e]) => treeText(x, y, e, "orn"));
+      const star = !!store.get("timi-tree-star");
+      if (star) treeText(100, 18, "⭐", "top-star");
+      const n = treeOrns.length;
+      $("treeHint").textContent = star ? "Hotovo! Je nádhernej. ✨"
+        : n < TREE_GOAL ? `Klepni na stromeček a pověs ozdobu (${n} / ${TREE_GOAL})` : "Ještě něco chybí… 👀";
+      $("starBtn").classList.toggle("hidden", star || n < TREE_GOAL);
+      $("treeReset").classList.toggle("hidden", n === 0);
+    }
+    $("tree").addEventListener("click", (e) => {
+      if (treeOrns.length >= 30) { toast("Víc ozdob se tam nevejde 😅"); return; }
+      const r = $("tree").getBoundingClientRect();
+      const p = [(e.clientX - r.left) * 200 / r.width, (e.clientY - r.top) * 240 / r.height];
+      if (!TIERS.some((t) => inTriangle(p, t))) return;
+      treeOrns.push([Math.round(p[0]), Math.round(p[1]), ORNAMENTS[treeOrns.length % ORNAMENTS.length]]);
+      store.set("timi-tree", JSON.stringify(treeOrns));
+      renderTree();
+    });
+    $("starBtn").addEventListener("click", () => {
+      store.set("timi-tree-star", "1");
+      renderTree();
+      burst(30, ["⭐", "✨", "🎄", "💗"]);
+      setTimeout(() => openModal(...TREE_DONE), reduce ? 0 : 900);
+    });
+    $("treeReset").addEventListener("click", () => {
+      treeOrns.length = 0;
+      store.set("timi-tree", "[]"); store.set("timi-tree-star", "");
+      renderTree();
+    });
+    renderTree();
+
+    // snow globe
+    const globe = $("globe");
+    const flakes = Array.from({ length: 28 }, () => {
+      const f = document.createElement("span");
+      f.className = "gflake";
+      globe.appendChild(f);
+      return f;
+    });
+    let lastGlobe = -1;
+    function shakeGlobe(withLine) {
+      flakes.forEach((f) => {
+        f.classList.remove("fall");
+        f.style.left = 8 + Math.random() * 84 + "%";
+        f.style.setProperty("--drift", (Math.random() * 40 - 20) + "px");
+        f.style.setProperty("--dur", 2.5 + Math.random() * 3 + "s");
+        f.style.setProperty("--delay", Math.random() * .6 + "s");
+      });
+      void globe.offsetWidth;
+      flakes.forEach((f) => f.classList.add("fall"));
+      if (!withLine) return;
+      globe.classList.remove("shaking"); void globe.offsetWidth; globe.classList.add("shaking");
+      let i;
+      do { i = Math.random() * GLOBE.length | 0; } while (i === lastGlobe && GLOBE.length > 1);
+      lastGlobe = i;
+      $("globeLine").textContent = GLOBE[i];
+    }
+    globe.addEventListener("click", () => shakeGlobe(true));
+    $("s-winter").addEventListener("enter", () => shakeGlobe(false));
+
+    // jar of notes
+    const readNotes = (() => { try { return JSON.parse(store.get("timi-notes")) || []; } catch { return []; } })();
+    const jarCount = () => ($("jarCount").textContent = `Přečteno ${readNotes.length} / ${NOTES.length}`);
+    jarCount();
+    let lastNote = -1;
+    $("jar").addEventListener("click", () => {
+      const unread = NOTES.map((_, i) => i).filter((i) => !readNotes.includes(i));
+      const pool = unread.length ? unread : NOTES.map((_, i) => i).filter((i) => i !== lastNote);
+      const i = pool[Math.random() * pool.length | 0];
+      lastNote = i;
+      if (!readNotes.includes(i)) { readNotes.push(i); store.set("timi-notes", JSON.stringify(readNotes)); }
+      const n = $("note");
+      n.textContent = NOTES[i];
+      n.classList.remove("hidden", "pop"); void n.offsetWidth; n.classList.add("pop");
+      jarCount();
+      if (unread.length === 1) { toast("💌 Přečetla jsi všechny. Ale můžeš si je tahat dál."); burst(30); }
+      else burst(5, ["💗", "🤍"]);
+    });
+
+    // "Kdybych teď byl u tebe…"
+    DREAM.forEach((t, i) => {
+      const p = document.createElement("p");
+      p.className = "reveal-line" + (i === DREAM.length - 1 ? " big" : "");
+      p.textContent = t;
+      $("dreamLines").appendChild(p);
+    });
+    let dreamTimers = [];
+    $("s-dream").addEventListener("enter", () => {
+      const lines = [...$("dreamLines").children];
+      dreamTimers.forEach(clearTimeout);
+      lines.forEach((l) => l.classList.remove("show"));
+      $("dreamBack").classList.add("hidden");
+      if (player.current?.id === "lullaby") player.play("sun", true);   // When the Sun Hits, quietly
+      lines.forEach((l, i) => dreamTimers.push(setTimeout(() => l.classList.add("show"), reduce ? 0 : 600 + i * 3200)));
+      dreamTimers.push(setTimeout(() => { $("dreamBack").classList.remove("hidden"); $("dreamBack").classList.add("fade-in"); }, reduce ? 0 : 600 + lines.length * 3200));
+    });
+    $("dreamBack").addEventListener("click", () => { dreamTimers.forEach(clearTimeout); go("s-winter"); });
+
+    // promises
+    let promiseN = Number(store.get("timi-promises")) || 0;
+    function addPromise(text, animate) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      if (!animate) li.style.animation = "none";
+      $("promises").appendChild(li);
+    }
+    PROMISES.slice(0, promiseN).forEach((t) => addPromise(t, false));
+    const syncPromiseBtn = () => {
+      $("promiseBtn").classList.toggle("hidden", promiseN >= PROMISES.length);
+      if (promiseN === 0) $("promiseBtn").textContent = "Ukaž první slib 🤞";
+      else $("promiseBtn").textContent = "Další slib 🤞";
+    };
+    syncPromiseBtn();
+    $("promiseBtn").addEventListener("click", () => {
+      addPromise(PROMISES[promiseN], true);
+      promiseN++; store.set("timi-promises", String(promiseN));
+      syncPromiseBtn();
+      if (promiseN === PROMISES.length) { toast("🤞 A všechny myslím vážně."); burst(20, ["🤍", "💗", "✨"]); }
+    });
+
+    // hidden hearts hunt -> "Miluju tě"
+    const foundHearts = new Set((() => { try { return JSON.parse(store.get("timi-hearts")) || []; } catch { return []; } })());
+    const HEART_COUNT = 3;
+    function syncHunt() {
+      document.querySelectorAll(".hidden-heart").forEach((h) => {
+        const f = foundHearts.has(Number(h.dataset.h));
+        h.classList.toggle("found", f);
+        h.textContent = f ? "💗" : "🤍";
+      });
+      const done = foundHearts.size >= HEART_COUNT;
+      $("huntLine").textContent = done ? "Našla jsi všechny 💗 Přečíst znovu"
+        : `P.S. Jsou tu schovaný ${HEART_COUNT} bílý srdíčka 🤍 Najdi je. (${foundHearts.size} / ${HEART_COUNT})`;
+      $("huntLine").classList.toggle("done", done);
+    }
+    document.querySelectorAll(".hidden-heart").forEach((h) => {
+      const find = (e) => {
+        e.stopPropagation();
+        const i = Number(h.dataset.h);
+        if (foundHearts.has(i)) return;
+        foundHearts.add(i);
+        store.set("timi-hearts", JSON.stringify([...foundHearts]));
+        syncHunt();
+        burst(10, ["🤍", "💗"]);
+        if (foundHearts.size >= HEART_COUNT) setTimeout(() => go("s-iloveyou"), reduce ? 300 : 1400);
+        else toast(`🤍 Srdíčko ${foundHearts.size} / ${HEART_COUNT}! Hledej dál…`);
+      };
+      h.addEventListener("click", find);
+      h.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); find(e); } });
+    });
+    $("huntLine").addEventListener("click", () => { if (foundHearts.size >= HEART_COUNT) go("s-iloveyou"); });
+    syncHunt();
+
+    LOVE.forEach((t, i) => {
+      const p = document.createElement("p");
+      p.className = "reveal-line" + (i === 4 ? " big" : "");
+      p.textContent = t;
+      $("loveLines").appendChild(p);
+    });
+    let loveTimers = [];
+    const LOVE_DELAYS = [600, 2600, 5000, 7000, 9800, 13000];
+    $("s-iloveyou").addEventListener("enter", () => {
+      const lines = [...$("loveLines").children];
+      loveTimers.forEach(clearTimeout); loveTimers = [];
+      lines.forEach((l) => l.classList.remove("show"));
+      $("loveAnswers").classList.add("hidden");
+      lines.forEach((l, i) => loveTimers.push(setTimeout(() => {
+        l.classList.add("show");
+        if (i === 4) burst(50, ["❤️", "💗", "💖", "🤍"]);
+      }, reduce ? 0 : LOVE_DELAYS[i])));
+      loveTimers.push(setTimeout(() => { $("loveAnswers").classList.remove("hidden"); $("loveAnswers").classList.add("fade-in"); }, reduce ? 0 : 15500));
+    });
+    $("loveToo").addEventListener("click", () => {
+      burst(70, ["❤️", "💗", "💖", "💕", "🥰"]);
+      $("loveToo").textContent = "❤️❤️❤️";
+      $("loveToo").disabled = true;
+      setTimeout(() => toast("Tak mi to napiš. Hned teď. 🥺❤️", 5000), 800);
+    });
+    $("loveBack").addEventListener("click", () => { loveTimers.forEach(clearTimeout); go("s-winter"); });
+
+    // mistletoe easter egg
+    $("mistletoe").addEventListener("click", () => {
+      burst(24, ["💋", "🌿", "💗"]);
+      openModal(...MISTLETOE, "coupon");
+    });
+
+    // open-when letters
+    const readLetters = new Set((() => { try { return JSON.parse(store.get("timi-ow")) || []; } catch { return []; } })());
+    OPEN_WHEN.forEach(([emoji, label, text], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ow" + (readLetters.has(i) ? " read" : "");
+      b.innerHTML = `<span aria-hidden="true">${emoji}</span>…když ${label}`;
+      b.addEventListener("click", () => {
+        readLetters.add(i); store.set("timi-ow", JSON.stringify([...readLetters]));
+        b.classList.add("read");
+        openModal(emoji, `Když ${label}…`, text);
+      });
+      $("openWhen").appendChild(b);
+    });
+
+    // wish to Ježíšek -> image for Fíla
+    function wrapText(x, text, maxW) {
+      const lines = []; let line = "";
+      text.split(/\s+/).forEach((w) => {
+        const test = line ? line + " " + w : w;
+        if (x.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+    async function buildWishImage(wish) {
+      try { await document.fonts.ready; } catch {}
+      const W = 1080, H = 1350, c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const x = c.getContext("2d");
+      const bg = x.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#fff5f8"); bg.addColorStop(.6, "#ffe1ea"); bg.addColorStop(1, "#ffc6d6");
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      x.font = '48px sans-serif'; x.textAlign = "center";
+      for (let i = 0; i < 26; i++) x.fillText("❄️", (i * 397) % W, 60 + ((i * 211) % (H - 80)));
+      x.fillStyle = "#c93a68"; x.font = '700 100px "Dancing Script", cursive';
+      x.fillText("Přání Ježíškovi 🎄", W / 2, 180);
+      x.fillStyle = "rgba(255,255,255,.92)";
+      x.beginPath(); x.roundRect ? x.roundRect(80, 260, W - 160, 760, 48) : x.rect(80, 260, W - 160, 760); x.fill();
+      x.fillStyle = "#5a2a3a"; x.font = '600 46px "Nunito", sans-serif';
+      wrapText(x, wish, W - 280).slice(0, 11).forEach((l, i) => x.fillText(l, W / 2, 360 + i * 62));
+      x.fillStyle = "#c93a68"; x.font = '700 84px "Dancing Script", cursive';
+      x.fillText("od Timi ❤️", W / 2, 1130);
+      x.fillStyle = "#8a5868"; x.font = '600 34px "Nunito", sans-serif';
+      x.fillText(now().toLocaleDateString("cs-CZ"), W / 2, 1200);
+      const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+      return blob && new File([blob], "prani-timi.png", { type: "image/png" });
+    }
+    let wishFile = null;
+    function showWishDone() {
+      buildWishImage($("wishText").value.trim()).then((f) => (wishFile = f));
+      $("wishText").readOnly = true;
+      $("wishBtn").classList.add("hidden");
+      $("wishDone").classList.remove("hidden");
+    }
+    if (store.get("timi-wish")) { $("wishText").value = store.get("timi-wish"); showWishDone(); }
+    $("wishBtn").addEventListener("click", () => {
+      const wish = $("wishText").value.trim();
+      if (!wish) { toast("Nejdřív napiš přání 😌"); $("wishText").focus(); return; }
+      store.set("timi-wish", wish);
+      if (!reduce) {
+        const f = document.createElement("div");
+        f.className = "wish-fly"; f.textContent = "✉️";
+        f.addEventListener("animationend", () => f.remove());
+        document.body.appendChild(f);
+      }
+      setTimeout(() => { showWishDone(); burst(20, ["🎅", "❄️", "💗", "✨"]); }, reduce ? 0 : 1600);
+    });
+    $("wishShare").addEventListener("click", async () => {
+      if (!wishFile) { toast("Chvilku, připravuju obrázek… ✨"); wishFile = await buildWishImage($("wishText").value.trim()); }
+      if (wishFile) shareFileOrSave(wishFile, "Přání Ježíškovi 🎄");
+    });
 
     /* --- heart rain --- */
     function burst(n, set = ["💗", "💖", "💕", "❤️", "✨"]) {
