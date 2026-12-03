@@ -377,6 +377,52 @@
     .door.special::after { content: "💗"; position: absolute; top: -7px; right: -5px; font-size: 16px; }
     #adventCount { font-weight: 800; color: var(--rose-dark); }
 
+    /* christmas tree */
+    .tree { display: block; width: min(100%, 260px); height: auto; margin: 0 auto; cursor: pointer; touch-action: manipulation; overflow: visible; }
+    .tree .orn { font-size: 15px; transform-box: fill-box; transform-origin: center; animation: pop .45s ease; }
+    .tree .top-star { font-size: 34px; transform-box: fill-box; transform-origin: center; animation: pop .7s ease; filter: drop-shadow(0 0 4px #ffe7a3); }
+    #treeHint { margin: 6px auto 10px; }
+    .link-btn { font: 600 13px "Nunito", sans-serif; color: var(--rose-dark); background: none; border: 0; cursor: pointer; text-decoration: underline; margin-top: 10px; }
+
+    /* snow globe */
+    .globe-wrap { position: relative; width: 220px; margin: 0 auto; }
+    .globe { position: relative; width: 220px; height: 220px; border-radius: 50%; overflow: hidden; border: 0; cursor: pointer; padding: 0;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e6f0ff 35%, #c9d8f5 100%); box-shadow: inset 0 -12px 30px rgba(90, 110, 170, .25), var(--shadow); }
+    .globe.shaking { animation: shake .5s ease; }
+    .globe-scene { position: absolute; left: 0; right: 0; bottom: 18px; font-size: 40px; line-height: 1; }
+    .globe-names { position: absolute; left: 0; right: 0; top: 64px; font-family: "Dancing Script", cursive; font-size: 32px; color: var(--rose-dark); }
+    .gflake { position: absolute; top: 0; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(120, 140, 200, .6);
+      transform: translateY(200px); opacity: .9; }
+    .gflake.fall { animation: globeFall var(--dur) ease-out var(--delay) both; }
+    @keyframes globeFall { 0% { transform: translate(0, -10px); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--drift), 200px); opacity: .9; } }
+    .globe-base { width: 150px; height: 34px; margin: -10px auto 0; border-radius: 10px 10px 16px 16px; background: linear-gradient(#c93a68, #8f2348); position: relative; z-index: -1; }
+    #globeLine { min-height: 3em; margin: 12px auto 0; font-weight: 700; color: var(--rose-dark); }
+
+    /* jar of notes */
+    .jar { position: relative; border: 0; background: none; cursor: pointer; font-size: 84px; line-height: 1; padding: 0; animation: bob 2.8s ease-in-out infinite; }
+    .jar-hearts { position: absolute; left: 0; right: 0; bottom: 18px; font-size: 18px; }
+    .jar:active { transform: scale(.94); }
+    .note { margin: 14px auto 0; max-width: 300px; background: #fffdf6; border: 1px solid #ecd9c4; border-radius: 6px; padding: 18px 16px;
+      font-family: "Dancing Script", cursive; font-size: 26px; line-height: 1.25; color: var(--ink); box-shadow: 0 6px 18px rgba(201, 58, 104, .15); }
+    .note.pop { animation: notePop .6s ease both; }
+    @keyframes notePop { 0% { opacity: 0; transform: translateY(-40px) rotate(-8deg) scale(.6); } 100% { opacity: 1; transform: rotate(-1.5deg); } }
+
+    /* promises */
+    .promises { text-align: left; padding-left: 26px; margin: 4px 0 14px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; line-height: 1.45; }
+    .promises li { animation: fadeIn .7s ease both; }
+    .promises li::marker { color: var(--rose-dark); font-weight: 800; }
+
+    /* if I were with you (night) */
+    #s-dream { gap: 22px; }
+    #s-dream .reveal-line { color: #e9defa; font-size: 21px; margin: 0 auto 18px; }
+    #s-dream .reveal-line.big { color: #ffd6e6; font-size: clamp(36px, 10vw, 52px); }
+
+    /* mistletoe */
+    .mistletoe { position: absolute; top: 0; left: 18px; z-index: 2; border: 0; background: none; cursor: pointer; font-size: 34px; line-height: 1;
+      padding: 40px 6px 6px; transform-origin: top center; animation: swing 3.5s ease-in-out infinite; }
+    .mistletoe::before { content: ""; position: absolute; top: 0; left: 50%; width: 2px; height: 42px; margin-left: -1px; background: #c48a1c; }
+    @keyframes swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+
     /* open-when letters */
     .openwhen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .ow { background: #fff; border: 2px dashed var(--pink-3); border-radius: 16px; padding: 12px 8px; font: 700 15px "Nunito", sans-serif; color: var(--ink); cursor: pointer; line-height: 1.3; }
@@ -682,6 +728,7 @@
 
     <!-- winter hub -->
     <section class="scene" id="s-winter">
+      <button class="mistletoe" type="button" id="mistletoe" aria-label="Jmelí">🌿</button>
       <h1>Zimní kapitola 🎄</h1>
       <p class="muted" id="winterLine"></p>
 
@@ -692,9 +739,56 @@
       </div>
 
       <div class="card wcard">
+        <h2>Sklenice vzkazů 🫙</h2>
+        <p class="muted">Vytáhni si lísteček. Kdykoliv. Hlavně když ti bude smutno.</p>
+        <button class="jar" type="button" id="jar" aria-label="Vytáhnout lísteček">🫙<span class="jar-hearts" aria-hidden="true">💗💌💗</span></button>
+        <div class="note hidden" id="note" role="status" aria-live="polite"></div>
+        <p class="muted" id="jarCount" style="margin-top:10px"></p>
+      </div>
+
+      <div class="card wcard">
+        <h2>Kdybych teď byl u tebe… 🤍</h2>
+        <p class="muted">Najdi si chvilku, kdy budeš sama. Ideálně večer.</p>
+        <button class="btn" type="button" data-next="s-dream">Číst 🌙</button>
+      </div>
+
+      <div class="card wcard">
+        <h2>Náš stromeček 🎄</h2>
+        <p class="muted" id="treeHint"></p>
+        <svg class="tree" id="tree" viewBox="0 0 200 240" role="img" aria-label="Vánoční stromeček, klepni pro ozdobu">
+          <polygon points="100,105 182,200 18,200" fill="#2e9e62"/>
+          <polygon points="100,60 166,148 34,148" fill="#3bb072"/>
+          <polygon points="100,22 150,95 50,95" fill="#4cc283"/>
+          <rect x="88" y="200" width="24" height="28" rx="4" fill="#9a6a3a"/>
+          <g id="ornaments"></g>
+        </svg>
+        <button class="btn hidden" type="button" id="starBtn">Nasadit hvězdu ⭐</button>
+        <button class="link-btn hidden" type="button" id="treeReset">ozdobit znovu</button>
+      </div>
+
+      <div class="card wcard">
+        <h2>Sněhová koule ❄️</h2>
+        <p class="muted">Klepni na ni a zatřes. 🙃</p>
+        <div class="globe-wrap">
+          <button class="globe" type="button" id="globe" aria-label="Zatřást sněhovou koulí">
+            <span class="globe-names" aria-hidden="true">Timi ❤️ Fíla</span>
+            <span class="globe-scene" aria-hidden="true">🌲🏠🌲</span>
+          </button>
+          <div class="globe-base" aria-hidden="true"></div>
+        </div>
+        <p id="globeLine" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="card wcard">
         <h2>Otevři, když… 💌</h2>
         <p class="muted">Dopisy na horší (i lepší) chvíle.</p>
         <div class="openwhen" id="openWhen"></div>
+      </div>
+
+      <div class="card wcard">
+        <h2>Co ti slibuju 🤍</h2>
+        <ol class="promises" id="promises"></ol>
+        <button class="btn ghost small" type="button" id="promiseBtn">Další slib 🤞</button>
       </div>
 
       <div class="card wcard wish">
@@ -708,9 +802,14 @@
         </div>
       </div>
 
-      <button class="btn" type="button" id="toFinal">Smlouva, kolo štěstí a písničky 💍</button>
       <p class="script" style="font-size:38px;color:var(--rose-dark)">Tvůj Fíla ❤️</p>
       <button class="btn ghost small" type="button" id="winterReplay">Projít zimní kapitolu znovu 🔁</button>
+    </section>
+
+    <!-- if I were with you -->
+    <section class="scene" id="s-dream">
+      <div id="dreamLines"></div>
+      <button class="btn hidden" type="button" id="dreamBack">Zpátky 🎄</button>
     </section>
   </main>
 
@@ -857,6 +956,64 @@
       ["🎉", "máš skvělej den", "Jupí! Řekni mi všechno. Fakt všechno. Mám radost, když máš radost ty. 🎉"],
     ];
     const MEMORY = ["💋", "🤗", "🌙", "🎄", "💍", "🐰"];
+    // christmas tree: ornaments cycle in this order; the star is offered after TREE_GOAL of them
+    const ORNAMENTS = ["🔴", "🟡", "🔵", "🎀", "🍬", "🔔", "🟣", "❄️", "🍭", "💗"];
+    const TREE_GOAL = 10;
+    const TREE_DONE = ["🎄", "Náš stromeček", "Je krásnej. Skoro tak jako ty. 😌 Až budeme mít jednou vlastní, budeme ho zdobit spolu. Ty ozdoby, já… dohled. 😏"];
+    // snow globe: one line per shake
+    const GLOBE = [
+      "Kdyby byla zima tak hezká jako ty, nikdo by si nestěžoval. ❄️",
+      "V týhle kouli jsme jen my dva. Nikdo jinej. Dobrej plán. 🏠",
+      "Třeseš se zimou? Tak to potřebuješ objetí. Kupón máš. 🤗",
+      "Sníh se pomalu usadí. Já se z tebe nevzpamatuju nikdy. 🙈",
+      "Až se uvidíme, půjdeme se koulovat. Prohraješ. 😏",
+      "Teplý ponožky, deka, čaj a ty. Víc nepotřebuju. ☕",
+      "Každá vločka je jiná. Ty jsi ta nejhezčí. Fakt jsem je počítal. ❄️",
+      "Zatřes ještě jednou. Chci vidět, jak se usmíváš. 😌",
+    ];
+    // jar of notes: one per tap, unread ones first
+    const NOTES = [
+      "Jsi první, na koho myslím ráno, a poslední, na koho myslím večer.",
+      "Nevěřil jsem, že mi může tak chybět někdo, koho jsem ještě neviděl naživo.",
+      "Když se ti něco nepovede, pro mě jsi pořád ta nejlepší.",
+      "Děkuju, že máš trpělivost, i když jsem občas blbec.",
+      "Tvoje „dobrou noc“ je nejhezčí část mýho dne.",
+      "Nemusíš bejt pořád v pohodě. U mě můžeš bejt jakákoliv.",
+      "Jsem na tebe pyšnej. Víc, než si myslíš.",
+      "Když mi píšeš, zapomenu na všechno ostatní.",
+      "Chci tě znát i za rok. A za deset.",
+      "Jsi důvod, proč se těším na zítřek.",
+      "Miluju, jak se směješ vlastním vtipům.",
+      "I ve dnech, kdy si nevěříš, já ti věřím za dva.",
+      "Jsi hezčí, než si myslíš. A to si myslím hodně.",
+      "Nejlepší věc, co se mi letos stala? Ty. Ani nebylo těžký vybrat.",
+      "Kdybych si mohl vybrat kohokoliv na světě, vybral bych zase tebe.",
+      "Díky tobě vím, jaký to je, když se na někoho opravdu těšíš.",
+      "Chci bejt ten, komu napíšeš jako prvnímu. Když se stane něco dobrýho. I špatnýho.",
+      "Nic bych na tobě neměnil. Ani tu drzost.",
+      "Když jsi smutná, je mi to líto víc, než ti dokážu napsat.",
+      "Mám tě rád. Napořád, ne jen do Vánoc. 🤍",
+    ];
+    // "Kdybych teď byl u tebe…": lines appear one by one; the last one is big
+    const DREAM = [
+      "Kdybych teď byl u tebe…",
+      "…zalezli bychom pod deku. Ty bys samozřejmě ukradla větší půlku. 😌",
+      "Pustili bychom si film. Ale stejně bychom ho nesledovali.",
+      "Venku by padal sníh a ty bys mi strčila studený ruce pod mikinu. A já bych neřekl ani slovo.",
+      "Opřela by sis hlavu o moje rameno a já bych ti hrál s vlasama, dokud neusneš.",
+      "A já bych se jen díval a nemohl uvěřit, že jsi fakt moje.",
+      "Jednou to tak bude. Slibuju. 🤍",
+    ];
+    const PROMISES = [
+      "Že tě budu poslouchat. I když budeš mluvit o něčem, čemu vůbec nerozumím.",
+      "Že ti budu psát dobrou noc. Každej večer.",
+      "Že tě nikdy nenechám jít spát naštvanou.",
+      "Že tě budu rozesmívat, když budeš smutná. I blbejma vtipama.",
+      "Že budu na tvý straně. Vždycky.",
+      "Že nebudu nic hrát. U mě víš, na čem jsi.",
+      "Že tě jednou obejmu tak, že na všechny ty zprávy zapomeneš a zůstane jen to objetí.",
+    ];
+    const MISTLETOE = ["💋", "Pod jmelím", "Pravidlo je pravidlo: kdo stojí pod jmelím, musí dostat pusu. Takže… dlužím ti jednu. Teda, deset. 😏 KUPÓN platí naživo."];
     /* ===================================== */
 
     /* --- background hearts --- */
@@ -896,7 +1053,7 @@
     function go(id) {
       const next = $(id);
       current.classList.add("leaving");
-      document.body.classList.toggle("is-night", id === "s-stars");
+      document.body.classList.toggle("is-night", id === "s-stars" || id === "s-dream");
       document.body.classList.toggle("is-winter", ["s-new", "s-letter2", "s-memory", "s-winter"].includes(id));
       setTimeout(() => {
         current.classList.remove("active", "leaving");
@@ -1098,10 +1255,10 @@
         startMusic();
         const params = new URLSearchParams(location.search);
         setTimeout(() => {
-          if (params.has("zima")) go("s-new");
-          else if (!store.get("timi-done") || params.has("znovu")) go("s-scan");
-          else if (store.get("timi-ch2")) showWinter();
-          else go("s-new");                 // she finished part 1: surprise
+          // part 1 is hidden now: only ?znovu still opens it
+          if (params.has("znovu")) go("s-scan");
+          else if (params.has("zima") || !store.get("timi-ch2")) go("s-new");
+          else showWinter();
         }, 700);
         return;
       }
@@ -1619,7 +1776,6 @@
     }
     syncWinterBtn();
     $("toWinter").addEventListener("click", () => (store.get("timi-ch2") ? showWinter() : go("s-new")));
-    $("toFinal").addEventListener("click", () => showFinal(false));
     $("winterReplay").addEventListener("click", () => { location.href = location.pathname + "?zima"; });
 
     // gift
@@ -1727,6 +1883,150 @@
       const count = opened.length;
       $("adventCount").textContent = `${count} / ${ADVENT.length}`;
     }
+
+    // christmas tree
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const TIERS = [[[100, 105], [182, 200], [18, 200]], [[100, 60], [166, 148], [34, 148]], [[100, 22], [150, 95], [50, 95]]];
+    function inTriangle([px, py], [a, b, c]) {
+      const s = (p1, p2, p3) => (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1]);
+      const d1 = s([px, py], a, b), d2 = s([px, py], b, c), d3 = s([px, py], c, a);
+      return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+    }
+    const treeOrns = (() => { try { return JSON.parse(store.get("timi-tree")) || []; } catch { return []; } })();
+    function treeText(x, y, txt, cls) {
+      const t = document.createElementNS(SVG_NS, "text");
+      t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("class", cls);
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("dominant-baseline", "central");
+      t.textContent = txt;
+      $("ornaments").appendChild(t);
+    }
+    function renderTree() {
+      $("ornaments").innerHTML = "";
+      treeOrns.forEach(([x, y, e]) => treeText(x, y, e, "orn"));
+      const star = !!store.get("timi-tree-star");
+      if (star) treeText(100, 18, "⭐", "top-star");
+      const n = treeOrns.length;
+      $("treeHint").textContent = star ? "Hotovo! Je nádhernej. ✨"
+        : n < TREE_GOAL ? `Klepni na stromeček a pověs ozdobu (${n} / ${TREE_GOAL})` : "Ještě něco chybí… 👀";
+      $("starBtn").classList.toggle("hidden", star || n < TREE_GOAL);
+      $("treeReset").classList.toggle("hidden", n === 0);
+    }
+    $("tree").addEventListener("click", (e) => {
+      if (treeOrns.length >= 30) { toast("Víc ozdob se tam nevejde 😅"); return; }
+      const r = $("tree").getBoundingClientRect();
+      const p = [(e.clientX - r.left) * 200 / r.width, (e.clientY - r.top) * 240 / r.height];
+      if (!TIERS.some((t) => inTriangle(p, t))) return;
+      treeOrns.push([Math.round(p[0]), Math.round(p[1]), ORNAMENTS[treeOrns.length % ORNAMENTS.length]]);
+      store.set("timi-tree", JSON.stringify(treeOrns));
+      renderTree();
+    });
+    $("starBtn").addEventListener("click", () => {
+      store.set("timi-tree-star", "1");
+      renderTree();
+      burst(30, ["⭐", "✨", "🎄", "💗"]);
+      setTimeout(() => openModal(...TREE_DONE), reduce ? 0 : 900);
+    });
+    $("treeReset").addEventListener("click", () => {
+      treeOrns.length = 0;
+      store.set("timi-tree", "[]"); store.set("timi-tree-star", "");
+      renderTree();
+    });
+    renderTree();
+
+    // snow globe
+    const globe = $("globe");
+    const flakes = Array.from({ length: 28 }, () => {
+      const f = document.createElement("span");
+      f.className = "gflake";
+      globe.appendChild(f);
+      return f;
+    });
+    let lastGlobe = -1;
+    function shakeGlobe(withLine) {
+      flakes.forEach((f) => {
+        f.classList.remove("fall");
+        f.style.left = 8 + Math.random() * 84 + "%";
+        f.style.setProperty("--drift", (Math.random() * 40 - 20) + "px");
+        f.style.setProperty("--dur", 2.5 + Math.random() * 3 + "s");
+        f.style.setProperty("--delay", Math.random() * .6 + "s");
+      });
+      void globe.offsetWidth;
+      flakes.forEach((f) => f.classList.add("fall"));
+      if (!withLine) return;
+      globe.classList.remove("shaking"); void globe.offsetWidth; globe.classList.add("shaking");
+      let i;
+      do { i = Math.random() * GLOBE.length | 0; } while (i === lastGlobe && GLOBE.length > 1);
+      lastGlobe = i;
+      $("globeLine").textContent = GLOBE[i];
+    }
+    globe.addEventListener("click", () => shakeGlobe(true));
+    $("s-winter").addEventListener("enter", () => shakeGlobe(false));
+
+    // jar of notes
+    const readNotes = (() => { try { return JSON.parse(store.get("timi-notes")) || []; } catch { return []; } })();
+    const jarCount = () => ($("jarCount").textContent = `Přečteno ${readNotes.length} / ${NOTES.length}`);
+    jarCount();
+    let lastNote = -1;
+    $("jar").addEventListener("click", () => {
+      const unread = NOTES.map((_, i) => i).filter((i) => !readNotes.includes(i));
+      const pool = unread.length ? unread : NOTES.map((_, i) => i).filter((i) => i !== lastNote);
+      const i = pool[Math.random() * pool.length | 0];
+      lastNote = i;
+      if (!readNotes.includes(i)) { readNotes.push(i); store.set("timi-notes", JSON.stringify(readNotes)); }
+      const n = $("note");
+      n.textContent = NOTES[i];
+      n.classList.remove("hidden", "pop"); void n.offsetWidth; n.classList.add("pop");
+      jarCount();
+      if (unread.length === 1) { toast("💌 Přečetla jsi všechny. Ale můžeš si je tahat dál."); burst(30); }
+      else burst(5, ["💗", "🤍"]);
+    });
+
+    // "Kdybych teď byl u tebe…"
+    DREAM.forEach((t, i) => {
+      const p = document.createElement("p");
+      p.className = "reveal-line" + (i === DREAM.length - 1 ? " big" : "");
+      p.textContent = t;
+      $("dreamLines").appendChild(p);
+    });
+    let dreamTimers = [];
+    $("s-dream").addEventListener("enter", () => {
+      const lines = [...$("dreamLines").children];
+      dreamTimers.forEach(clearTimeout);
+      lines.forEach((l) => l.classList.remove("show"));
+      $("dreamBack").classList.add("hidden");
+      if (player.current?.id === "lullaby") player.play("sun", true);   // When the Sun Hits, quietly
+      lines.forEach((l, i) => dreamTimers.push(setTimeout(() => l.classList.add("show"), reduce ? 0 : 600 + i * 3200)));
+      dreamTimers.push(setTimeout(() => { $("dreamBack").classList.remove("hidden"); $("dreamBack").classList.add("fade-in"); }, reduce ? 0 : 600 + lines.length * 3200));
+    });
+    $("dreamBack").addEventListener("click", () => { dreamTimers.forEach(clearTimeout); go("s-winter"); });
+
+    // promises
+    let promiseN = Number(store.get("timi-promises")) || 0;
+    function addPromise(text, animate) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      if (!animate) li.style.animation = "none";
+      $("promises").appendChild(li);
+    }
+    PROMISES.slice(0, promiseN).forEach((t) => addPromise(t, false));
+    const syncPromiseBtn = () => {
+      $("promiseBtn").classList.toggle("hidden", promiseN >= PROMISES.length);
+      if (promiseN === 0) $("promiseBtn").textContent = "Ukaž první slib 🤞";
+      else $("promiseBtn").textContent = "Další slib 🤞";
+    };
+    syncPromiseBtn();
+    $("promiseBtn").addEventListener("click", () => {
+      addPromise(PROMISES[promiseN], true);
+      promiseN++; store.set("timi-promises", String(promiseN));
+      syncPromiseBtn();
+      if (promiseN === PROMISES.length) { toast("🤞 A všechny myslím vážně."); burst(20, ["🤍", "💗", "✨"]); }
+    });
+
+    // mistletoe easter egg
+    $("mistletoe").addEventListener("click", () => {
+      burst(24, ["💋", "🌿", "💗"]);
+      openModal(...MISTLETOE, "coupon");
+    });
 
     // open-when letters
     const readLetters = new Set((() => { try { return JSON.parse(store.get("timi-ow")) || []; } catch { return []; } })());
