@@ -174,7 +174,8 @@ Re-verified first: `source` with no argument printed how to inspect the page, `s
   - a real, developer-only race: the `board` jump opens the board a moment after the jump, so a console reopened in that moment ended up under the board (stuck until Esc). `js/dev/routes.js` now skips opening the board when the console is open again. Chromium only passed by timing.
   - test-side: Firefox reports the blocked clip as `NS_ERROR_FAILURE` (a scenario's `allowConsole` now also covers request failures, so only those two scenarios excuse the clip), and the phone-map pan check now waits up to 3 s for the pan instead of checking a single frame.
 - **perf** (`tools/perf.mjs`, 390x844, 4x CPU throttle): boot and puzzle idle at 60 fps, 0 dropped frames, main thread 8.5 % / 14.6 % busy. **audio-lint** 0 problems, **validate-story** ok, **check-fonts** ok, **check-animations** ok.
-- **Not done:** WebKit (Playwright cannot mute it; the owner must say when it may play sound), real devices, and the Firefox/Safari `cancelAndHoldAtTime` fallback in `audio/render.js` is still unheard (Firefox runs it now, silently: no errors).
+- **WebKit (2026-12-03, owner OK):** the run was **blocked by the owner's antivirus (AVG)**: pages crashed and the browser was killed, so there is no WebKit result. Before the block it showed one real fact: Playwright's Windows WebKit has no Web Audio, and the game took the 9.6 silent path (the warning, then the story ran). To retry, the owner must allow `E:pw-browsers` in AVG, or run it on a Mac/iPhone.
+- **Not done:** a WebKit result (see above), real devices, and the Firefox/Safari `cancelAndHoldAtTime` fallback in `audio/render.js` is still unheard (Firefox runs it now, silently: no errors).
 
 ### 9.7 docs, cleanup, deploy check (done; deploy check waits for the owner)
 
