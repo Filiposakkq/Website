@@ -34,7 +34,7 @@ export function installDeveloperMenu(deps) {
   trigger.className = 'developer-trigger';
   trigger.type = 'button';
   trigger.textContent = 'DEV';
-  trigger.setAttribute('aria-label', 'Open the developer console (local and preview builds only; Shift+Alt+D)');
+  trigger.setAttribute('aria-label', 'DEV: open the developer console (local and preview builds only; Shift+Alt+D)');
   let opening = false;
   const open = async () => {
     // (a just-closed console stays in the DOM until its `close` event: only an open one counts)

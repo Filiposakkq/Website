@@ -83,7 +83,8 @@ function watch(page, problems, allow = []) {
   page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
   page.on('requestfailed', (request) => {
     const reason = request.failure()?.errorText ?? '';
-    if (/ERR_ABORTED/.test(reason) && request.resourceType() === 'media') return;
+    // (ERR_BLOCKED_BY_CLIENT: the ad-blocker scenario blocks the voice clip on purpose)
+    if (/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT/.test(reason) && request.resourceType() === 'media') return;
     problems.push(`request failed: ${request.url()} (${reason})`);
   });
   page.on('response', (response) => {
@@ -264,8 +265,14 @@ function expectClean(state, checks) {
   }
 }
 
-async function rebootAndVerify(page, { reduced }) {
-  await page.click('#restartControl');
+async function rebootAndVerify(page, { reduced, spam = false }) {
+  if (spam) { // rapid REBOOT clicks: a burst at once, then more while the reboot animation runs
+    await page.evaluate(() => { for (let i = 0; i < 5; i++) document.getElementById('restartControl').click(); });
+    for (let i = 0; i < 5; i++) {
+      await page.evaluate(() => document.getElementById('restartControl').click());
+      await sleep(150);
+    }
+  } else await page.click('#restartControl');
   await waitGone(page, '#powerPanel', 60000);
   if (!reduced) {
     // Real-time run: the BIOS is still printing, so one stream means exactly one header.
@@ -1781,6 +1788,112 @@ scenarios.push({
     if (!(await page.evaluate(() => document.body.classList.contains('perf-lite')))) throw new Error('?perf=lite did not set perf-lite');
     await initialize(page);
     await page.waitForSelector('.choices .choice', { timeout: 90000 });
+  },
+});
+
+// ------------------------------------------------------- edge cases (phase 9.6)
+
+const hudSeconds = async (page) => {
+  const [m, s] = (await page.textContent('#hud .num')).split(':').map(Number);
+  return m * 60 + s;
+};
+
+// An ad blocker blocks the voice clip; a browser may also have no Web Audio at all. Both must stay playable.
+for (const [name, noWebAudio] of [['an ad blocker blocks the voice clip', false], ['no Web Audio and a blocked voice clip', true]]) {
+  scenarios.push({
+    name: `reduced: ${name} -> still playable`,
+    contextOptions: REDUCED,
+    allowConsole: [/Web Audio is not supported/, /ERR_BLOCKED_BY_CLIENT/],
+    async beforeLoad({ page, context }) {
+      if (noWebAudio) await context.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; });
+      await page.route('**/*.mp3', (route) => route.abort('blockedbyclient'));
+    },
+    async run({ page }) {
+      if (noWebAudio && await page.evaluate(() => 'AudioContext' in window)) throw new Error('AudioContext was not removed');
+      await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+      await winGame(page);
+    },
+  });
+}
+
+// Turning the phone (and resizing the window) while the boot prints must not break the layout or the run.
+scenarios.push({
+  name: 'mobile: rotate and resize during the boot',
+  contextOptions: MOBILE,
+  async run({ page }) {
+    await initialize(page);
+    await waitOutput(page, 'FSOC-BIOS v3.1.4');
+    for (const [width, height] of [[844, 390], [390, 844], [360, 740], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await sleep(400);
+    }
+    await reachTrustChoice(page, { reduced: false });
+    await page.setViewportSize({ width: 844, height: 390 });
+    await sleep(400);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await sleep(400);
+    const state = await snapshotRun(page);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expectClean(state, [
+      [state.trustPrompts === 1, 'the trust prompt should appear exactly once'],
+      [state.choiceBoxes === 1, 'expected exactly one choice box'],
+      [state.huds === 1, 'expected exactly one HUD'],
+      [wide <= 0, `the page scrolls sideways by ${wide}px after rotating`],
+    ]);
+    await chooseTrust(page, 'unknown', 'click');
+    await reachPuzzle(page);
+  },
+});
+
+// A hidden tab does not stop the trace (it counts wall time); the rain listens for visibilitychange and pauses.
+scenarios.push({
+  name: 'reduced: a hidden tab keeps the trace counting',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    const before = await hudSeconds(page);
+    const setHidden = (hidden) => page.evaluate((value) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (value ? 'hidden' : 'visible') });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+    await setHidden(true);
+    await sleep(4000);
+    await setHidden(false);
+    await sleep(1200);
+    const after = await hudSeconds(page);
+    if (before - after < 4) throw new Error(`the trace should keep counting while hidden: ${before}s -> ${after}s`);
+    await sendCommand(page, 'whoami'); // the shell still answers
+    await waitOutput(page, 'guest (uid=1000)');
+  },
+});
+
+// Reloading mid-game starts over at the launch screen (session persistence is out of scope), and plays again.
+scenarios.push({
+  name: 'reduced: reload mid-game restarts at the launch screen',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'watcher', how: 'type', reduced: true });
+    await page.reload();
+    await waitShown(page, '#launch');
+    const state = await snapshotRun(page);
+    expectClean(state, [
+      [state.bios === 0 && state.trustPrompts === 0, 'old output came back after the reload'],
+      [state.huds === 0, 'a HUD before the launch'],
+      [!state.powerShown, 'the power panel is showing'],
+    ]);
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+  },
+});
+
+// Hammering REBOOT must still start exactly one clean run.
+scenarios.push({
+  name: 'reduced: rapid REBOOT clicks start one clean run',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'watcher', how: 'type', reduced: true });
+    await loseByLockout(page);
+    await rebootAndVerify(page, { reduced: true, spam: true });
   },
 });
 

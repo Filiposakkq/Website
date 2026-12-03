@@ -99,6 +99,10 @@ export function createBoardUI({
     const heading = el('h3', 'case-pane-title', title);
     heading.id = `casePaneTitle-${id}`;
     const body = el('div', 'case-pane-body');
+    if (id === 'trace' || id === 'intercept') { // these scroll without a focusable child: keyboard users need a stop
+      body.tabIndex = 0;
+      body.setAttribute('aria-labelledby', heading.id);
+    }
     section.append(heading, body);
     return { section, heading, body };
   }
@@ -132,6 +136,8 @@ export function createBoardUI({
     });
     const detail = el('article', 'case-detail');
     detail.setAttribute('aria-live', 'off');
+    detail.tabIndex = 0; // it scrolls on its own
+    detail.setAttribute('aria-label', 'Selected record');
     refs.detail = detail;
     body.replaceChildren(list, detail);
     renderDetail();
@@ -244,14 +250,16 @@ export function createBoardUI({
       node.style.setProperty('--i', String(index));
       node.style.left = `${item.x}%`;
       node.style.top = `${item.y}%`;
-      node.setAttribute('aria-label', known
-        ? `${item.code} ${item.title}, ${item.atRisk ? 'at risk, ' : ''}${STATE_LABEL[item.state].toLowerCase()}. Select to ${ui.connectFrom && ui.connectFrom !== item.id ? 'connect' : 'inspect'}.`
-        : item.state === 'sealed' ? 'Sealed signal of the other branch. Select to inspect.' : 'Unobserved signal. Select to inspect.');
-      node.append(
+      const visible = [
         el('span', 'case-node-code', known ? item.code : '--'),
         el('span', 'case-node-title', known && item.title ? item.title : item.state === 'sealed' ? 'SEALED' : 'UNOBSERVED'),
         el('span', 'case-node-state', item.atRisk ? 'AT RISK' : STATE_LABEL[item.state])
-      );
+      ];
+      // The name starts with the visible text (label in name), then says what a tap does.
+      const action = ui.connectFrom && ui.connectFrom !== item.id ? 'connect' : 'inspect';
+      const what = known ? '' : item.state === 'sealed' ? ' Sealed signal of the other branch.' : ' Unobserved signal.';
+      node.setAttribute('aria-label', `${visible.map((span) => span.textContent).filter((text) => text !== '--').join(' ')}.${what} Select to ${action}.`);
+      node.append(...visible.flatMap((span, i) => (i ? [' ', span] : [span]))); // spaces: a grid hides them, the name keeps them
       node.addEventListener('click', () => {
         if (ui.connectFrom && ui.connectFrom !== item.id) tryConnect(ui.connectFrom, item.id);
         else choose(item.id);

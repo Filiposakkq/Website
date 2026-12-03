@@ -73,14 +73,18 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 9.3 Source viewer (extra 5) | done | 824fd39 | `source <file>` pager (`js/source-viewer.js`): real source, line numbers, tint; key values redacted before the DOM until found; closes on q/Esc/[CLOSE], abort, trace end; validate-story + smoke |
 | 9.4 Hidden clues | done | 51e863e | three [!] margin notes (index.html, styles.css, js/source.js) → SIGNAL records e20–e22 via the viewer; fixed a 9.3 leak (the styles.css comment named the second key part); stricter leak checks; story bible updated (also the phase 6 ending) |
 | 9.5 Full regression + cross-browser | wip | (this push) | smoke `--browser` and `--viewport` added; Chromium at 360x740 green for the phone scenarios; Firefox/WebKit runs stopped (they played audio out loud), not finished |
-| 9.6 Accessibility audit + edge cases | wip | (this push) | `tools/a11y.mjs` (axe-core) added and run: 11 findings, fixes worked out but NOT applied yet (see Resume point) |
+| 9.6 Accessibility audit + edge cases | done | (this push) | axe clean on all 8 screens at 1280x800 and 390x844 (label-in-name, scrollable regions, 4 contrast fixes); no-Web-Audio INITIALIZE bug fixed; 6 edge-case smoke scenarios; full smoke 56/56 |
 | 9.7 README/docs update + cleanup + deploy check | todo | | |
 
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-11-30, 9.5/9.6 in progress (wip))
+### Resume point (2026-12-03, after 9.6)
+
+- Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, stacked on phase 7 (nothing merged). 9.1–9.4 and 9.6 done; last green: the 9.6 commit (full smoke 56/56, Chromium, desktop sizes). Next: **9.5** (smoke `--viewport=390x844` and `360x740`, Firefox muted; **WebKit only after asking the owner**: it plays sound out loud), then **9.7** (root README fsociety section, cleanup, stacked PR on `overhaul/phase-7-devpanel`).
+
+### Resume point (2026-11-30, 9.5/9.6 in progress (wip)) (historical)
 
 - Branch `overhaul/phase-9-polish` in the worktree `E:\Website\.claude\worktrees\phase-9`, stacked on phase 7 (PR #18 ← #17 ← #16; nothing merged; the owner has not tested phases 5 to 7). 9.1–9.4 done (last green: `51e863e`, full smoke 50/50). This wip commit adds tooling only; **no game code changed since `51e863e`**.
 - Downloads (owner OK, 2026-11-30): Playwright Firefox 1543 + WebKit 2359 in `E:\pw-browsers` (run with `PLAYWRIGHT_BROWSERS_PATH=E:\pw-browsers`), `axe-core` in `E:\node-tools\node_modules`.
@@ -144,3 +148,13 @@ Re-verified first: `source` with no argument printed how to inspect the page, `s
 - **New evidence** (`story-data/evidence.js`): SIGNAL records `margin-markup` (e20), `margin-style` (e21), `margin-script` (e22), group MARGIN NOTE, `found: 'cat'` (a command reads them), linked to their page layer and to the erased list, placed at free map spots. `LEVEL01_SOURCE_FILES[...].margin` names each; `source <file>` discovers it the first time it shows a file containing `MARGIN_MARK` (`[!]`) and prints `[!] margin note found: added to the case file`. The viewer highlights those lines (`.source-clue`, amber). `cat page/...` still prints only the key lines, so the notes are a reward for using the viewer.
 - **A leak in 9.3, found here and fixed:** `styles.css` also has the comment `sdb9 :: layer 2/3 :: …` naming the second key part, and 9.3's rules only redacted the custom property's value, so the viewer showed it before the layer was found. The tests had passed because they only looked for the quoted value. Now a second rule redacts that comment, `validate-story.mjs` fails if any line mentioning `sdb9` still shows a key value after redaction, and the smoke checks both forms for every file (it also checks each margin note is marked and found exactly once).
 - **Story bible:** the margin notes are recorded (section 4), the case file list mentions e10 to e22, and the failed-endings entry now describes phase 6's TRACED sequence and the shared panel (phase 6 had left the old "SIGNAL LOCATED" text there).
+
+### 9.6 accessibility audit and edge cases (done)
+
+- **axe-core** (`node tools/a11y.mjs`, WCAG 2.1 A/AA rules, reduced motion) on launch, boot, trust choice, Level 01 shell, case board, source viewer, developer console and game-over panel: **no violations** at 1280x800 and at 390x844. Fixed:
+  - *label-in-name*: the CASE FILE button's name starts with its visible text (`CASE FILE 03: open the evidence board, 3 evidence items`; a space between its two spans, which the grid hides), the DEV tab's name starts with "DEV", and each map node's name is its visible code, title and state, then what a tap does (spaces between the spans for the same reason).
+  - *scrollable regions*: the board's trace and intercept pane bodies and the record detail scroll without a focusable child, so they got `tabindex="0"` and a name.
+  - *contrast*: the dim text (`.output .dim`, `.prompt`) inherited the body's bright green glow, which put the halo behind it at 3.7:1: dim text has no glow now. The DEV tab's resting opacity 0.56 → 0.75 (3.6:1 → over 4.5:1), the HUD's `TRACE ETA` label is at full opacity (was 4.3:1 on its red glow). The 5.7 logo sweep layer ends hidden and ignores the pointer (the old resume note blamed it for the contrast finding; measuring showed it was the glow).
+- **Bug fixed:** `audio.js unlock()` threw synchronously without Web Audio, so INITIALIZE did nothing in such a browser. It now warns once and the game runs silently (every cue path already checks for a context).
+- **Edge-case smoke scenarios** (all pass): an ad blocker blocks the voice clip → still winnable; no Web Audio plus a blocked clip → still winnable (fails without the fix); rotating and resizing a phone during the boot (one run, one HUD, no sideways scroll); a hidden tab keeps the trace counting (it uses wall time; hidden is simulated with `visibilitychange`, a headless tab cannot really be hidden); reload mid-game starts over at the launch screen; rapid REBOOT clicks (a burst plus clicks during the reboot) start one clean run.
+- **Not checked:** a real screen reader, keyboard-only play on a phone, the rain really pausing in a hidden tab (code path only, `rain.js` listens for `visibilitychange`). Visual change for the owner to look at: dim lines and the prompt lost their faint glow.
