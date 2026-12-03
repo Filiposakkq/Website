@@ -80,7 +80,13 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-12-03, after 9.7)
+### Resume point (2026-12-03, phase merged)
+
+- **Phase 9 is merged** (PR #21, squash `9cde29f`), after phases 5–7 (#16, #17, #18), at the owner's request and before the device test. The worktree `E:\Website\.claude\worktrees\phase-9` is no longer needed for phase 9.
+- Left for the owner: check that production built `main` (only phase 5 had a build when checked; see `deploy.md`, "Known"), the phone and desktop test on production (`owner-test-checklist.md`, phases 5, 6, 7, 9), and the open wording drafts (margin notes, game-over lines).
+- Next work (owner decisions): a **Level 02** story draft for approval before any code (decision 2026-11-30), and phase 8 (main site, not started).
+
+### Resume point (2026-12-03, after 9.7) (historical)
 
 - Phase 9 is complete apart from what only the owner can do (WebKit ran after the owner allowed it in AVG: 52 passed, 4 skipped): the Cloudflare deploy/preview check, the device tests, and merging the stacked PRs (#16 ← #17 ← #18 ← phase 9). Last green: the 9.7 commit (full smoke 56/56, axe clean at both sizes). The phase 9 PR is stacked on `overhaul/phase-7-devpanel`.
 

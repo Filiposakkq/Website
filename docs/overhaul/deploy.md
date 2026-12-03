@@ -47,6 +47,14 @@ npx wrangler deploy --config sites/fsociety00/wrangler.jsonc
    - Missing `previews` block (message quoted above).
 3. Fix on the PR branch, push, and let the preview rebuild. Do not change dashboard names to fit a wrong config.
 
+### Known: the main-site check fails on fsociety branches (accepted, 2026-12-03)
+
+One repository builds two Workers, so every pull request gets two checks. On the overhaul branches (#16, #17, #18, #21) **`Workers Builds: filiposakkq` failed** while `Workers Builds: fsociety` passed. Those branches never touch `sites/main`, and the same check passes on `main` and on main-site PRs. The owner accepts this: **on a PR that changes only `sites/fsociety00`, ignore a red `filiposakkq` check**. The `fsociety` check is the one that counts. The cause is unknown (its build link points at a production build, not a preview).
+
+### Known: production did not build every merge (2026-12-03)
+
+Phases 5, 6, 7 and 9 were squash-merged a few minutes apart. Only the first merge (`531964b`, phase 5) got builds (both green). For `094435e`, `fddb4f0` and `9cde29f` no build check appeared, and 5 minutes later production still served phase 5 (`/js/quickbar.js` and `/js/dev/routes.js` were 404). **Check:** in the `fsociety` Worker, open Builds, and if the latest `main` commit was not built, start a build of `main`. The live site is current when `https://fsociety.filiposakkq.dev/js/quickbar.js` loads.
+
 ## Rollback
 
 See "Rollback" in the master README: Cloudflare dashboard "roll back to previous deployment", or the GitHub "Revert" button on the merged PR. The git tag `pre-overhaul` marks the state before the overhaul began (`git checkout pre-overhaul` to look at it).
