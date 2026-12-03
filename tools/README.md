@@ -16,7 +16,7 @@ PLAYWRIGHT_BROWSERS_PATH='E:\pw-browsers' node tools/smoke.mjs --browser=firefox
 ```
 
 **Firefox and WebKit play the game's audio out loud** (headless Chromium does not). Firefox runs are muted
-(`media.volume_scale`); WebKit has no such switch, so warn the owner before a WebKit run. On the owner's PC the two
+(`media.volume_scale`); WebKit has no such switch, so warn the owner before a WebKit run. Playwright's Windows WebKit has no Web Audio at all: scenarios marked `webAudio: true` print SKIP there and the game's no-Web-Audio warning is allowed (2026-12-03: 52 passed, 4 skipped with `--jobs=4`; the owner's antivirus had to allow `E:pw-browsers` first). On the owner's PC the two
 browsers live in `E:\pw-browsers` (Playwright 1.63 builds, installed 2026-11-30).
 
 Starts its own static server on a free port (serving `sites/fsociety00/public` on `127.0.0.1`,

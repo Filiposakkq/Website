@@ -72,7 +72,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 9.2 Virtual keyboard handling, touch targets, command history | done | 82992e3 | `visualViewport` lifts the bar above the keyboard (`--keyboard`); every game control ≥ 44 px on touch (audited at 360x740); ↑/↓ history + ↑ ↓ ⏎ chips; smoke |
 | 9.3 Source viewer (extra 5) | done | 824fd39 | `source <file>` pager (`js/source-viewer.js`): real source, line numbers, tint; key values redacted before the DOM until found; closes on q/Esc/[CLOSE], abort, trace end; validate-story + smoke |
 | 9.4 Hidden clues | done | 51e863e | three [!] margin notes (index.html, styles.css, js/source.js) → SIGNAL records e20–e22 via the viewer; fixed a 9.3 leak (the styles.css comment named the second key part); stricter leak checks; story bible updated (also the phase 6 ending) |
-| 9.5 Full regression + cross-browser | done (WebKit pending) | (this push) | Chromium 56/56 at desktop sizes, 390x844 and 360x740; Firefox 56/56 (muted); fixed a dev-only race (board jump covering the console) and two Firefox test issues; perf 60 fps, 0 dropped at 4x throttle; audio-lint, validate-story, fonts, animations ok. **WebKit not run**: it plays sound out loud, waits for the owner |
+| 9.5 Full regression + cross-browser | done | (WebKit: this push) | Chromium 56/56 at desktop sizes, 390x844 and 360x740; Firefox 56/56 (muted); fixed a dev-only race (board jump covering the console) and two Firefox test issues; perf 60 fps, 0 dropped at 4x throttle; audio-lint, validate-story, fonts, animations ok. WebKit 52 passed + 4 skipped (no Web Audio there), and a Safari focus bug fixed |
 | 9.6 Accessibility audit + edge cases | done | (this push) | axe clean on all 8 screens at 1280x800 and 390x844 (label-in-name, scrollable regions, 4 contrast fixes); no-Web-Audio INITIALIZE bug fixed; 6 edge-case smoke scenarios; full smoke 56/56 |
 | 9.7 README/docs update + cleanup + deploy check | done (deploy check: owner) | (this push) | root README fsociety00 section rewritten; overhaul summary on top of the master README; state docs current; CASE FILE tab no longer covers terminal text; no dead CSS, cues or debug logs found; full smoke 56/56, axe clean; deploy check and "every phase merged" wait for the owner |
 
@@ -82,7 +82,7 @@ _(Keep a **Resume point** block first. It is advisory and goes stale, so write i
 
 ### Resume point (2026-12-03, after 9.7)
 
-- Phase 9 is complete apart from what only the owner can do: run (or allow) the WebKit smoke, the Cloudflare deploy/preview check, the device tests, and merging the stacked PRs (#16 ← #17 ← #18 ← phase 9). Last green: the 9.7 commit (full smoke 56/56, axe clean at both sizes). The phase 9 PR is stacked on `overhaul/phase-7-devpanel`.
+- Phase 9 is complete apart from what only the owner can do (WebKit ran after the owner allowed it in AVG: 52 passed, 4 skipped): the Cloudflare deploy/preview check, the device tests, and merging the stacked PRs (#16 ← #17 ← #18 ← phase 9). Last green: the 9.7 commit (full smoke 56/56, axe clean at both sizes). The phase 9 PR is stacked on `overhaul/phase-7-devpanel`.
 
 ### Resume point (2026-12-03, after 9.5) (historical)
 
@@ -167,15 +167,15 @@ Re-verified first: `source` with no argument printed how to inspect the page, `s
 - **Edge-case smoke scenarios** (all pass): an ad blocker blocks the voice clip → still winnable; no Web Audio plus a blocked clip → still winnable (fails without the fix); rotating and resizing a phone during the boot (one run, one HUD, no sideways scroll); a hidden tab keeps the trace counting (it uses wall time; hidden is simulated with `visibilitychange`, a headless tab cannot really be hidden); reload mid-game starts over at the launch screen; rapid REBOOT clicks (a burst plus clicks during the reboot) start one clean run.
 - **Not checked:** a real screen reader, keyboard-only play on a phone, the rain really pausing in a hidden tab (code path only, `rain.js` listens for `visibilitychange`). Visual change for the owner to look at: dim lines and the prompt lost their faint glow.
 
-### 9.5 full regression and cross-browser (done, WebKit pending)
+### 9.5 full regression and cross-browser (done)
 
 - **Chromium:** `node tools/smoke.mjs` 56/56; `--viewport=390x844` and `--viewport=360x740` 56/56 each (only the phone scenarios change size; the desktop board scenarios keep theirs). Reduced motion is part of the suite.
 - **Firefox** (`--browser=firefox`, muted with `media.volume_scale`): 56/56 with `--jobs=6`. With the default 14 pages at once, a few real-time scenarios ran past their 90 s limit: load, not a regression. Found on the way:
   - a real, developer-only race: the `board` jump opens the board a moment after the jump, so a console reopened in that moment ended up under the board (stuck until Esc). `js/dev/routes.js` now skips opening the board when the console is open again. Chromium only passed by timing.
   - test-side: Firefox reports the blocked clip as `NS_ERROR_FAILURE` (a scenario's `allowConsole` now also covers request failures, so only those two scenarios excuse the clip), and the phone-map pan check now waits up to 3 s for the pan instead of checking a single frame.
 - **perf** (`tools/perf.mjs`, 390x844, 4x CPU throttle): boot and puzzle idle at 60 fps, 0 dropped frames, main thread 8.5 % / 14.6 % busy. **audio-lint** 0 problems, **validate-story** ok, **check-fonts** ok, **check-animations** ok.
-- **WebKit (2026-12-03, owner OK):** the run was **blocked by the owner's antivirus (AVG)**: pages crashed and the browser was killed, so there is no WebKit result. Before the block it showed one real fact: Playwright's Windows WebKit has no Web Audio, and the game took the 9.6 silent path (the warning, then the story ran). To retry, the owner must allow `E:pw-browsers` in AVG, or run it on a Mac/iPhone.
-- **Not done:** a WebKit result (see above), real devices, and the Firefox/Safari `cancelAndHoldAtTime` fallback in `audio/render.js` is still unheard (Firefox runs it now, silently: no errors).
+- **WebKit (2026-12-03, owner OK):** the first run was blocked by the owner's antivirus (AVG); after the owner allowed `E:pw-browsers`, `--browser=webkit --jobs=4` passed: **52 passed, 4 skipped, 0 failed**. Playwright's Windows WebKit has no Web Audio, so the game runs its 9.6 silent path there and the 4 scenarios that need an AudioContext (`webAudio: true`) are skipped with a printed SKIP line; its no-Web-Audio warning is allowed in WebKit runs only. Found and fixed: **a real Safari bug**: Safari does not focus a clicked button, so closing the board returned focus to `<body>` instead of the CASE FILE button (`board-ui.js` now falls back to the button). Test-side: the hostname scenario used `route.fetch`, which throws in WebKit and crashed the whole run; it now fetches through Node. With 6 pages at once some real-time scenarios overran their timeouts (load; alone they pass).
+- **Not done:** real Safari on iPhone/Mac (the owner, on the preview), and anything audible in WebKit, real devices, and the Firefox/Safari `cancelAndHoldAtTime` fallback in `audio/render.js` is still unheard (Firefox runs it now, silently: no errors).
 
 ### 9.7 docs, cleanup, deploy check (done; deploy check waits for the owner)
 

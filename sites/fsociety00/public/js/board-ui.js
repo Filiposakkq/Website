@@ -745,7 +745,8 @@ export function createBoardUI({
     unsubscribeCommands?.();
     unsubscribeCommands = null;
     historyIndex = -1;
-    const focusTarget = lastFocus && document.contains(lastFocus) ? lastFocus : trigger;
+    // Safari does not focus a clicked button, so the board may have remembered <body>: fall back to the CASE FILE button
+    const focusTarget = lastFocus && lastFocus !== document.body && document.contains(lastFocus) ? lastFocus : trigger;
     dialog.remove();
     dialog = null;
     refs = null;

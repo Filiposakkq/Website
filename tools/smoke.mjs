@@ -71,6 +71,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Headless Chromium builds may lack the codec for the voice clip: not a game bug.
 const ALLOWED_CONSOLE = [/hello friend voice clip/i];
+// Playwright's Windows WebKit has no Web Audio: the game warns once and plays silently (phase 9.6).
+if (option('browser') === 'webkit') ALLOWED_CONSOLE.push(/Web Audio is not supported/);
 
 function watch(page, problems, allow = []) {
   page.on('console', (msg) => {
@@ -1085,6 +1087,7 @@ scenarios.push({
 scenarios.push({
   name: 'reduced: every audio cue renders offline without errors',
   contextOptions: REDUCED,
+  webAudio: true, // needs a real AudioContext (Playwright's Windows WebKit has none)
   async run({ page }) {
     const result = await page.evaluate(async () => {
       const { createAudioController } = await import('/js/audio.js');
@@ -1151,6 +1154,7 @@ function installAudioProbe() {
 scenarios.push({
   name: 'reduced: no AudioContext exists before the launch click',
   contextOptions: REDUCED,
+  webAudio: true, // needs a real AudioContext (Playwright's Windows WebKit has none)
   async beforeLoad({ page }) { await page.addInitScript(installAudioProbe); },
   async run({ page }) {
     await page.waitForFunction(() => document.getElementById('launch').open, null, { timeout: 10000 });
@@ -1200,6 +1204,7 @@ scenarios.push({
 scenarios.push({
   name: 'reduced: typing ticks are rate limited and ignore modifier and navigation keys',
   contextOptions: REDUCED,
+  webAudio: true, // needs a real AudioContext (Playwright's Windows WebKit has none)
   async beforeLoad({ page }) { await page.addInitScript(installAudioProbe); },
   async run({ page }) {
     await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
@@ -1235,6 +1240,7 @@ scenarios.push({
 scenarios.push({
   name: 'reduced: reboot leaves no sound from the previous run',
   contextOptions: REDUCED,
+  webAudio: true, // needs a real AudioContext (Playwright's Windows WebKit has none)
   async beforeLoad({ page }) { await page.addInitScript(installAudioProbe); },
   async run({ page }) {
     await playToShell(page, { who: 'watcher', how: 'type', reduced: true });
@@ -1630,7 +1636,9 @@ scenarios.push({
       page.on('request', (request) => { if (request.url().includes('/js/dev/')) devRequests.push(request.url()); });
       await page.route(`https://${host}/**`, async (route) => {
         const url = new URL(route.request().url());
-        await route.fulfill({ response: await route.fetch({ url: new URL(url.pathname, local).href }) });
+        // Node's fetch, not route.fetch(): WebKit's route.fetch throws on these rewritten requests
+        const response = await fetch(new URL(url.pathname, local));
+        await route.fulfill({ status: response.status, contentType: response.headers.get('content-type') ?? undefined, body: Buffer.from(await response.arrayBuffer()) });
       });
       await page.goto(`https://${host}/`);
       await page.click('#initialize');
@@ -1916,6 +1924,10 @@ function contextFor(options = {}) {
 }
 
 async function runScenario(browser, server, scenario) {
+  if (scenario.webAudio && browserName === 'webkit') {
+    console.log(`SKIP  ${scenario.name}  (no Web Audio in this WebKit build)`);
+    return true;
+  }
   const started = Date.now();
   const problems = [];
   const context = await browser.newContext(contextFor(scenario.contextOptions));
