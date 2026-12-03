@@ -417,6 +417,18 @@
     #s-dream .reveal-line { color: #e9defa; font-size: 21px; margin: 0 auto 18px; }
     #s-dream .reveal-line.big { color: #ffd6e6; font-size: clamp(36px, 10vw, 52px); }
 
+    /* hidden hearts hunt */
+    .hunt-line { font: 700 15px "Nunito", sans-serif; color: var(--rose-dark); background: rgba(255, 255, 255, .7); border: 2px dashed var(--pink-3);
+      border-radius: 99px; padding: 8px 16px; cursor: default; max-width: 340px; }
+    .hunt-line.done { cursor: pointer; border-style: solid; border-color: var(--rose); animation: bob 2s ease-in-out infinite; }
+    .hidden-heart { border: 0; background: none; padding: 4px; cursor: pointer; font-size: 16px; line-height: 1; opacity: .75; vertical-align: middle; }
+    .hidden-heart.found { opacity: 1; animation: pop .5s ease; }
+    .hidden-heart.on-base { position: absolute; left: 50%; bottom: 2px; margin-left: -14px; font-size: 15px; }
+    text.hidden-heart { cursor: pointer; transform-box: fill-box; transform-origin: center; }
+    #s-iloveyou { gap: 22px; }
+    #s-iloveyou .reveal-line { color: #e9defa; font-size: 22px; margin: 0 auto 16px; }
+    #s-iloveyou .reveal-line.big { color: #ffd6e6; font-size: clamp(54px, 15vw, 80px); }
+
     /* mistletoe */
     .mistletoe { position: absolute; top: 0; left: 18px; z-index: 2; border: 0; background: none; cursor: pointer; font-size: 34px; line-height: 1;
       padding: 40px 6px 6px; transform-origin: top center; animation: swing 3.5s ease-in-out infinite; }
@@ -731,6 +743,7 @@
       <button class="mistletoe" type="button" id="mistletoe" aria-label="Jmelí">🌿</button>
       <h1>Zimní kapitola 🎄</h1>
       <p class="muted" id="winterLine"></p>
+      <button class="hunt-line" type="button" id="huntLine"></button>
 
       <div class="card wcard">
         <h2>Adventní kalendář</h2>
@@ -761,6 +774,7 @@
           <polygon points="100,22 150,95 50,95" fill="#4cc283"/>
           <rect x="88" y="200" width="24" height="28" rx="4" fill="#9a6a3a"/>
           <g id="ornaments"></g>
+          <text class="hidden-heart" data-h="1" x="100" y="215" text-anchor="middle" dominant-baseline="central" font-size="11" role="button" tabindex="0" aria-label="Srdíčko">🤍</text>
         </svg>
         <button class="btn hidden" type="button" id="starBtn">Nasadit hvězdu ⭐</button>
         <button class="link-btn hidden" type="button" id="treeReset">ozdobit znovu</button>
@@ -775,6 +789,7 @@
             <span class="globe-scene" aria-hidden="true">🌲🏠🌲</span>
           </button>
           <div class="globe-base" aria-hidden="true"></div>
+          <button class="hidden-heart on-base" type="button" data-h="0" aria-label="Srdíčko">🤍</button>
         </div>
         <p id="globeLine" role="status" aria-live="polite"></p>
       </div>
@@ -802,8 +817,17 @@
         </div>
       </div>
 
-      <p class="script" style="font-size:38px;color:var(--rose-dark)">Tvůj Fíla ❤️</p>
+      <p class="script" style="font-size:38px;color:var(--rose-dark)">Tvůj Fíla <button class="hidden-heart" type="button" data-h="2" aria-label="Srdíčko">🤍</button></p>
       <button class="btn ghost small" type="button" id="winterReplay">Projít zimní kapitolu znovu 🔁</button>
+    </section>
+
+    <!-- hidden: found all three white hearts -->
+    <section class="scene" id="s-iloveyou">
+      <div id="loveLines"></div>
+      <div class="answers hidden" id="loveAnswers">
+        <button class="btn" type="button" id="loveToo">Já tebe taky ❤️</button>
+        <button class="btn ghost" type="button" id="loveBack">Zpátky 🎄</button>
+      </div>
     </section>
 
     <!-- if I were with you -->
@@ -939,7 +963,7 @@
       ["📈", "Mám tě rád každý den o kousek víc. To není romantika, to je matematika."],
       ["🍿", "KUPÓN na filmovej večer. Ty vybereš film, já deku.", "coupon"],
       ["🕯️", "Zítra je to přesně měsíc. Nezapomeň zítra otevřít okýnko. 👀"],
-      ["💗", "MĚSÍC! 🎉 Přesně před měsícem jsme si začali psát. Nejlepší rozhodnutí roku. Díky, že jsi mi tenkrát odepsala."],
+      ["💗", "MĚSÍC! 🎉 Přesně před měsícem jsme si začali psát. A napsala jsi první ty. 🙈 Díky. Byla to nejlepší zpráva, co jsem kdy dostal."],
       ["❄️", "Dneska je nejkratší den v roce. S tebou mi ale žádnej den nepřijde krátkej ani dlouhej. Prostě dobrej."],
       ["🎁", "Úkol: napiš přání Ježíškovi (je tady dole). Kdo ví, třeba ho někdo splní. 😏"],
       ["🎄", "Zítra jsou Vánoce. Jestli budeš u stolu myslet na někoho, kdo tě má rád… to budu já. 🙈"],
@@ -1013,6 +1037,15 @@
       "Že nebudu nic hrát. U mě víš, na čem jsi.",
       "Že tě jednou obejmu tak, že na všechny ty zprávy zapomeneš a zůstane jen to objetí.",
     ];
+    // hidden: 3 white hearts (snow globe stand, tree trunk, Fíla's signature) open this
+    const LOVE = [
+      "Timi…",
+      "Minule jsem ti napsal, že se do tebe zamilovávám.",
+      "Tak to už neplatí. 🙈",
+      "Protože už to dávno není „zamilovávám“.",
+      "Miluju tě. ❤️",
+      "Fakt. Dlouho jsem přemejšlel, jak ti to říct. Tak jsem to schoval sem, ať si to najdeš sama.",
+    ];
     const MISTLETOE = ["💋", "Pod jmelím", "Pravidlo je pravidlo: kdo stojí pod jmelím, musí dostat pusu. Takže… dlužím ti jednu. Teda, deset. 😏 KUPÓN platí naživo."];
     /* ===================================== */
 
@@ -1053,7 +1086,7 @@
     function go(id) {
       const next = $(id);
       current.classList.add("leaving");
-      document.body.classList.toggle("is-night", id === "s-stars" || id === "s-dream");
+      document.body.classList.toggle("is-night", ["s-stars", "s-dream", "s-iloveyou"].includes(id));
       document.body.classList.toggle("is-winter", ["s-new", "s-letter2", "s-memory", "s-winter"].includes(id));
       setTimeout(() => {
         current.classList.remove("active", "leaving");
@@ -2021,6 +2054,65 @@
       syncPromiseBtn();
       if (promiseN === PROMISES.length) { toast("🤞 A všechny myslím vážně."); burst(20, ["🤍", "💗", "✨"]); }
     });
+
+    // hidden hearts hunt -> "Miluju tě"
+    const foundHearts = new Set((() => { try { return JSON.parse(store.get("timi-hearts")) || []; } catch { return []; } })());
+    const HEART_COUNT = 3;
+    function syncHunt() {
+      document.querySelectorAll(".hidden-heart").forEach((h) => {
+        const f = foundHearts.has(Number(h.dataset.h));
+        h.classList.toggle("found", f);
+        h.textContent = f ? "💗" : "🤍";
+      });
+      const done = foundHearts.size >= HEART_COUNT;
+      $("huntLine").textContent = done ? "Našla jsi všechny 💗 Přečíst znovu"
+        : `P.S. Jsou tu schovaný ${HEART_COUNT} bílý srdíčka 🤍 Najdi je. (${foundHearts.size} / ${HEART_COUNT})`;
+      $("huntLine").classList.toggle("done", done);
+    }
+    document.querySelectorAll(".hidden-heart").forEach((h) => {
+      const find = (e) => {
+        e.stopPropagation();
+        const i = Number(h.dataset.h);
+        if (foundHearts.has(i)) return;
+        foundHearts.add(i);
+        store.set("timi-hearts", JSON.stringify([...foundHearts]));
+        syncHunt();
+        burst(10, ["🤍", "💗"]);
+        if (foundHearts.size >= HEART_COUNT) setTimeout(() => go("s-iloveyou"), reduce ? 300 : 1400);
+        else toast(`🤍 Srdíčko ${foundHearts.size} / ${HEART_COUNT}! Hledej dál…`);
+      };
+      h.addEventListener("click", find);
+      h.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); find(e); } });
+    });
+    $("huntLine").addEventListener("click", () => { if (foundHearts.size >= HEART_COUNT) go("s-iloveyou"); });
+    syncHunt();
+
+    LOVE.forEach((t, i) => {
+      const p = document.createElement("p");
+      p.className = "reveal-line" + (i === 4 ? " big" : "");
+      p.textContent = t;
+      $("loveLines").appendChild(p);
+    });
+    let loveTimers = [];
+    const LOVE_DELAYS = [600, 2600, 5000, 7000, 9800, 13000];
+    $("s-iloveyou").addEventListener("enter", () => {
+      const lines = [...$("loveLines").children];
+      loveTimers.forEach(clearTimeout); loveTimers = [];
+      lines.forEach((l) => l.classList.remove("show"));
+      $("loveAnswers").classList.add("hidden");
+      lines.forEach((l, i) => loveTimers.push(setTimeout(() => {
+        l.classList.add("show");
+        if (i === 4) burst(50, ["❤️", "💗", "💖", "🤍"]);
+      }, reduce ? 0 : LOVE_DELAYS[i])));
+      loveTimers.push(setTimeout(() => { $("loveAnswers").classList.remove("hidden"); $("loveAnswers").classList.add("fade-in"); }, reduce ? 0 : 15500));
+    });
+    $("loveToo").addEventListener("click", () => {
+      burst(70, ["❤️", "💗", "💖", "💕", "🥰"]);
+      $("loveToo").textContent = "❤️❤️❤️";
+      $("loveToo").disabled = true;
+      setTimeout(() => toast("Tak mi to napiš. Hned teď. 🥺❤️", 5000), 800);
+    });
+    $("loveBack").addEventListener("click", () => { loveTimers.forEach(clearTimeout); go("s-winter"); });
 
     // mistletoe easter egg
     $("mistletoe").addEventListener("click", () => {
