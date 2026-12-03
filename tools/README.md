@@ -93,6 +93,35 @@ pending source node and no sound, `trace-sound.js` thresholds and `trace.js` `on
 Exit code 1 on any problem. The voice clip is a file and is skipped.
 It judges numbers, not taste: the owner still has to listen (listening checklist in the phase 2 PR).
 
+## `perf.mjs` — frame-time benchmark (phase 5)
+
+```sh
+node tools/perf.mjs                       # 60 s of boot + 20 s idle on the Level 01 shell, 390x844, CPU 4x slower
+node tools/perf.mjs --runs=3              # repeat (the numbers are noisy; compare medians)
+node tools/perf.mjs --site=<copy-of-public> --throttle=6 --boot=30 --puzzle=10 --query=perf=lite
+```
+
+Starts its own server like `smoke.mjs` (same Playwright lookup), opens a 390x844 DPR 2 touch page, slows the page's
+main thread with CDP `Emulation.setCPUThrottlingRate`, and reports per scene: rAF frames, fps, p50/p95/max frame
+time, dropped frames (vsyncs without a frame), **busy %** (main-thread task time / wall time) and **style+layout**
+ms per second (CDP `Performance.getMetrics`). Exit code 1 on a page error.
+Limits: headless Chromium does not throttle raster or compositing, so frame times there are rarely late; busy % and
+style+layout are the numbers that move when a CSS animation stops repainting. Neither replaces the owner's real phone.
+`--query` appends a query string to the page URL: `--query=perf=full` or `--query=perf=lite` force the game's adaptive
+quality mode (phase 5.6). Without it the 390x844 touch context counts as a weak device and the game picks lite by itself.
+At startup the script also self-checks `looksWeak` and `sustainedSlow` from `js/perf.js`.
+
+## `check-animations.mjs` — animate only transform and opacity (phase 5)
+
+```sh
+node tools/check-animations.mjs          # lint sites/fsociety00/public/styles.css; exit 1 on any offender
+node tools/check-animations.mjs --list   # also print every @keyframes and what it animates
+```
+
+Fails when a `@keyframes` block animates anything but `transform`, `opacity` (and the discrete `visibility`), or a
+`transition` names another property (or `all`). Setting a property on a class toggle is fine. 74 offenders at the
+start of phase 5; the phase brings it to zero.
+
 ## `check-fonts.sh` — minimum font size
 
 ```sh

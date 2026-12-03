@@ -14,7 +14,7 @@
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // session.js was written for the browser; these stubs are enough for a dry run (no frames are ever requested).
 globalThis.requestAnimationFrame ??= (fn) => setTimeout(() => fn(performance.now()), 16);
@@ -22,12 +22,14 @@ globalThis.cancelAnimationFrame ??= (id) => clearTimeout(id);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const js = (file) => path.join(root, 'sites/fsociety00/public/js', file);
+// import() needs a file:// URL: a bare Windows path like "E:/x" is read as a URL with scheme "e:" and rejected.
+const load = (file) => import(pathToFileURL(js(file)).href);
 const verbose = process.argv.includes('--verbose');
 
-const { createEngine, compileStory, validateStory } = await import(js('engine.js'));
-const { createSession } = await import(js('session.js'));
-const { createPace } = await import(js('pace.js'));
-const { CUES, ALIASES, SCENES, BEDS } = await import(js('audio/patches.js'));
+const { createEngine, compileStory, validateStory } = await load('engine.js');
+const { createSession } = await load('session.js');
+const { createPace } = await load('pace.js');
+const { CUES, ALIASES, SCENES, BEDS } = await load('audio/patches.js');
 
 const known = {
   cues: [...Object.keys(CUES), ...Object.keys(ALIASES)],
@@ -208,7 +210,7 @@ const fixture = () => ({
 console.log('\nstory data');
 let story = null;
 try {
-  ({ story } = await import(js('story-data/index.js')));
+  ({ story } = await load('story-data/index.js'));
 } catch (error) {
   if (error.code === 'ERR_MODULE_NOT_FOUND' && /story-data/.test(error.message)) console.log('  (no story data yet: js/story-data/index.js does not exist)');
   else { fail(`js/story-data/index.js could not be loaded: ${error.message}`); }
@@ -267,7 +269,7 @@ if (story) {
   expect(available[0] > inbox && available[0] < traceStart, 'the case file becomes available after the inbox message and before the trace starts');
 
   // 4b.2: the third voice. Every voice a node names exists; a voice's own typing cue exists and is not the default one.
-  const { VOICES } = await import(js('story-data/voices.js'));
+  const { VOICES } = await load('story-data/voices.js');
   const everyNode = (nodes) => nodes.flatMap((node) => [node, ...everyNode(node.then ?? []), ...everyNode(node.else ?? [])]);
   const all = story.segments.flatMap((segment) => everyNode(segment.nodes));
   const named = [...new Set(all.filter((node) => node.type === 'say' || (node.type === 'typing' && node.who)).map((node) => node.who))];
@@ -317,8 +319,8 @@ if (story) {
 // ---- what a voice looks and sounds like (phase 4b.2): output.js with a tiny DOM stand-in
 {
   console.log('\nvoices in the output');
-  const { createOutput } = await import(js('output.js'));
-  const { VOICES } = await import(js('story-data/voices.js'));
+  const { createOutput } = await load('output.js');
+  const { VOICES } = await load('story-data/voices.js');
   const node = () => ({
     className: '',
     textContent: '',
@@ -412,9 +414,9 @@ if (story) {
 {
   console.log('\nevidence');
   const { readdir } = await import('node:fs/promises');
-  const data = await import(js('story-data/evidence.js'));
-  const { CASE } = await import(js('story-data/constants.js'));
-  const level = await import(js('story-data/level01.js'));
+  const data = await load('story-data/evidence.js');
+  const { CASE } = await load('story-data/constants.js');
+  const level = await load('story-data/level01.js');
   const ROUTES = ['unknown', 'watcher'];
   const KEY_LEAK = /sdb9-part|--sdb9|ghost[-\s]+shell|shell[-\s]+1337/i;
 
@@ -583,8 +585,8 @@ if (story) {
 // ---- the evidence state machine of the case file (phase 4.2), without a DOM
 {
   console.log('\ncase file state machine');
-  const { createCaseFile } = await import(js('casefile.js'));
-  const { CASE: CASEQ } = await import(js('story-data/constants.js'));
+  const { createCaseFile } = await load('casefile.js');
+  const { CASE: CASEQ } = await load('story-data/constants.js');
   const cues = [];
   let secs = CASEQ.traceWindow;
   const trigger = {
@@ -728,7 +730,7 @@ if (story) {
     expect(file.getView().items.find((item) => item.id === 'srv-ledger').atRisk === true, 'a locked record within 20 s of its threshold is at risk');
     file.tick(CASEQ.compromiseAt.ledger);
     const lost = file.getView().items.find((item) => item.id === 'srv-ledger');
-    const real = (await import(js('story-data/evidence.js'))).EVIDENCE.find((item) => item.id === 'srv-ledger');
+    const real = (await load('story-data/evidence.js')).EVIDENCE.find((item) => item.id === 'srv-ledger');
     expect(lost.state === 'compromised' && lost.atRisk === false && lost.detail && lost.detail !== real.detail && lost.title !== real.title, 'a lost record is shown scrambled, not as its real text');
     expect(lost.source === '', 'a lost record shows no provenance');
   }
@@ -737,11 +739,11 @@ if (story) {
 // ---- the hacking commands (phase 4.3), driven with a fake clock and the real registry and case file
 {
   console.log('\nhacking commands');
-  const { registerHackingCommands } = await import(js('hacking-commands.js'));
-  const { createCaseFile } = await import(js('casefile.js'));
-  const { createRegistry } = await import(js('commands.js'));
-  const hackingData = await import(js('story-data/hacking.js'));
-  const { CASE: TUNING } = await import(js('story-data/constants.js'));
+  const { registerHackingCommands } = await load('hacking-commands.js');
+  const { createCaseFile } = await load('casefile.js');
+  const { createRegistry } = await load('commands.js');
+  const hackingData = await load('story-data/hacking.js');
+  const { CASE: TUNING } = await load('story-data/constants.js');
 
   let clock = 1000; // ms; casefile.js and hacking-commands.js read performance.now()
   const realNow = performance.now.bind(performance);
@@ -887,13 +889,13 @@ if (story) {
 // ---- the board command line and the trace rules (phase 4b.3)
 {
   console.log('\nboard command line');
-  const { createCaseFile } = await import(js('casefile.js'));
-  const { createBoardCommands } = await import(js('board-commands.js'));
-  const { registerHackingCommands } = await import(js('hacking-commands.js'));
-  const { registerSystemCommands } = await import(js('system-commands.js'));
-  const { createRegistry } = await import(js('commands.js'));
-  const hackingData = await import(js('story-data/hacking.js'));
-  const { CASE: TUNING } = await import(js('story-data/constants.js'));
+  const { createCaseFile } = await load('casefile.js');
+  const { createBoardCommands } = await load('board-commands.js');
+  const { registerHackingCommands } = await load('hacking-commands.js');
+  const { registerSystemCommands } = await load('system-commands.js');
+  const { createRegistry } = await load('commands.js');
+  const hackingData = await load('story-data/hacking.js');
+  const { CASE: TUNING } = await load('story-data/constants.js');
 
   let clock = 1000;
   const realNow = performance.now.bind(performance);
@@ -1155,8 +1157,8 @@ if (story) {
 // ---- the trace window after the trust choice (phase 4b.0b)
 {
   console.log('\ntrace window');
-  const { TRACE, CASE: WINDOW } = await import(js('story-data/constants.js'));
-  const { routes } = await import(js('story-data/routes.js'));
+  const { TRACE, CASE: WINDOW } = await load('story-data/constants.js');
+  const { routes } = await load('story-data/routes.js');
   expect(WINDOW.traceWindow === TRACE.afterTrust, 'the map window follows the window after the trust choice');
   expect(Object.keys(WINDOW.compromiseShare).every((key) => WINDOW.compromiseAt[key] === Math.round(WINDOW.compromiseShare[key] * TRACE.afterTrust)),
     'the loss thresholds are a share of the window, not absolute seconds');
@@ -1172,9 +1174,9 @@ if (story) {
 // ---- the trace topology (phase 4.4)
 {
   console.log('\ntrace topology');
-  const { topologyState, topologyLines } = await import(js('topology.js'));
-  const { TOPOLOGY_NODES } = await import(js('story-data/hacking.js'));
-  const { CASE: TUNING } = await import(js('story-data/constants.js'));
+  const { topologyState, topologyLines } = await load('topology.js');
+  const { TOPOLOGY_NODES } = await load('story-data/hacking.js');
+  const { CASE: TUNING } = await load('story-data/constants.js');
   expect(TOPOLOGY_NODES.length === TUNING.hops + 2, `the path has you, ${TUNING.hops} relays and the target`);
   expect(TOPOLOGY_NODES.every((node) => /^(10\.0\.2\.|198\.51\.100\.|203\.0\.113\.|\[REDACTED\])/.test(node.address)), 'only documentation addresses on the path');
   expect(/█|REDACTED/.test(TOPOLOGY_NODES.at(-1).address) && /█/.test(TOPOLOGY_NODES.at(-2).address), 'the last relay and the target are redacted');

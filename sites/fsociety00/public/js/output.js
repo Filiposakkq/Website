@@ -34,6 +34,7 @@ export function createOutput({ out, announcer, audio, getPace, motionReduced, is
   const voice = (who, name, nameCls) => voices[who ?? name]
     ?? { name: name ?? who, nameCls: nameCls ?? 'dim', cls: '', quiet: (name ?? who) === 'Mr. Robot' };
   let kernelLines = 0;
+  const heard = new Set(); // voices that have spoken in this run (the first line gets the interference entrance)
 
   function announce(text) {
     const message = String(text ?? '').trim();
@@ -199,6 +200,11 @@ export function createOutput({ out, announcer, audio, getPace, motionReduced, is
     } else {
       d.append(tag, t);
     }
+    const key = who ?? name ?? 'unknown';
+    if (!heard.has(key)) {
+      heard.add(key);
+      if (!floating && !motionReduced() && !getPace().isSkipping()) d.className = 'voice-arrive';
+    }
     out.appendChild(d);
     let i = 0;
     for (const part of parts) {
@@ -229,6 +235,6 @@ export function createOutput({ out, announcer, audio, getPace, motionReduced, is
   return {
     line, type, bar, klog, svc, memtest, probe, cmd, typingFor, say, announce, scroll, helloSlots,
     /** Starts a new run: the kernel tick counter begins again. */
-    reset() { kernelLines = 0; },
+    reset() { kernelLines = 0; heard.clear(); },
   };
 }

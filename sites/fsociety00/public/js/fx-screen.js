@@ -20,6 +20,12 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
   const sleep = (ms) => getPace().sleep(ms);
   const wait = (ms) => getPace().wait(ms);
 
+  // One fixed overlay for flash() and the slice tear bands (styles.css #fx); a class shows it, nothing runs otherwise.
+  const fxEl = document.createElement('div');
+  fxEl.id = 'fx';
+  fxEl.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(fxEl);
+
   async function glitch() {
     if (isSkipping() || motionReduced()) return;
     audio.play('static');
@@ -34,8 +40,19 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
       window.scrollTo(0, 0);
       return;
     }
+    // Scene change (phase 5.3): a short screen tear with tear bands and static, then the cut to black.
+    const tear = isSkipping() ? 0 : Math.min(260, ms * 0.2);
+    if (tear) {
+      screen.classList.add('tearing');
+      fxEl.classList.add('slice');
+      noiseEl.classList.add('on');
+      await wait(tear);
+    }
     screen.style.opacity = '0';
-    await wait(ms * 0.78);
+    screen.classList.remove('tearing');
+    fxEl.classList.remove('slice');
+    noiseEl.classList.remove('on');
+    await wait(ms * 0.78 - tear);
     out.innerHTML = '';
     window.scrollTo(0, 0);
     screen.style.opacity = '1';
@@ -44,9 +61,9 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
   async function flash() {
     if (isSkipping() || motionReduced()) return;
     audio.play('static');
-    screen.classList.add('flash');
+    fxEl.classList.add('flash');
     await sleep(180);
-    screen.classList.remove('flash');
+    fxEl.classList.remove('flash');
   }
 
   // ---------- glitch effects: each one looks different ----------
@@ -57,13 +74,16 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
     audio.play(`glitch-${name}`);
     const cls = 'g-' + name;
     screen.classList.add(cls);
+    if (name === 'slice') fxEl.classList.add('slice');
     await sleep(FX_MS[name]);
     screen.classList.remove(cls);
+    fxEl.classList.remove('slice');
   }
 
   // Noise like a lost signal.
   const noiseEl = document.createElement('div');
   noiseEl.id = 'noise';
+  noiseEl.setAttribute('aria-hidden', 'true');
   (function makeNoise() {
     const c = document.createElement('canvas');
     c.width = c.height = 96;
@@ -89,10 +109,7 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
     noiseEl.classList.remove('on');
   }
 
-  // Data corruption: random characters all over the screen are destroyed for a moment.
-  async function corrupt(rounds = 6) {
-    if (isSkipping() || motionReduced()) return;
-    audio.play('corrupt');
+  function textNodes() {
     const walker = document.createTreeWalker(out, NodeFilter.SHOW_TEXT);
     const nodes = [];
     const orig = [];
@@ -100,6 +117,14 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
       nodes.push(walker.currentNode);
       orig.push(walker.currentNode.nodeValue);
     }
+    return { nodes, orig };
+  }
+
+  // Data corruption: random characters all over the screen are destroyed for a moment.
+  async function corrupt(rounds = 6) {
+    if (isSkipping() || motionReduced()) return;
+    audio.play('corrupt');
+    const { nodes, orig } = textNodes();
     for (let r = 0; r < rounds; r++) {
       nodes.forEach((n, i) => {
         n.nodeValue = scrambleText(orig[i], { intensity: 0.18 });
@@ -107,6 +132,35 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
       await wait(70);
     }
     nodes.forEach((n, i) => { n.nodeValue = orig[i]; });
+  }
+
+  /**
+   * Game-over corruption cascade (phase 5.5; phase 6 composes the TRACED sequence from it): the text decays faster
+   * and faster while the picture slips and corrupted bands pour down, then a hard cut to black. It leaves `#screen`
+   * black (opacity 0) for the caller's aftermath panel; the text itself is restored. Reduced motion or skipping:
+   * just the cut.
+   */
+  async function cascade(ms = 1600) {
+    if (isSkipping() || motionReduced()) {
+      screen.style.opacity = '0';
+      return;
+    }
+    audio.play('corrupt');
+    const { nodes, orig } = textNodes();
+    screen.classList.add('cascading');
+    fxEl.classList.add('cascade');
+    noiseEl.classList.add('on');
+    const rounds = Math.max(1, Math.round(ms / 80));
+    for (let r = 0; r < rounds; r++) {
+      const intensity = 0.1 + 0.6 * (r / rounds);
+      nodes.forEach((n, i) => { n.nodeValue = scrambleText(orig[i], { intensity }); });
+      await wait(ms / rounds);
+    }
+    screen.style.opacity = '0'; // the hard cut
+    nodes.forEach((n, i) => { n.nodeValue = orig[i]; });
+    screen.classList.remove('cascading');
+    fxEl.classList.remove('cascade');
+    noiseEl.classList.remove('on');
   }
 
   // The dramatic glitch for "hello, friend.": the text breaks, noise, slice, roll, strobe.
@@ -144,9 +198,10 @@ export function createScreenFx({ out, screen, audio, getPace, motionReduced, set
 
   /** Removes the classes and the noise overlay a run may have left behind when it was cut short. */
   function reset() {
-    screen.classList.remove('glitch', 'flash', 'g-rgb', 'g-slice', 'g-roll', 'g-invert', 'g-zoom');
+    screen.classList.remove('glitch', 'flash', 'g-rgb', 'g-slice', 'g-roll', 'g-invert', 'g-zoom', 'tearing', 'cascading');
     noiseEl.classList.remove('on');
+    fxEl.classList.remove('flash', 'slice', 'cascade');
   }
 
-  return { glitch, blackout, flash, gfx, staticBurst, corrupt, glitchHello, wipe, reset };
+  return { glitch, blackout, flash, gfx, staticBurst, corrupt, cascade, glitchHello, wipe, reset };
 }

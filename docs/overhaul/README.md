@@ -73,7 +73,7 @@ Update this table in every phase's pull request. Status values: `todo`, `in prog
 | 2 | Audio | merged | 1 | `overhaul/phase-02-audio` | PR #7, squash commit `b0ea8ee` | all rows done, smoke 20/20, audio-lint 0 problems; **not yet listened to**: owner checklist "Phase 2 only" |
 | 3 | Story & boot | merged | 1 | `overhaul/phase-3-story` | PR #10, squash commit `1bbc40d` | all rows 3.1–3.10 done, smoke 21/21, validate-story ok; **not heard/seen**: new boot sounds and length (~38 s est.), phone layout of the new boot; see the handoff report |
 | 4 | Evidence board | merged | 1, 3 (2 optional) | `overhaul/phase-4-evidence` | PR #12, squash commit `c976821` | rows 4.1 to 4.7 done; handoff report in the phase file; owner test on the preview pending (touch, sounds, screen reader, tuning feel) |
-| 5 | Animations | todo | 1 (3 recommended) | `overhaul/phase-5-animations` | | |
+| 5 | Animations | in review | 1 (3 recommended) | `overhaul/phase-5-animations` | PR #16, head `b0e6d8b` + docs | rows 5.1–5.8 done, smoke 39/39, `check-animations` 0 offenders (was 74), perf better or equal to baseline; **owner phone test pending** (list in the phase file); `cascade()` waits for phase 6 |
 | 6 | TRACED game over | todo | 1, 2, 3, 5 | `overhaul/phase-6-traced` | | |
 | 7 | Developer panel | todo | 1; best after 2–6 | `overhaul/phase-7-devpanel` | | |
 | 8 | Main site | todo | — (independent) | `overhaul/phase-8-main-site` | | |
@@ -365,13 +365,13 @@ None of these is a regression and none blocks the game; each has a home phase.
 
 | Issue | Home |
 |---|---|
-| 41 of 73 `@keyframes` animate `filter`, `box-shadow`, `text-shadow`, `clip-path`, `letter-spacing`, colors, `background-position`, `top`; one transition animates `top`, `left`, `font-size` (rule: only `transform`/`opacity`) | Phase 5 |
+| 41 of 73 `@keyframes` animate `filter`, `box-shadow`, `text-shadow`, `clip-path`, `letter-spacing`, colors, `background-position`, `top`; one transition animates `top`, `left`, `font-size` (rule: only `transform`/`opacity`) | Phase 5: **fixed** on `overhaul/phase-5-animations` (`tools/check-animations.mjs` reports 0) |
 | 5 font-size declarations below 11px in `.developer-*` (`tools/check-fonts.sh --all` lists them); `.case-*` was fixed in phase 4.5 | Phase 7 (`.developer-*`) |
 | The DEV `boot` route calls `runStory()` directly, so the ambient-interval cleanup in `startStory`'s `finally` does not run when it ends normally (localhost only) | Phase 7 |
-| Skip control (lower right) still covers text on small phones and its idle look is a compromise: rework it (HOLD TO SKIP label, circular hold progress, placed above the prompt, 3 s hold kept, smoke test keeps using a real mouse press). The hold state is per session since phase 3.2 (`js/skip-control.js`) | Phase 5 (visuals) |
+| Skip control (lower right) still covers text on small phones and its idle look is a compromise: rework it (HOLD TO SKIP label, circular hold progress, placed above the prompt, 3 s hold kept, smoke test keeps using a real mouse press). The hold state is per session since phase 3.2 (`js/skip-control.js`) | Phase 5: **done** in 5.8 (label, 44 px target, bar, phones keep the bottom strip free while it shows; the hold stays 3 s) |
 | Trace times (480 / 300 / 120 / 60, `hint` 30 s; the window after the trust choice grew from 120 to 300 s in phase 4b.0b) are untuned: named constants in `story-data/constants.js`, to be tuned after the owner's phone tests. (The per-scene policy is done in phase 3.5: `running` floors at TRACE PENDING, `lethal` after the trust choice, `close` at the ghost script; HUD look is phase 5.4) | Owner tuning; phase 5 (HUD look, 5.4) |
 | The board command line (phase 4b.3) is unverified with a real on-screen keyboard and with a screen reader; the trace sound thresholds (120 s / 60 s) are absolute and now come late in the 300 s window; `hint` (30 s) is a smaller share of it | Owner test, then tune (`owner-test-checklist.md`, phase 4b section) |
-| Trace HUD overlaps the ghost panel label on phones (docks to the top right) | Phase 5 |
+| Trace HUD overlaps the ghost panel label on phones (docks to the top right) | Phase 5: **fixed** in 5.4 (the ghost panel starts 52 px lower on phones) |
 | More ways to be traced (noisy commands, honeypot file, unverified `ghost.sh`, watcher lockout) | Idea only: "Phase 10", see `docs/story/README.md`; needs owner canon decisions |
 | Real-device checks not done: screen reader, audible output (phase 2 sounds have never been heard by anyone), 60 fps of the rain on weak phones | Owner, on the preview of each phase |
 | Firefox/Safari fallback for `cancelAndHoldAtTime` in `audio/render.js` has never been executed | Owner or phase 9 QA |
@@ -380,12 +380,14 @@ None of these is a regression and none blocks the game; each has a home phase.
 
 | Date | Decision / question | Status |
 |---|---|---|
+| 2026-11-30 | Phase 5.6: phones (coarse pointer and a short side under 500 px), devices with 4 cores or fewer and devices with 4 GB or less start in `body.perf-lite` (the plan's rule). **Open:** the owner has not tested it yet and will decide after the phone test whether phones should start in full quality | Default; owner to decide after testing |
+| 2026-11-30 | Owner decisions given when phase 5 was resumed: (1) one branch + PR per phase, phases 5, then 6, 7 and 9 as **stacked** PRs; (2) the phase 9 `source` viewer **redacts the key parts until the player has found them**; (3) the DEV panel is allowed on `*.workers.dev` preview hostnames and **never** on production (answers the 2026-10-13 open question; phase 7.6 implements it); (4) a **Level 02** is wanted after phase 9, and its story must be drafted for the owner's approval first | Decided by owner |
 | 2026-10-15 | New phase 4b (owner request): the case file becomes available at the first mention in the story, a **character** explains it (not an overlay), and the board gets a command line with **board-only commands**. Answered 2026-10-15: a third mystery character speaks, right after the inbox message, board gets new evidence commands (trace-dependent rules in 4b.3), the trace window after the trust choice becomes 300 s (was 120 s). The voice is `<???>` in blue and all board commands are evidence commands. The voice is cryptic, neutral and commanding and has its own typing sound. It will likely return in a later level or chapter. Open: its typing speed | Decided by owner; details open |
 | 2026-10-13 | Developer panel is available on `localhost` and on Cloudflare preview URLs, never on production. **Open:** the exact preview hostname pattern (assumed `*.workers.dev`, unverified) and whether the production Workers' own `workers.dev` URLs are disabled (otherwise the panel would show there too) | Decided by owner; pattern for the owner to confirm |
 | 2026-10-13 | "hello, friend." was off-screen in the real reveal and the ghost panel was painted under the terminal text; fixed on branch `fix/hello-center-ghost-mobile` (not part of any phase) | Done, owner to merge |
 | 2026-10-11 | Extras 1, 2, 3, 7 are out of scope; extras 4, 5, 6, 8 are in | Decided by owner |
 | 2026-10-12 | The owner uses claude.ai chat sessions (no local editor); tests happen on Cloudflare preview deploys; see "Working in a cloud chat session" | Decided by owner |
-| 2026-10-11 | Delivery: one branch + PR per phase (owner had not yet answered "PR vs straight to main"; PR is the safe default) | Default; confirm with owner |
+| 2026-10-11 | Delivery: one branch + PR per phase (owner had not yet answered "PR vs straight to main"; PR is the safe default) | Confirmed by owner 2026-11-30 |
 | 2026-10-11 | Review item 12 (`--dim` contrast on fsociety00) is wrong: measured 5.03:1 | Verified |
 | 2026-10-11 | Review items 16 and 19 (main site) appear already fixed in `8ea680b` | Verify in phase 8 |
 | — | Real name of the first character is still unknown to the story. `renameEverywhere('unknown','Mr. Robot')` is the reveal. Other characters must refer to him indirectly before it | Open (story design) |

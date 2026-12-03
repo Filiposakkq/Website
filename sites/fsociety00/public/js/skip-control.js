@@ -3,7 +3,7 @@
 // lives in the session, not in module variables).
 //
 // The control knows nothing about the story. It follows the engine: while the pointer is in a skippable segment
-// the control shows `HOLD 3S // SKIP <BOOT|INTRO>`; holding it for the full time calls `engine.skip()`.
+// the control shows `HOLD TO SKIP <BOOT|INTRO>`; holding it for the full time (SKIP_HOLD_MS, 3 s) calls `engine.skip()`.
 // A real press is needed in tests (the hold uses pointer capture): see tools/README.md.
 
 import { SKIP_HOLD_MS } from './story-data/constants.js';
@@ -28,10 +28,16 @@ export function createSkipControl({ element, session, holdMs = SKIP_HOLD_MS }) {
 
   const seconds = Math.round(holdMs / 1000);
 
+  // `body.skip-visible` lets phones keep the last terminal line above the control (styles.css, phase 5.8).
+  function setVisible(visible) {
+    element.hidden = !visible;
+    document.body.classList.toggle('skip-visible', visible);
+  }
+
   function show(kind) {
-    label.textContent = `HOLD ${seconds}S // SKIP ${WORDS[kind].label}`;
+    label.textContent = `HOLD TO SKIP ${WORDS[kind].label}`;
     element.setAttribute('aria-label', `Hold for ${seconds} seconds to skip the ${WORDS[kind].name}`);
-    element.hidden = false;
+    setVisible(true);
     element.classList.remove('done');
     element.style.setProperty('--hold-progress', '0');
   }
@@ -96,7 +102,7 @@ export function createSkipControl({ element, session, holdMs = SKIP_HOLD_MS }) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); }, options);
   session.onAbort(() => {
     cancel();
-    element.hidden = true;
+    setVisible(false);
   });
 
   return {
@@ -108,13 +114,13 @@ export function createSkipControl({ element, session, holdMs = SKIP_HOLD_MS }) {
       if (session.isAborted()) return;
       cancel();
       if (segment?.skippable) show(segment.skippable);
-      else element.hidden = true;
+      else setVisible(false);
     },
     /** Engine event: a skip started. The boot hint stays (marked done) until the intro begins. */
     onSkip(segment) {
       if (session.isAborted()) return;
       if (segment.skippable === 'boot') element.classList.add('done');
-      else element.hidden = true;
+      else setVisible(false);
     },
   };
 }

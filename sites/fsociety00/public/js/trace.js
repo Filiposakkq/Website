@@ -32,6 +32,12 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
   el.className = 'center';
   el.innerHTML = '<span class="lbl">TRACE ETA</span><span class="num"></span>';
   document.body.appendChild(el);
+  // The red screen-edge vignette (phase 5.4): its own fixed element that mirrors the HUD's look. (A `body:has(#hud…)`
+  // rule made every HUD tick restyle the whole page.) It lives and dies with the HUD.
+  const vignette = document.createElement('div');
+  vignette.id = 'traceVignette';
+  vignette.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(vignette);
   const num = el.querySelector('.num');
   const label = el.querySelector('.lbl');
   let step = 1;
@@ -43,10 +49,21 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
 
   const pending = () => mode === 'running' && secs <= PENDING_FLOOR;
 
+  // The look of the trace (phase 5.4): styles.css keys the HUD glow and the red screen-edge vignette off
+  // `#hud[data-trace]`. Same thresholds as the trace sounds (trace-sound.js): warn at 120 s, critical at 60 s.
+  const setLook = (look) => {
+    if (el.dataset.trace === look) return;
+    el.dataset.trace = look;
+    vignette.dataset.trace = look;
+  };
+  const look = () => pending() ? 'pending' : mode === 'frozen' ? 'held'
+    : secs < 60 ? 'critical' : secs <= 120 ? 'warn' : 'calm';
+
   const render = () => {
     num.textContent = formatClock(secs);
     el.classList.toggle('hot', secs < 60 && !pending());
     label.textContent = pending() ? 'TRACE PENDING' : mode === 'frozen' ? 'TRACE HELD' : 'TRACE ETA';
+    setLook(look());
   };
 
   function start() {
@@ -75,6 +92,7 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
       if (!ended) {
         ended = true;
         el.classList.add('expired');
+        setLook('expired');
         label.textContent = 'TRACE COMPLETE';
         stop(); // no more ticks after expiry
         if (api.onEnd) api.onEnd();
@@ -119,7 +137,19 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
       render();
     },
     isRunning: () => timer !== 0,
-    dock: () => { el.classList.remove('center'); el.classList.add('corner'); },
+    /** Flies the HUD from the centre to the corner. Only transform animates (FLIP): the layout switches at once. */
+    dock: () => {
+      const first = el.getBoundingClientRect();
+      el.classList.remove('center');
+      el.classList.add('corner');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('quiet-motion');
+      if (reduced || !first.width) return;
+      const last = el.getBoundingClientRect();
+      const end = getComputedStyle(el).transform;
+      const from = `translate(${first.left + first.width / 2 - (last.left + last.width / 2)}px, `
+        + `${first.top + first.height / 2 - (last.top + last.height / 2)}px) ${end === 'none' ? '' : end} scale(${first.width / last.width})`;
+      el.animate([{ transform: from }, { transform: end }], { duration: 1000, easing: 'cubic-bezier(.65,0,.35,1)' });
+    },
     /** The trace request was closed (ghost.sh): the clock stops for good and the HUD says so. */
     close: () => {
       stop();
@@ -129,13 +159,15 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
       num.textContent = '--:--';
       el.classList.remove('hot');
       el.classList.add('dead');
+      setLook('closed');
     },
     halt: (remove = false) => {
       stop();
       retired = true;
-      if (remove) { el.remove(); return; }
+      if (remove) { el.remove(); vignette.remove(); return; }
       if (!el.classList.contains('expired')) num.textContent = '--:--';
       el.classList.remove('hot');
+      if (!el.classList.contains('expired')) setLook('held');
     },
   };
 

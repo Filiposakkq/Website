@@ -9,7 +9,8 @@ import { createSkipControl } from './skip-control.js';
 import { createGhost } from './ghost.js';
 import { createGameContext } from './context.js';
 import { createTerminal } from './tty.js';
-import { installDeveloperMenu } from './developer-menu.js';
+import { installDeveloperMenu, isLocalDevelopment } from './developer-menu.js';
+import { startPerfMonitor } from './perf.js';
 import { createAudioController } from './audio.js';
 import { createCaseFile } from './casefile.js';
 import { createBoardCommands } from './board-commands.js';
@@ -54,7 +55,14 @@ const caseFile = createCaseFile({
 const createTrace = (seconds, mode = 'running') => {
   activeTrace?.halt(true);
   audio.play('trace-appear');
-  activeTrace = startTrace(seconds, { session, mode, onSecond: createTraceSound(audio) });
+  const traceSound = createTraceSound(audio);
+  rain.setIntensity(1.3);
+  // The rain speeds up as the trace runs down (phase 5.4); game over stops it (endings.js), a new run resets it.
+  const onSecond = (secs) => {
+    traceSound(secs);
+    rain.setIntensity(secs <= 60 ? 2.4 : secs <= 120 ? 1.8 : 1.3);
+  };
+  activeTrace = startTrace(seconds, { session, mode, onSecond });
   return activeTrace;
 };
 // The board's command line (phase 4b.3). It waits on whichever session is current, so a reboot cancels its jobs.
@@ -122,6 +130,7 @@ function sweepStage() {
   screen.classList.remove('glitch', 'flash', 'g-rgb', 'g-slice', 'g-roll', 'g-invert', 'g-zoom', 'intrusion',
     'identity-lock', 'ghosted-hit', 'elliot-present', 'boot-entry', 'shutdown');
   fx.reset();
+  rain.setIntensity(1);
   srAnnouncer.replaceChildren();
   shutdownSequence.hidden = true;
   screen.style.opacity = '1';
@@ -299,6 +308,7 @@ const runDeveloperRoute = createDeveloperRoutes({
 
 prepareRun();
 power.open();
+startPerfMonitor({ allowOverride: isLocalDevelopment() });
 power.initialize.addEventListener('click', () => { power.launchStory().catch(swallowAbort); });
 power.restart.addEventListener('click', () => { power.resetGame().catch(swallowAbort); });
 installDeveloperMenu((action) => {

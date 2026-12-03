@@ -1,18 +1,23 @@
 # UI, CSS and the developer panel
 
-Valid after: phase 4b (PR #14), `main` `4f6d0de` (as written by the phase PRs; not re-checked against the code since: unverified)
+Valid after: phase 5 (PR #16, branch `overhaul/phase-5-animations`, not merged yet; the phase 5 parts were checked against the code on 2026-11-30, the rest is as written by earlier phase PRs: unverified)
 
 | File | Role |
 |---|---|
 | `index.html` | Launch dialog, `#screen`, `#output` (`role="log"`), prompt line, case trigger, shutdown and power panels (native `<dialog>`), `#srAnnouncer` |
-| `styles.css` | All game CSS in one file. One `prefers-reduced-motion` block near the end; `body.quiet-motion` rules. **Not yet compliant** with "animate only transform/opacity" (phase 5; see Known issues) |
+| `styles.css` | All game CSS in one file. One `prefers-reduced-motion` block near the end; `body.quiet-motion` rules. Compliant with "animate only transform/opacity" since phase 5.7 (`node tools/check-animations.mjs` reports 0) |
 | `js/developer-menu.js` | DEV panel, today localhost only (`isLocalDevelopment()`); phase 7 reworks it and widens it to preview hostnames |
 
 Facts that bite:
 - Stacking: `.screen` is `z-index: 2`, the ghost panel layer `3`, trace HUD and skip control `4`. The ghost panel was once under the terminal text (z-index 1).
 - Ghost panel on phones (`max-width: 680px`): top, solid background, `max-height: 54vh`.
 - "hello, friend." is centred with `position: fixed` in a `.hello-flight-layer` on `body`, then flies into the log (`moveHelloIntoChat`). Cleanup of overlays: `.elliot-echo, .ghost-sequence, .breach-sequence, .identity-surge, .hello-flight-layer`.
-- Skip control (lower right): `min-width:104px`, hold 3 s. Its logic is `js/skip-control.js` (per session, follows the engine segments); the visual rework (HOLD TO SKIP label, progress bar) is phase 5.
+- Skip control (lower right, phase 5.8): label `HOLD TO SKIP BOOT|INTRO` (tests match the last word), at least 104 x 44 px, a 3 px `scaleX` hold bar, calm idle at full text opacity, hold 3 s (`SKIP_HOLD_MS`). While it is shown `skip-control.js` sets `body.skip-visible`, and on phones (≤ 680 px) `.screen` then keeps a 60 px strip free at the bottom so the newest line stays above the control. Logic: `js/skip-control.js` (per session, follows the engine segments).
+- Screen effects (phase 5.2, `js/fx-screen.js`): `gfx` toggles `g-rgb|g-slice|g-roll|g-invert|g-zoom` on `#screen`, `glitch()` toggles `.glitch`; their colors/shadows/filters are set by the class and only transform/opacity animate. `flash()` and the slice tear bands use one fixed overlay `#fx` (`.flash`, `.slice`, z-index 3, hidden otherwise); `staticBurst()` shows `#noise` (an oversized pre-rendered tile moved with `translate3d`, no blend mode). Both overlays are created by `fx-screen.js` and cleared by `fx.reset()`.
+- Phase 5.3: `blackout()` (the scene changes in `story-data/intro.js`) first plays a 260 ms tear (`.screen.tearing` + `#fx.slice` + `#noise.on`; skipped while skipping or with reduced motion). The INITIALIZE entry (`.screen.boot-entry`, `power-ui.js`) is a CRT warm-up: scaleY open + opacity flicker, and `.screen.boot-entry::after` is a scanline layer whose opacity pulses. A voice's first `say` line in a run gets `.voice-arrive` (opacity/translateX interference that settles; `output.js`, the set is cleared by `output.reset()`; not for the floating hello). The shutdown panel (`.shutdown-*`) animates only transform/opacity, its title has a static RGB-split text-shadow, and `shutdown-arrive` no longer animates a backdrop blur (there is none now).
+- Trace HUD (phase 5.4): `trace.js` sets `#hud[data-trace]` (calm, warn ≤ 120 s, critical < 60 s, pending, held, closed, expired). `#hud::after` is the pulsing glow (opacity only); `#traceVignette` (created and removed by `trace.js` with the HUD, same `data-trace`) is the red edge vignette (no `:has()`: it restyled the whole page on every tick, measured in 5.6); `dock()` animates the move to the corner with a transform-only FLIP (no CSS transition on `#hud`). Stacking note: `#traceVignette` is z-index 3, above `.screen`.
+- Phase 5.5: `.choice` cards rise in staggered by `--i` (set in `choices.js`) and the picked one pulses on `lock()`; `.case-panel.is-opening` glitches in and its `[data-reveal-index]` entries flicker in (map nodes have their own keyframes that keep `translate(-50%, -50%)`). `fx.cascade(ms)` (`.screen.cascading` + `#fx.cascade` + noise + text scramble, then the screen is left at opacity 0) exists for phase 6 and is not called by the game yet.
+- `body.perf-lite` (phase 5.6, `js/perf.js`): hides `#noise` and the scanlines (`body::after`), stops the vignette pulse, drops the text glow on `.screen` and the `.output` colour classes, the dev overlay blur and the Elliot echo blend; `rain.js` draws half the columns. Rules name their targets (no `*`: universal selectors are matched on every style recalc).
 - Font size minimum 11px outside `.developer-*` (to fix in phase 7); `.case-*` (the board) is at 11px or more since phase 4.5.
 
 - `.output .voice-blue` (static colour `#4da6ff`, 8.21:1 on black, and a static glow) is the third voice `<???>`: name tag and text (`story-data/voices.js`). It does not animate.

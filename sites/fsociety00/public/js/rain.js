@@ -43,7 +43,8 @@ export function createRain(canvas) {
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.fillStyle = '#33ff66';
     context.font = `${CELL}px VT323, monospace`;
-    for (let i = 0; i < drops.length; i++) {
+    const every = document.body.classList.contains('perf-lite') ? 2 : 1; // perf-lite (js/perf.js): half the columns
+    for (let i = 0; i < drops.length; i += every) {
       const ch = CHARS[Math.floor(Math.random() * CHARS.length)];
       context.fillText(ch, i * CELL, drops[i] * CELL);
       if (drops[i] * CELL > canvas.height && Math.random() > 0.975) drops[i] = 0;
@@ -64,7 +65,9 @@ export function createRain(canvas) {
     frameId = requestAnimationFrame(frame);
   }
 
-  const shouldRun = () => !destroyed && !userPaused && !document.hidden && !motionBlocked();
+  // An invisible rain (opacity 0) does not draw either. The canvas fades over a CSS transition, so the last frames
+  // before 0 are not needed; when it is shown again the loop restarts from where the drops were.
+  const shouldRun = () => !destroyed && !userPaused && !document.hidden && !motionBlocked() && requestedOpacity > 0;
 
   /** Starts or stops the loop (and re-applies the opacity) to match the current conditions. */
   function sync() {

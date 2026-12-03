@@ -1,6 +1,6 @@
 # Architecture and rules
 
-Valid after: phase 4b (PR #14), `main` `4f6d0de` (as written by the phase PRs; not re-checked against the code since: unverified). Verify claims with `grep`, not line numbers.
+Valid after: phase 5 (PR #16, branch `overhaul/phase-5-animations`, not merged yet; the phase 5 parts were checked against the code on 2026-11-30, the rest is as written by earlier phase PRs: unverified). Verify claims with `grep`, not line numbers.
 
 ## Core ideas
 
@@ -19,7 +19,8 @@ Valid after: phase 4b (PR #14), `main` `4f6d0de` (as written by the phase PRs; n
 | `util.js` | `SCRAMBLE_CHARSET`, `rand`, `randomChar`, `pad2`, `formatClock`, `scrambleText` |
 | `choices.js` | `renderChoices({ container, options, onPick, className })` |
 | `tty.js` | `createTerminal`: prompt, `readCommand({signal})`, focus rules, `key-tick` sound on real keys (ignores Ctrl/Cmd/Alt shortcuts). No story knowledge |
-| `rain.js` | `createRain(canvas)` returns `{ setOpacity, setIntensity, pause, resume, destroy }`; pauses when hidden; reacts live to reduced motion and `quiet-motion` |
+| `rain.js` | `createRain(canvas)` returns `{ setOpacity, setIntensity, pause, resume, destroy }`; pauses when hidden or at opacity 0 (phase 5.6); reacts live to reduced motion and `quiet-motion`; draws every other column under `body.perf-lite`; `setIntensity` follows the trace (phase 5.4, `story.js createTrace`) |
+| `perf.js` | Phase 5.6 adaptive quality: `startPerfMonitor({ allowOverride })` sets `body.perf-lite` on weak devices (≤ 4 cores, ≤ 4 GB, or touch + short side under 500 px) or after two 2 s windows averaging over 28 ms per frame (sampled every ~10 s); one-way. `?perf=full|lite` forces it on localhost only. `looksWeak` / `sustainedSlow` are pure and checked by `tools/perf.mjs` |
 | `source.js` | Third layer of the Level 01 key (console message). Do not touch lightly |
 
 ## Rules every new code must follow

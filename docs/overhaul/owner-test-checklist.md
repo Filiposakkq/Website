@@ -82,6 +82,21 @@ Play once on a phone and once on a desktop on the preview. Agents did not hear a
 - [ ] **Screen reader (unverified):** the command output is a log region; the progress bar is silent, the start and the result are read. Is that enough?
 - [ ] **Trace sounds:** with the longer window the first three minutes only tick; the first warning comes at two minutes left, the critical one at one minute. Does that build well?
 
+## Phase 5 only: animations, trace effects, performance
+
+Play once on a phone and once on a desktop on the preview. Agents only saw headless screenshots: nobody has seen these move on a real screen.
+
+- [ ] **Glitches:** during the intro, do the glitches look different from each other and good? `slice` now has horizontal tear bands, `invert` is a colour-shifted negative (no white flash), `rgb` splits pink/cyan. Is the white `flash` too strong?
+- [ ] **Boot:** after INITIALIZE the screen opens from a line and flickers twice, with a scanline pulse. Too much, too little?
+- [ ] **Scene changes:** the two cuts to black in the intro (after the boot, and after the wipe) now tear sideways with static first. Does it read as a cut?
+- [ ] **Voices:** the watcher's first line (and the blue `<???>`'s first line) flickers in like interference. Readable, not annoying?
+- [ ] **Trace:** the HUD flies from the centre to the corner (does the jump from two lines to one at the start look wrong?); with 2 minutes left it glows and a red vignette appears at the screen edges, under 1 minute both pulse faster; the rain speeds up. Too strong or too weak? On a phone the HUD must not cover the ghost panel's label.
+- [ ] **Choices and board:** the trust cards rise from below one by one, the chosen one pulses and the other fades. The CASE FILE board glitches in and its entries flicker in. Timing OK?
+- [ ] **Shutdown / game over:** the big title has a red/cyan colour split: still easy to read? (The full TRACED sequence is phase 6.)
+- [ ] **Skip control:** reads HOLD TO SKIP BOOT / INTRO, is easy to hold with a thumb, and no boot text hides under it on the phone.
+- [ ] **Smoothness:** does anything stutter on your phone? Most phones start in `perf-lite` automatically (no noise overlay, no scanlines, no text glow, half the rain). **Decision for you after this test:** keep lite on phones, or start phones in full quality? (`?perf=full` only works on localhost, so to compare, tell me and I can add a temporary switch for the preview.)
+- [ ] **Hover:** the colour changes on hover (skip control, CASE FILE button, DEV buttons) are now instant instead of fading. Fine?
+
 ## C. Report format
 
 For each problem: device and OS, browser and version, the steps, what you expected, what happened, screenshot or screen recording. Put it in the PR as a comment or give it to the Claude that fixes it with prompt 4 in `prompts.md`.
