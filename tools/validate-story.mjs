@@ -256,6 +256,49 @@ if (story) {
   }
 }
 
+// ---- the TRACED game over (phase 6): story data run by endings.js with its own engine
+console.log('\ntraced sequence');
+{
+  const { TRACED } = await load('story-data/traced.js');
+  const traced = { segments: [{ id: 'traced', skippable: 'traced', nodes: TRACED.nodes }] }; // as on its second showing
+  const problems = validateStory(traced, known);
+  problems.forEach((problem) => fail(`traced: ${problem}`));
+  if (!problems.length) {
+    const result = await dryRun(traced, {});
+    const text = result.log.filter((entry) => /^(line|cmd):/.test(entry)).map((entry) => entry.replace(/^\w+: /, ''));
+    const order = ['CONNECTION SOURCE IDENTIFIED', 'TRIANGULATING', 'COORDINATES LOCKED', 'INITIATING REMOTE TAKEOVER',
+      'echo "I can see you."', 'cat /etc/shadow', 'ACCESS GRANTED', 'CONNECTION SEVERED BY REMOTE HOST.'];
+    const positions = order.map((needle) => text.findIndex((entry) => entry.includes(needle)));
+    expect(positions.every((pos, i) => pos >= 0 && (i === 0 || pos > positions[i - 1])),
+      `valid, ${result.stats.steps} steps, the beats are in order (${positions.join(', ')})`);
+  }
+  // SAFETY (phase 6.6): the sequence must never read the player's real IP, location, timezone or device, and every
+  // address it shows is from a documentation range or redacted.
+  const FORBIDDEN = [/geolocation/, /\bfetch\s*\(/, /XMLHttpRequest/, /resolvedOptions\(\)\s*\.\s*timeZone/,
+    /navigator\s*\.\s*userAgent/, /RTCPeerConnection/, /\bWebSocket\s*\(/];
+  const leaks = (source) => FORBIDDEN.filter((rx) => rx.test(source)).map(String);
+  for (const file of ['story-data/traced.js', 'endings.js', 'fx-screen.js']) {
+    const found = leaks(await readFile(js(file), 'utf8'));
+    expect(found.length === 0, `${file} reads no real identity data (${found.join(', ') || 'clean'})`);
+  }
+  const probes = ['navigator.geolocation.getCurrentPosition(f)', 'await fetch("https://ipinfo.io")', 'new XMLHttpRequest()',
+    'Intl.DateTimeFormat().resolvedOptions().timeZone', 'navigator.userAgent', 'new RTCPeerConnection()', 'new WebSocket(u)'];
+  expect(probes.every((probe) => leaks(probe).length === 1), 'the identity check catches each forbidden API');
+  const shown = JSON.stringify(TRACED);
+  const addresses = shown.match(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.(?:\d{1,3}|█+)/g) ?? [];
+  const docRange = (address) => /^(192\.0\.2|198\.51\.100|203\.0\.113)\./.test(address);
+  expect(addresses.length > 0 && addresses.every(docRange), `TRACED shows only documentation-range addresses (${addresses.join(', ')})`);
+
+  // the game-over panel's stats (endings.js aftermathStats, phase 6.4)
+  const { aftermathStats } = await load('endings.js');
+  const stats = Object.fromEntries(aftermathStats({ route: 'watcher', hintsUsed: 2, elapsed: 754,
+    evidence: { a: 'unlocked', b: 'decrypted', c: 'compromised', d: 'locked' } }));
+  expect(stats.ROUTE === 'TRUSTED WATCHER' && stats['EVIDENCE READ'] === '2' && stats['EVIDENCE LOST'] === '1'
+    && stats['HINTS USED'] === '2' && stats['TIME SURVIVED'] === '12:34', `aftermath stats (${JSON.stringify(stats)})`);
+  const empty = Object.fromEntries(aftermathStats({}));
+  expect(empty.ROUTE === 'UNDECIDED' && empty['TIME SURVIVED'] === '00:00', 'aftermath stats of an empty snapshot');
+}
+
 // ---- the case file introduction in the story (phase 4b.1, 4b.2)
 if (story) {
   console.log('\ncase file introduction');

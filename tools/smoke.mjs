@@ -218,6 +218,12 @@ async function loseByLockout(page) {
 }
 
 async function loseByTraceExpiry(page) {
+  await spendHints(page);
+  await waitOutput(page, '*** TRACE COMPLETE ***', 150000);
+  await waitShown(page, '#powerPanel', 90000);
+}
+
+async function spendHints(page) {
   // Each hint costs 30 s and is typed out slowly; commands sent while it types are dropped,
   // so wait for the full hint text before sending the next one.
   // (Two hints only: the third one reveals the console part and has its own scenario.)
@@ -230,8 +236,6 @@ async function loseByTraceExpiry(page) {
     await waitOutput(page, tail, 30000);
     await sleep(500);
   }
-  await waitOutput(page, '*** TRACE COMPLETE ***', 150000);
-  await waitShown(page, '#powerPanel', 60000);
 }
 
 // Reboot and check that the new run is clean: one BIOS stream, one HUD, no leftovers.
@@ -329,14 +333,66 @@ scenarios.push({
   contextOptions: DESKTOP,
   async run({ page }) {
     await playToShell(page, { who: 'unknown', how: 'type', reduced: false });
-    await loseByTraceExpiry(page);
-    const hud = await page.evaluate(() => ({
+    // Phase 6: the TRACED sequence. While the remote host types, a key prints one "input locked" notice.
+    await spendHints(page);
+    await waitOutput(page, 'INITIATING REMOTE TAKEOVER', 200000);
+    const hudDuring = await page.evaluate(() => ({
       text: document.querySelector('#hud .num')?.textContent,
       label: document.querySelector('#hud .lbl')?.textContent,
     }));
-    if (hud.text !== '00:00' || hud.label !== 'TRACE COMPLETE') {
-      throw new Error(`expired HUD should read 00:00 / TRACE COMPLETE, got ${JSON.stringify(hud)}`);
+    if (!(await page.evaluate(() => document.getElementById('skipHint').hidden))) {
+      throw new Error('the first TRACED sequence of a page must not offer a skip');
     }
+    await page.keyboard.press('x');
+    await page.keyboard.press('y');
+    await waitOutput(page, '[input locked', 10000);
+    await waitShown(page, '#powerPanel', 90000);
+    const order = await page.evaluate(() => {
+      const text = document.getElementById('output').textContent;
+      return ['*** TRACE COMPLETE ***', 'CONNECTION SOURCE IDENTIFIED', 'COORDINATES LOCKED', 'INITIATING REMOTE TAKEOVER',
+        'echo "I can see you."', 'ACCESS GRANTED', 'CONNECTION SEVERED BY REMOTE HOST.'].map((needle) => text.indexOf(needle));
+    });
+    if (order.some((pos, i) => pos < 0 || (i > 0 && pos < order[i - 1]))) throw new Error(`TRACED beats missing or out of order: ${order}`);
+    const notices = await page.evaluate(() => document.getElementById('output').textContent.split('[input locked').length - 1);
+    if (notices !== 1) throw new Error(`expected one input-locked notice, got ${notices}`);
+    if (hudDuring.text !== '00:00' || hudDuring.label !== 'TRACE COMPLETE') {
+      throw new Error(`expired HUD should read 00:00 / TRACE COMPLETE during the sequence, got ${JSON.stringify(hudDuring)}`);
+    }
+    // The hard cut removes the HUD and its vignette; the panel says what happened.
+    const after = await page.evaluate(() => ({
+      huds: document.querySelectorAll('#hud, #traceVignette').length,
+      title: document.getElementById('powerTitle').textContent,
+      screen: document.getElementById('screen').style.opacity,
+    }));
+    if (after.huds !== 0 || after.title !== 'YOU WERETRACED' || after.screen !== '0') {
+      throw new Error(`after the hard cut: ${JSON.stringify(after)}`);
+    }
+  },
+});
+
+// Phase 6.5: with reduced motion the TRACED text still appears in order (instantly, like the rest of the story),
+// with no cascade or flicker, and the panel follows.
+scenarios.push({
+  name: 'reduced: trace expiry -> TRACED text and panel without the cascade',
+  contextOptions: REDUCED,
+  async run({ page }) {
+    await playToShell(page, { who: 'watcher', how: 'click', reduced: true });
+    await spendHints(page);
+    await waitOutput(page, 'CONNECTION SEVERED BY REMOTE HOST.', 150000);
+    await waitShown(page, '#powerPanel', 30000);
+    const state = await page.evaluate(() => {
+      const text = document.getElementById('output').textContent;
+      return {
+        order: ['CONNECTION SOURCE IDENTIFIED', 'COORDINATES LOCKED', 'echo "I can see you."', 'ACCESS GRANTED',
+          'CONNECTION SEVERED BY REMOTE HOST.'].map((needle) => text.indexOf(needle)),
+        effects: document.querySelectorAll('.screen.cascading, #fx.cascade, #fx.slice, #noise.on').length,
+        title: document.getElementById('powerTitle').textContent,
+        route: document.getElementById('powerStats').textContent.includes('TRUSTED WATCHER'),
+      };
+    });
+    if (state.order.some((pos, i) => pos < 0 || (i > 0 && pos < state.order[i - 1]))) throw new Error(`text out of order: ${state.order}`);
+    if (state.effects) throw new Error(`effects left on with reduced motion: ${state.effects}`);
+    if (state.title !== 'YOU WERETRACED' || !state.route) throw new Error(`panel: ${JSON.stringify(state)}`);
   },
 });
 
@@ -504,6 +560,14 @@ scenarios.push({
     await sleep(500);
     const pending = await page.evaluate(async () => (await import('/js/session.js')).currentSession().pending());
     if (pending > 6) throw new Error(`${pending} timer handle(s) look too many after the reboot`);
+    // Phase 6.5: the second TRACED sequence in the same page can be held-to-skip to the panel.
+    await chooseTrust(page, 'unknown', 'click');
+    await reachPuzzle(page);
+    await spendHints(page);
+    await holdSkip(page, 'SEQUENCE');
+    await waitShown(page, '#powerPanel', 8000);
+    const panel = await page.evaluate(() => document.getElementById('powerTitle').textContent);
+    if (panel !== 'YOU WERETRACED') throw new Error(`skipped sequence should end on the TRACED panel, got ${panel}`);
   },
 });
 

@@ -58,7 +58,7 @@ const COMMON_FIELDS = ['type', 'note'];
 export const GFX_NAMES = ['rgb', 'slice', 'roll', 'invert', 'zoom'];
 export const TRACE_ACTIONS = ['start', 'dock', 'boost', 'slow', 'set', 'mode', 'close'];
 export const TRACE_MODES = ['running', 'frozen', 'lethal'];
-export const SKIP_TARGETS = [false, 'boot', 'intro'];
+export const SKIP_TARGETS = [false, 'boot', 'intro', 'traced'];
 // Nodes that are only presentation: a skip drops them entirely.
 const DROPPED_WHEN_SKIPPING = new Set(['sfx', 'gfx', 'flash', 'static', 'corrupt', 'wait']);
 

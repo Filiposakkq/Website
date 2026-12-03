@@ -1,9 +1,26 @@
 // The bad endings: the shutdown sequence after a game over and the watcher's takeover. Text and timing are story
 // data (story-data/endings.js); this module drives the overlays. Created once per page.
 
-import { pad2 } from './util.js';
+import { pad2, formatClock } from './util.js';
 import { GAME_OVER, TAKEOVER } from './story-data/endings.js';
+import { TRACED } from './story-data/traced.js';
 import { TRACE } from './story-data/constants.js';
+
+/**
+ * The game-over panel's stats from `caseFile.snapshot()` (pure: checked by tools/validate-story.mjs).
+ * @returns {Array<[string, string]>} label, value
+ */
+export function aftermathStats(snap) {
+  const states = Object.values(snap?.evidence ?? {});
+  const route = { unknown: 'TRUSTED UNKNOWN', watcher: 'TRUSTED WATCHER' }[snap?.route] ?? 'UNDECIDED';
+  return [
+    ['ROUTE', route],
+    ['EVIDENCE READ', String(states.filter((s) => s === 'unlocked' || s === 'decrypted').length)],
+    ['EVIDENCE LOST', String(states.filter((s) => s === 'compromised').length)],
+    ['HINTS USED', String(snap?.hintsUsed ?? 0)],
+    ['TIME SURVIVED', formatClock(snap?.elapsed ?? 0)],
+  ];
+}
 
 /**
  * @param {object} deps
@@ -16,10 +33,17 @@ import { TRACE } from './story-data/constants.js';
  * @param {() => void} deps.stopAmbient
  * @param {(opacity: number, immediate?: boolean) => void} deps.setRain
  * @param {(dialog: HTMLDialogElement) => void} deps.openModal
+ * @param {(nodes: object[], options: { id: string, skippable?: string|false, extras?: object }) => Promise<void>} deps.runSequence
+ * @param {() => { onAbort: (fn: () => void) => void }} deps.getSession
+ * @param {(ms?: number) => Promise<void>} deps.cascade  fx.cascade (phase 5): leaves #screen black
  */
-export function createEndings({ screen, line, audio, wait, caseFile, closePrompt, stopAmbient, setRain, openModal }) {
+export function createEndings({ screen, line, audio, wait, caseFile, closePrompt, stopAmbient, setRain, openModal, runSequence, getSession, cascade }) {
   const byId = (id) => document.getElementById(id);
   const powerPanel = byId('powerPanel');
+  const powerLabel = powerPanel.querySelector('.power-label');
+  const powerTitle = byId('powerTitle');
+  const powerStatus = byId('powerStatus');
+  const powerStats = byId('powerStats');
   const restartControl = byId('restartControl');
   const sequence = byId('shutdownSequence');
   const kicker = byId('shutdownKicker');
@@ -29,23 +53,92 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
   const meter = byId('shutdownMeter');
   const events = byId('shutdownEvents');
 
-  /** The remote session ends; the local terminal then powers down. */
+  /**
+   * The run ends badly. 'TRACE COMPLETE' plays the TRACED sequence (story-data/traced.js); every other reason
+   * (LOCKED OUT, SESSION COMPROMISED, the developer test) plays the shorter shutdown overlay.
+   */
   async function gameOver(trace, reason) {
     caseFile.setFailureOutcome(reason);
     closePrompt();
     stopAmbient();
-    const data = reason === GAME_OVER.traceExpired.reason ? GAME_OVER.traceExpired : GAME_OVER.closed;
-    const traceExpired = data === GAME_OVER.traceExpired;
+    if (reason === TRACED.reason) await traced(trace);
+    else await shutdown(trace, reason);
+  }
+
+  /** The trace reached 00:00: the source is identified and a remote operator takes the terminal. */
+  async function traced(trace) {
+    trace.halt(false); // the HUD stays on 00:00 / TRACE COMPLETE
+    audio.play('trace-expire');
+    line();
+    line(`*** ${TRACED.reason} ***`, 'warn');
+    const hardCut = async (ms) => {
+      audio.stopAll(); // abrupt on purpose: the silence is part of the effect
+      setRain(0, true);
+      trace.halt(true); // the HUD and the vignette go with the picture
+      screen.style.opacity = '0';
+      document.body.classList.add('powering-down');
+      await wait(ms);
+    };
+    // Players see this often: from the second full showing in this page it can be held-to-skip to the panel.
+    const skippable = tracedSeen ? 'traced' : false;
+    await runSequence(TRACED.nodes, { id: 'traced', skippable, extras: { lockInput, cascade, hardCut } });
+    tracedSeen = true;
+    audio.setScene('shutdown'); // the low traced bed under the panel
+    showAftermath(TRACED.aftermath);
+  }
+
+  /**
+   * The game-over panel for every ending (the power dialog): headline and status per reason, the run's stats,
+   * then [ REBOOT SYSTEM ].
+   */
+  function showAftermath({ label, title, status }) {
+    powerLabel.textContent = label;
+    powerTitle.replaceChildren(title[0], document.createElement('br'), title[1]);
+    powerStatus.textContent = status;
+    powerStats.replaceChildren(...aftermathStats(caseFile.snapshot()).flatMap(([name, value]) => {
+      const dt = document.createElement('dt');
+      dt.textContent = name;
+      const dd = document.createElement('dd');
+      dd.textContent = value;
+      return [dt, dd];
+    }));
+    powerStats.hidden = false;
+    openModal(powerPanel);
+    restartControl.focus();
+  }
+
+  let tracedSeen = false; // per page (createEndings runs once), not per run: a reboot keeps it
+
+  // While the remote host types, the player's keys do nothing (the prompt is closed). The first typing key prints
+  // one quiet notice. No focus is moved or trapped; the listener ends with the beat or with the session.
+  let unlockInput = null;
+  function lockInput(on) {
+    unlockInput?.abort();
+    unlockInput = null;
+    if (!on) return;
+    const controller = new AbortController();
+    unlockInput = controller;
+    getSession().onAbort(() => controller.abort());
+    addEventListener('keydown', (event) => {
+      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+      controller.abort();
+      audio.play('cmd-fail');
+      line(TRACED.inputLocked, 'dim');
+    }, { signal: controller.signal });
+  }
+
+  /** The remote session ends; the local terminal then powers down. */
+  async function shutdown(trace, reason) {
+    const data = GAME_OVER.closed;
     audio.setScene('shutdown');
     audio.play(data.cue);
-    trace.halt(!traceExpired);
+    trace.halt(true);
     document.body.classList.add('powering-down');
     setRain(0, true);
     line();
     line(`*** ${reason} ***`, 'warn');
     line(data.statusLine, 'warn');
 
-    sequence.classList.toggle('trace-expired', traceExpired);
     kicker.textContent = data.kicker;
     title.replaceChildren(...data.title.map((word) => {
       const span = document.createElement('span');
@@ -69,13 +162,12 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     }
 
     sequence.hidden = true;
-    const powerDown = line(GAME_OVER.powerDownLine, 'big powering-down-line');
+    const powerLine = line(GAME_OVER.powerDownLine, 'big powering-down-line');
     await wait(900);
-    powerDown.classList.add('powering-down-line-active');
+    powerLine.classList.add('powering-down-line-active');
     screen.classList.add('shutdown');
     await wait(1350);
-    openModal(powerPanel);
-    restartControl.focus();
+    showAftermath(GAME_OVER.panels[reason] ?? GAME_OVER.panels.default);
   }
 
   /** The watcher takes over the guest shell (the `abort` trap on his route). The player is left with a short clock. */

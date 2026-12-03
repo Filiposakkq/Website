@@ -298,6 +298,20 @@ dialog.launch::backdrop, dialog.power-panel::backdrop { background: #000; }
 }
 .power-status { color: var(--warn); font-size: 0.65em; }
 .power-status span { color: #777; }
+/* the run's stats on the game-over panel (endings.js showAftermath, phase 6.4); #8f8f8f on black is 6.4:1 */
+.power-stats {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 16px;
+  justify-content: center;
+  margin: 14px 0 0;
+  font-size: max(11px, 0.62em);
+  letter-spacing: 0.12em;
+  text-align: left;
+}
+.power-stats[hidden] { display: none; }
+.power-stats dt { color: #8f8f8f; }
+.power-stats dd { margin: 0; color: #e8e8e8; }
 .power-core {
   position: relative;
   display: grid;
@@ -569,16 +583,6 @@ dialog.launch::backdrop, dialog.power-panel::backdrop { background: #000; }
   box-shadow: 0 0 12px var(--warn);
 }
 .shutdown-crosshair i:last-child { top: auto; bottom: -5px; opacity: 0.4; }
-.shutdown-sequence.trace-expired {
-  background:
-    radial-gradient(ellipse at 50% 52%, rgba(130, 0, 0, 0.3), transparent 60%),
-    rgba(0, 0, 0, 0.72);
-}
-.shutdown-sequence.trace-expired .shutdown-frame {
-  border-color: rgba(255, 59, 59, 0.95);
-  box-shadow: 0 0 58px rgba(255, 0, 0, 0.28), inset 0 0 52px rgba(255, 0, 0, 0.1);
-}
-.shutdown-sequence.trace-expired .shutdown-title span + span { color: #fff; }
 
 .ghost-sequence {
   position: fixed;

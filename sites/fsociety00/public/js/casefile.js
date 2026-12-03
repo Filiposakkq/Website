@@ -611,6 +611,7 @@ export function createCaseFile({
       relayVerified: state.relayVerified,
       watcherIsolated: state.watcherIsolated,
       outcome: state.outcome,
+      elapsed: elapsed(), // seconds since INITIALIZE (the game-over panel shows it)
     }),
   };
 }

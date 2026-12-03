@@ -1,6 +1,6 @@
 # Story, level and evidence code
 
-Valid after: phase 5 (PR #16, branch `overhaul/phase-5-animations`, not merged yet; the phase 5 parts were checked against the code on 2026-11-30, the rest is as written by earlier phase PRs: unverified). The plot itself is in [`../story/story-bible.md`](../story/story-bible.md).
+Valid after: phase 6 (PR #17 on branch `overhaul/phase-6-traced`, stacked on phase 5 PR #16; neither merged yet; the phase 5 and 6 parts were checked against the code on 2026-11-30, the rest is as written by earlier phase PRs: unverified; **nothing of phases 5 and 6 has been tested on a real device yet**). The plot itself is in [`../story/story-bible.md`](../story/story-bible.md).
 
 | File | Role |
 |---|---|
@@ -32,3 +32,4 @@ A story is `{ initialState, routes?, segments: [{ id, skippable, announce, nodes
 - **State** is a small object; `engine.getState()` returns a read-only copy plus the pointer (for the phase 7 inspector). `run({ from: label, state })` starts anywhere (developer routes).
 - **Validation** (`tools/validate-story.mjs`): node types and fields, label and `choice.next` targets, audio cues and scenes, glitch names, case file calls, developer-route labels, plus a dry run for every combination of choices.
 - **Voices on screen (phase 5.3):** `output.js say()` gives the first line of each voice in a run the class `voice-arrive` (an interference entrance), except the floating "hello" line and when skipping or with reduced motion; `output.reset()` forgets which voices have spoken.
+- **Bad endings:** `endings.js gameOver(trace, reason)`: `'TRACE COMPLETE'` plays the TRACED sequence, story data in `story-data/traced.js` run by `story.js runSequence()` (its own engine on the current session, host inherited from the engine host plus `extras`); the other reasons play the shutdown overlay (`story-data/endings.js GAME_OVER.closed`). `validate-story.mjs` validates and dry-runs `TRACED.nodes`. Every ending finishes in `showAftermath` (the power dialog with a headline per reason from `TRACED.aftermath` / `GAME_OVER.panels`, and the stats from `aftermathStats(caseFile.snapshot())`).
