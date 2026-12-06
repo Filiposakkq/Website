@@ -1,6 +1,6 @@
 # UI, CSS and the developer panel
 
-Valid on `main` at `9cde29f` (phase 9; phases 5, 6, 7 and 9 were merged on 2026-12-03). Nothing under `sites/fsociety00` has changed since (phase 8 touched only `sites/main`; checked with `git diff` on 2026-12-06). Each phase PR updated this file with its own changes; the 2026-12-06 docs pass fixed this line but did not re-verify every claim line by line: treat older claims as unverified. **Phases 5 to 9 have not been tested on a real device yet.**
+Valid on `main` at `9cde29f` (phase 9; phases 5, 6, 7 and 9 were merged on 2026-12-03). Nothing under `sites/fsociety00` changed after that until phase 10 (phase 8 touched only `sites/main`; checked with `git diff` on 2026-12-06). Phase 10 (PR #32, merged 2026-12-06) added the Czech page `/cs/` and the `t()` text table; the lines that mention phase 10 describe it. Each phase PR updated this file with its own changes; the 2026-12-06 docs pass fixed this line but did not re-verify every claim line by line: treat older claims as unverified. **Phases 5 to 9 have not been tested on a real device yet.**
 
 | File | Role |
 |---|---|

@@ -110,7 +110,7 @@ Let the trace run out once (spend hints: each costs 30 s). Then reboot and let i
 
 ## Phase 10 only: the Czech game (`fsociety.filiposakkq.dev/cs/`)
 
-All Czech text is Claude's draft. The tables are `sites/fsociety00/public/js/i18n/cs/*.js` (English on the left, Czech on the right) and the page `sites/fsociety00/public/cs/index.html`.
+Merged on 2026-12-06 before this test (owner decision), so test it on `fsociety.filiposakkq.dev/cs/`. All Czech text is Claude's draft. The tables are `sites/fsociety00/public/js/i18n/cs/*.js` (English on the left, Czech on the right) and the page `sites/fsociety00/public/cs/index.html`.
 
 - [ ] **Language links:** the launch screen shows EN / CZ; CZ opens `/cs/`, EN goes back. On the main site's Czech page the fsociety00 card opens the Czech game.
 - [ ] **Proofread while playing:** the boot story, the trust choice, both notes, help, hints, the case file and board, scan / intercept / decrypt messages, the ending, the game-over panels. Note any line that sounds machine-translated, any wrong gender or case, any English left that should be Czech. (On purpose English: commands, the boot log, packet rows and dumped files, `I can see you.`, `hello, friend.`, `bonsoir.`, voice handles like `<unknown>`.)
