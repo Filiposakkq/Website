@@ -24,9 +24,14 @@ To add a project: copy a `<li class="work-card">` (in **both** `index.html` and 
 
 All card texts are Claude's drafts from the READMEs, for the owner to approve.
 
-## Toolkit
+## About section
 
-Three groups of chips (each chip fills the note under them): **Building with** HTML, CSS, JavaScript, TypeScript (Vektra); **Games & mods** C# (tModLoader), GDScript (Godot), Redscript (Cyberpunk 2077); **Exploring** Python, Lua / Luau. The new chips come from the languages of the repositories above. Lua / Luau has no repository; it stays because the owner wrote it.
+Since 2026-12-06 (owner: "rework the tables"), the About section has no boxes. Under the heading and a short bio:
+
+- **"Where my projects come from"** (`<section class="origins">`): one row per project (`<li class="origin" data-accent="…">`), with three steps: what inspired it (Mr. Robot, Chess.com, Cyberpunk 2077 twice, Terraria: Calamity), what it is built with (HTML/CSS/JavaScript, TypeScript, GDScript, Redscript, C#) and the project, which links to its card (`#project-fsociety00`, `#project-vektra`, …; the cards carry these ids). A wire in the project's accent joins the steps; it draws in once when the section is revealed (`transform` only) and is simply there with reduced motion. Phones get a vertical path. Screen readers hear each row as one sentence ("Mr. Robot, built with HTML, CSS, JavaScript, became fsociety00"; hidden connector words). The lead keeps the owner's "about 80%" from the old inspiration card.
+- **Learning next** Python and Lua / Luau (no repository yet; kept because the owner listed them), **Speaking** English and Czech with a link to the other language, and the owner's motto in both languages (the Czech half marked `lang="cs"`).
+- Removed: the toolkit chips and their note (review item 16 was about their `aria-pressed`; they no longer exist), the EN/CZ phrase switcher (the site has a real Czech page now) and the 80% card.
+- To add a project: add an `origin` row on both pages (and an accent and `--d` delay in `styles.css` if it is a new accent).
 
 ## Channel log
 
@@ -58,7 +63,7 @@ The fsociety00 card's mini terminal (decorative, `aria-hidden`) has a fourth lin
 
 ## Czech version (`/cs/`)
 
-- `sites/main/public/cs/index.html` is a full translation of the English page with the same structure: the same cards, `data-file` / `data-accent` values, template ids, chips and log lines (`tools/main-site.mjs` fails if the counts or ids drift). It uses absolute paths (`/styles.css`, `/script.js`, `/img/…`).
+- `sites/main/public/cs/index.html` is a full translation of the English page with the same structure: the same cards, `data-file` / `data-accent` values, template ids, origins rows and log lines (`tools/main-site.mjs` fails if the counts or ids drift). It uses absolute paths (`/styles.css`, `/script.js`, `/img/…`).
 - `<html lang="cs">`, canonical `https://filiposakkq.dev/cs/`, `og:locale cs_CZ`. Both pages carry `hreflang` alternates (`en` → `/`, `cs` → `/cs/`, `x-default` → `/`). The header has a small language link (`.lang-switch`: CZ on the English page, EN on the Czech one).
 - `script.js` picks its strings by `document.documentElement.lang` (`strings.en` / `strings.cs`: the rotating "lately into" lines and the Discord copy messages). Add a key to both when adding a string.
 - Left in English on purpose: project and boss names, the decorative `aria-hidden` labels on the visuals and the fsociety00 mini terminal (they mirror the English game), and the devlog (linked as "PŘEČÍST DEVLOG V ANGLIČTINĚ", `hreflang="en"`). The `og.png` image text is English.

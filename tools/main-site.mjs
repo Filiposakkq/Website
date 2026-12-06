@@ -6,7 +6,7 @@
 // Serves the site on a random local port and, in Chromium:
 //   1. loads it at 1280x800 and fails on console errors, page errors or failed requests;
 //   2. runs axe-core (WCAG 2.1 A/AA) once with motion and once with reduced motion;
-//   3. walks the page with the keyboard: skip link first, tool chips and language cards toggle aria-pressed
+//   3. walks the page with the keyboard: skip link first; the "where my projects come from" map links to real projects
 //      with Enter/Space, the Czech phrase carries lang="cs", the "fsociety" key sequence opens the dialog,
 //      focus moves into it and Escape closes it and returns focus;
 //   4. checks that the project card's pointermove handler reads no layout and that the reveal items reveal once;
@@ -158,29 +158,17 @@ async function scrollThrough(page) {
   });
   check('keyboard: every link and button shows a focus outline', focusOutline.length === 0, focusOutline.join(', '));
 
-  const pressed = () => page.evaluate(() => [...document.querySelectorAll('.tool-chip')].map((b, i) => (b.getAttribute('aria-pressed') === 'true' ? i : -1)).filter((i) => i >= 0).join(','));
-  const lastChip = (await page.locator('.tool-chip').count()) - 1;
-  await page.locator('.tool-chip').nth(1).focus(); await page.keyboard.press('Enter');
-  const chipState = await pressed();
-  check('item 16: Enter on a tool chip sets aria-pressed (only that one)', chipState === '1', `pressed: ${chipState}`);
-  await page.locator('.tool-chip').nth(lastChip - 1).focus(); await page.keyboard.press('Space');
-  const chipState2 = await pressed();
-  check('item 16: Space on another chip moves aria-pressed', chipState2 === String(lastChip - 1), `pressed: ${chipState2}`);
-  const note = await page.evaluate(() => { const n = document.getElementById('toolkitNote'); return { live: n?.getAttribute('aria-live'), text: n?.textContent }; });
-  check('item 16: aria-controls target is a polite live region with the tool text', note.live === 'polite' && note.text.length > 0 && note.text !== 'Pick a tool to peek inside my toolkit', JSON.stringify(note));
-
-  await page.locator('.language-card').nth(1).focus(); await page.keyboard.press('Enter');
-  await page.waitForTimeout(400);
-  const phrase = await page.evaluate(() => {
-    const p = document.getElementById('languagePhrase');
-    const cs = p.querySelector('[lang]') ?? p;
-    return { text: p.textContent, lang: cs.getAttribute('lang'), live: p.getAttribute('aria-live'), pressed: [...document.querySelectorAll('.language-card')].map((b) => b.getAttribute('aria-pressed')).join('') };
-  });
-  check('language: Czech phrase shown, marked lang="cs", polite, pressed state moved', phrase.text.startsWith('Tvoř') && phrase.lang === 'cs' && phrase.live === 'polite' && phrase.pressed === 'falsetrue', JSON.stringify(phrase));
-  await page.locator('.language-card').nth(0).focus(); await page.keyboard.press('Space');
-  await page.waitForTimeout(400);
-  const phraseEn = await page.evaluate(() => { const p = document.getElementById('languagePhrase'); return { text: p.textContent, lang: (p.querySelector('[lang]') ?? p).getAttribute('lang') }; });
-  check('language: back to English drops lang="cs"', phraseEn.text.startsWith('Keep') && phraseEn.lang !== 'cs', JSON.stringify(phraseEn));
+  // About: "where my projects come from". Every row ends in a link to a project on this page, the wires
+  // have finished drawing (the section was scrolled through above), and the motto's Czech half is marked.
+  const origins = await page.evaluate(() => ({
+    rows: document.querySelectorAll('.origin').length,
+    broken: [...document.querySelectorAll('.origin-to')].map((a) => a.getAttribute('href')).filter((h) => !h?.startsWith('#') || !document.getElementById(h.slice(1))),
+    wires: [...document.querySelectorAll('.origin-node')].map((n) => getComputedStyle(n, '::after')).filter((a) => a.display !== 'none' && !['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(a.transform)).length,
+    motto: document.querySelector('.about-motto [lang="cs"]')?.textContent,
+  }));
+  check('about: every project in the origins map links to its card on the page', origins.rows === 5 && origins.broken.length === 0, JSON.stringify(origins));
+  check('about: the origin wires finished drawing after the reveal', origins.wires === 0, JSON.stringify(origins));
+  check('about: the Czech half of the motto is marked lang="cs"', origins.motto?.startsWith('Tvoř'), JSON.stringify(origins));
 
   // External links.
   const external = await page.evaluate(() => [...document.querySelectorAll('a[target="_blank"]')].map((a) => ({
@@ -227,10 +215,11 @@ async function scrollThrough(page) {
   check('reduced motion: scroll-behavior is not smooth', smooth !== 'smooth', smooth);
   const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => `${a.animationName ?? a.transitionProperty} on ${a.effect?.target?.className}`));
   check('reduced motion: no running animations or transitions after load', running.length === 0, running.slice(0, 6).join(', '));
-  const chip = page.locator('.tool-chip').first();
-  await chip.hover();
-  const moved = await chip.evaluate((el) => getComputedStyle(el).transform);
-  check('reduced motion: hover does not move a chip', moved === 'none' || moved === 'matrix(1, 0, 0, 1, 0, 0)', moved);
+  const card = page.locator('.contact-card').first();
+  await card.hover();
+  const moved = await card.evaluate((el) => getComputedStyle(el).transform);
+  const wires = await page.evaluate(() => [...document.querySelectorAll('.origin-node')].map((n) => getComputedStyle(n, '::after')).filter((a) => a.display !== 'none' && a.transform !== 'none').length);
+  check('reduced motion: hover does not move a contact card, the origin wires are simply there', (moved === 'none' || moved === 'matrix(1, 0, 0, 1, 0, 0)') && wires === 0, `${moved}, ${wires} wires scaled`);
   await axe(page, 'reduced motion');
   check('reduced motion: no console errors', problems.length === 0, problems.join(' | '));
   await page.close();
@@ -297,7 +286,7 @@ async function scrollThrough(page) {
     cards: document.querySelectorAll('.work-card').length,
     files: [...document.querySelectorAll('[data-file]')].map((b) => b.dataset.file).join(','),
     templates: [...document.querySelectorAll('template[id^="file-"]')].map((t) => t.id).join(','),
-    chips: document.querySelectorAll('.tool-chip').length,
+    origins: [...document.querySelectorAll('.origin-to')].map((a) => a.getAttribute('href')).join(','),
     updates: document.querySelectorAll('.updates-list li').length,
     h1: document.querySelectorAll('h1').length,
   });
@@ -306,8 +295,8 @@ async function scrollThrough(page) {
   await page.goto(`${url}cs/`, { waitUntil: 'load' });
   await scrollThrough(page);
   const cs = await page.evaluate(shape);
-  const same = ['cards', 'files', 'templates', 'chips', 'updates', 'h1'].filter((k) => en[k] !== cs[k]);
-  check('cs: same cards, case files, chips and log entries as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
+  const same = ['cards', 'files', 'templates', 'origins', 'updates', 'h1'].filter((k) => en[k] !== cs[k]);
+  check('cs: same cards, case files, origins map and log entries as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
   const alt = (s) => s.alternates.en === 'https://filiposakkq.dev/' && s.alternates.cs === 'https://filiposakkq.dev/cs/' && s.alternates['x-default'] === 'https://filiposakkq.dev/';
   check('cs: lang="cs", own canonical, hreflang alternates on both pages, header links to the other language', cs.lang === 'cs' && cs.canonical === 'https://filiposakkq.dev/cs/' && alt(cs) && alt(en) && cs.switchTo === 'en' && en.switchTo === 'cs', JSON.stringify({ en, cs }));
   await axe(page, 'cs');
