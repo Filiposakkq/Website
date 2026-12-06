@@ -90,10 +90,10 @@ Commit and push after **every row** (see "Checkpoints" in the master README). St
 | Step | Status | Commit | Notes |
 |---|---|---|---|
 | 10.0 Plan | done | (this push) | phase file, tracker row, three decision rows, `CLAUDE.md` exception |
-| 10.1 Plumbing | wip | (this push) | i18n.js, cs.js + empty parts, DSL translates, boot log via `log()`, clip URL and `page/index.html` fixed, `cs/index.html` (Czech launch text), EN/CZ links + hreflang, tool servers serve `/cs/`; validate-story passes. NOT green yet: `transcript.mjs` timed out on `page.goto` after the change (unexplained); full smoke not run |
-| 10.2 UI chrome and launch screen | todo | | |
-| 10.3 Boot and intro story | todo | | |
-| 10.4 Level 01 and help | todo | | |
+| 10.1 Plumbing | done | 67826ff | i18n.js, cs.js + parts, DSL translates, boot log via `log()`, clip URL and `page/index.html` fixed, `cs/index.html`, EN/CZ links + hreflang, tool servers serve `/cs/`. English transcript of the six scripted runs identical to `main` (transcript.mjs, the earlier goto timeout was a one-off); full smoke 56/56 on 67826ff (**last green commit: 67826ff**); transcript.mjs board wait fixed (`.case-dialog[open]`) |
+| 10.2 UI chrome and launch screen | done | (this push) | power panel, skip control (whole phrases), HUD labels, terminal and quick-bar labels, source viewer (`tn` plurals), say announcements, trust-choice errors; `cs/ui.js` |
+| 10.3 Boot and intro story | done | (this push) | `cs/story.js`; two run-time lines became templates (`[ALERT] {ip} flagged`, `ETA RESET: {clock}`); checked in Chromium up to the trust choice |
+| 10.4 Level 01 and help | done | (this push) | `cs/level.js`; help summaries translate in `commands.js helpLines` (`summaryVars` for the hint cost); system output stays English |
 | 10.5 Case file, evidence, board | todo | | |
 | 10.6 Hacking commands | todo | | |
 | 10.7 Ghost, ending, endings, TRACED | todo | | |

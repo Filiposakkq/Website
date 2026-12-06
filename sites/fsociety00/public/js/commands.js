@@ -21,8 +21,12 @@
 //
 // `env` is whatever the caller passes to `dispatch`/`help` (the level gives it the route, the trace and its state).
 
+import { t } from './i18n.js';
+
 const GROUPS = ['game', 'system', 'board'];
 const GROUP_HEADING = { game: 'commands:', system: 'system:', board: 'board commands:' };
+// Language (phase 10): headings and summaries are English keys, translated when `help` prints them; a summary with a
+// number names it `{placeholder}` and passes the values as `summaryVars`. Usage lines are commands and stay English.
 const NEEDS = ['link'];
 
 export function createRegistry() {
@@ -59,12 +63,12 @@ export function createRegistry() {
     if (!word) return false;
     const def = find(word);
     if (!def) {
-      line(`command not found: ${word}`, 'warn');
-      line('type help', 'dim');
+      line(t('command not found: {command}', { command: word }), 'warn');
+      line(t('type help'), 'dim');
       return true;
     }
     if (!def.available(env)) {
-      line(`command not found: ${word}`, 'warn');
+      line(t('command not found: {command}', { command: word }), 'warn');
       return true;
     }
     await def.run(args, { ...env, name: word });
@@ -79,8 +83,8 @@ export function createRegistry() {
     for (const group of GROUPS) {
       const inGroup = listed.filter((def) => def.group === group);
       if (!inGroup.length) continue;
-      rows.push([GROUP_HEADING[group], 'dim']);
-      for (const def of inGroup) rows.push([`  ${def.usage.padEnd(width)}${def.summary}`, '']);
+      rows.push([t(GROUP_HEADING[group]), 'dim']);
+      for (const def of inGroup) rows.push([`  ${def.usage.padEnd(width)}${t(def.summary, def.summaryVars)}`, '']);
     }
     return rows;
   }

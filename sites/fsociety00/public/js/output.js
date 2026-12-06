@@ -9,6 +9,7 @@
 
 import { rand } from './util.js';
 import { PROMPT } from './story-data/constants.js';
+import { t as translate } from './i18n.js';
 
 // The story runs 22% faster than the raw millisecond numbers in the data (kept from before phase 3).
 const TEMPO = 0.78;
@@ -228,7 +229,7 @@ export function createOutput({ out, announcer, audio, getPace, motionReduced, is
         i++;
       }
     }
-    announce(`${v.name} says: ${parts.map((part) => part.t).join('')}`);
+    announce(translate('{name} says: {text}', { name: v.name, text: parts.map((part) => part.t).join('') }));
     return t;
   }
 

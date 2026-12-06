@@ -3,6 +3,7 @@
 // `choice` node: tappable buttons plus typing in the terminal.
 
 import { renderChoices } from './choices.js';
+import { t } from './i18n.js';
 
 // Accepted answers: tap a button, an option's `match` words (such as `1` / `unknown`), and any of those after a
 // leading `trust ` with or without angle brackets (`trust <watcher>`), in any letter case.
@@ -46,8 +47,8 @@ export async function chooseOption({ out, line, cmd, terminal }, options) {
         terminal.close();
         choices.lock(choice.id);
       } else if (raw.trim()) {
-        line(`command not found: ${raw.trim()}`, 'warn');
-        line(`try: ${options.map((option) => option.label).join('  |  ')}`, 'dim');
+        line(t('command not found: {command}', { command: raw.trim() }), 'warn');
+        line(t('try: {options}', { options: options.map((option) => option.label).join('  |  ') }), 'dim');
       }
     }
   }

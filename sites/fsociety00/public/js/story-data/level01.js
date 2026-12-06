@@ -2,16 +2,21 @@
 // the command handlers; the words are here so a writer can change them without touching code.
 //
 // The key itself is NOT here: it is read from the page (see ../level01.js `getLevel01Key`).
+// Language (phase 10): the lines go through `t()` (the Czech is in ../i18n/cs/level.js); file names stay English.
 
-export const LEVEL01_HINTS = [
+import { t } from '../i18n.js';
+
+const tl = (rows) => rows.map((row) => (row ? t(row) : row));
+
+export const LEVEL01_HINTS = tl([
   'three parts. inspect the page layers: markup, styles, and script.',
   'on desktop try ctrl+u or dev tools. on mobile use `source map` here, then read each listed file.',
   'the markup comment, a CSS custom property, and the JavaScript console each hold one part.',
-];
+]);
 
 /** The virtual files. A value is a function so a file can show live numbers (`attempts`). */
 export const LEVEL01_FILES = {
-  'readme.txt': () => [
+  'readme.txt': () => tl([
     'sdb9 is sealed with a three-part key.',
     'the key is not in this system.',
     'it is in the page that shows you this system.',
@@ -21,32 +26,32 @@ export const LEVEL01_FILES = {
     'part 3 :: what it whispers when no one is looking.',
     '',
     'join the parts with dashes. then unlock.',
-  ],
-  'notes.txt': () => [
+  ]),
+  'notes.txt': () => tl([
     'they never delete anything.',
     'they overwrite. then they make sure',
     'nobody remembers there was something to overwrite.',
-  ],
+  ]),
   'sdb9.lock': ({ attempts }) => [
-    'target:   /dev/sdb9',
-    'status:   LOCKED',
-    `attempts: ${attempts}`,
-    'key:      #####-#####-####   (3 parts)',
+    t('target:   /dev/sdb9'),
+    t('status:   LOCKED'),
+    t('attempts: {n}', { n: attempts }),
+    t('key:      #####-#####-####   (3 parts)'),
   ],
-  'inbox/001.msg': () => [
+  'inbox/001.msg': () => tl([
     'the partition is not empty.',
     'it is locked.',
     'pts/1 keeps telling you to type abort.',
     'that closes the guest shell, not the remote operator.',
     'read the cleanup script before you trust either channel.',
-  ],
-  'watcher/session.log': () => [
+  ]),
+  'watcher/session.log': () => tl([
     'operator: watcher // session: pts/1',
     'attached: before guest login',
     'request: abort guest session',
     'note: abort returns control to the remote operator.',
     'countermeasure: isolate pts/1 before cleanup.',
-  ],
+  ]),
 };
 
 /** Which route may read which file (the other route gets "No such file or directory"). */
@@ -84,9 +89,9 @@ export const LEVEL01_SOURCE_FILES = {
 /** `margin` (phase 9.4): the evidence a comment marked with this in the file adds when the viewer opens it. */
 export const MARGIN_MARK = '[!]';
 
-export const LEVEL01_SOURCE_MAP = [
+export const LEVEL01_SOURCE_MAP = tl([
   'SOURCE MAP :: /page',
   '  index.html       markup comment',
   '  styles.css       root custom property',
   '  js/source.js     console whisper',
-];
+]);

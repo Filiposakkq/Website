@@ -4,6 +4,8 @@
 // value cannot be selected, copied or inspected from the viewer while it is hidden (the real page source still has
 // it: that is the puzzle). Pure helpers (redact, tint) are tested by tools/validate-story.mjs.
 
+import { t, tn } from './i18n.js';
+
 /** Replaces the second group of every `rules` match with █ of the same length. */
 export function redact(text, rules) {
   return rules.reduce((out, rule) => out.replace(rule, (_match, before, value) => before + '█'.repeat(value.length)), text);
@@ -56,16 +58,16 @@ export function openSourceViewer({ name, text, session, signal, returnFocus = ()
   const header = document.createElement('div');
   header.className = 'source-header';
   const title = document.createElement('span');
-  title.textContent = `SOURCE :: ${name} :: ${lines.length} lines`;
+  title.textContent = tn(lines.length, 'SOURCE :: {name} :: {n} line', 'SOURCE :: {name} :: {n} lines', { name });
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'source-close';
-  close.textContent = '[ CLOSE ]';
+  close.textContent = t('[ CLOSE ]');
   header.append(title, close);
   const body = document.createElement('div');
   body.className = 'source-body';
   body.setAttribute('role', 'region');
-  body.setAttribute('aria-label', `Source of ${name}, ${lines.length} lines. q or Escape closes it.`);
+  body.setAttribute('aria-label', tn(lines.length, 'Source of {name}, {n} line. q or Escape closes it.', 'Source of {name}, {n} lines. q or Escape closes it.', { name }));
   body.tabIndex = 0;
   const width = String(lines.length).length;
   const fragment = document.createDocumentFragment();
