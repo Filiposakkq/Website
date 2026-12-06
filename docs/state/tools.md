@@ -13,5 +13,6 @@ Valid on `main` at `9cde29f` (phase 9; phases 5, 6, 7 and 9 were merged on 2026-
 - `bash tools/check-fonts.sh`: no font-size below 11px in the whole stylesheet (since phase 7.1 nothing is skipped; `--all` is a no-op kept for old commands).
 - `bash tools/check-fonts.sh --main` and `node tools/main-site.mjs`: the 11px minimum (16px root) and 41 checks for the main site (48 with `--shots=DIR`): axe on every page and state, keyboard, focus, motion and reduced motion, reveal, case files, 404, devlog, link-preview meta, and the Czech page `/cs/` against the English one (phase 8; see `docs/main-site.md`). Both pass on `main` at `77e288b` (2026-12-06).
 - `node tools/contrast.mjs`: WCAG contrast calculator and CSS audit.
+- **CI** (2026-12-06): `.github/workflows/checks.yml` runs `node --check`, `validate-story`, both `check-fonts`, `check-animations` (fsociety00), `main-site.mjs`, `a11y.mjs` and `smoke.mjs --jobs=4` on every pull request (see `tools/README.md`).
 - `node tools/langs.mjs` (2026-12-06): rewrites the main site's language chart, its note and the LANGUAGES stat on both pages from GitHub's language stats of all the owner's repositories (`gh` CLI; `--dry-run`, `--data=FILE`, `--save=FILE`). Reproduces the current pages exactly (checked on 2026-12-06).
 - Owner tests on the preview: `../overhaul/owner-test-checklist.md`.

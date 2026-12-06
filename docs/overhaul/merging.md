@@ -6,7 +6,7 @@ Written 2026-10-13. The owner merges every pull request; Claude never merges its
 
 1. **Handoff report** is in the phase file and the Checkpoint log has no row left that is not `done` (or each skipped row says why).
 2. **Review-only pass** by a different Claude (prompt 3 in `prompts.md`) or by you: tools run, "Do not break" list verified, leftovers grepped. No Critical findings. Major findings are either fixed or recorded in "Known issues carried over" with a home phase.
-3. **Cloudflare preview build is green** for both Workers (if one is red, see `deploy.md`).
+3. **Checks are green** on the pull request (the GitHub workflow `Checks`, see `tools/README.md`; a smoke-test timeout under load is rerun before concluding anything) and the **Cloudflare preview build is green** for both Workers (if one is red, see `deploy.md`).
 4. **You test the preview** on a phone and on desktop (`owner-test-checklist.md`). The smoke test cannot judge looks, sound or touch behaviour.
 5. If another phase touching the same files was merged since the branch was created, the branch has `origin/main` merged in and the smoke test was re-run (`phase-conflicts.md`).
 

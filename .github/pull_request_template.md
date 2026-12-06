@@ -9,6 +9,7 @@
 - [ ] Main-site changes: `node tools/main-site.mjs` and `bash tools/check-fonts.sh --main` pass (instead of the smoke test, which is for the game)
 - [ ] The three-layer key puzzle still works
 - [ ] A **review-only pass** by a different Claude (or the owner) was done and has no open Critical findings (`docs/overhaul/prompts.md`, prompt 3)
+- [ ] The `Checks` workflow is green on this PR (it runs the tools above on GitHub)
 - [ ] Cloudflare preview builds are green for both Workers (`docs/overhaul/deploy.md`)
 
 ## Definition of done (docs/overhaul/README.md)

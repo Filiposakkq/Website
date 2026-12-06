@@ -3,6 +3,16 @@
 Development-only scripts. They are **not deployed**: Wrangler publishes only `sites/*/public`.
 Run everything from the repository root.
 
+**On GitHub** (since 2026-12-06), `.github/workflows/checks.yml` runs them on every pull request, in three
+jobs: *Syntax, story data, CSS rules* (`node --check` on every script, `validate-story.mjs`,
+`check-fonts.sh` and `--main`, `check-animations.mjs`), *Main site* (`main-site.mjs`, screenshots kept as a
+run artifact for 7 days) and *fsociety00* (`a11y.mjs`, `smoke.mjs --jobs=4`). Playwright and axe-core are
+installed in the runner's temp folder at the versions used locally (`PLAYWRIGHT_VERSION`,
+`AXE_CORE_VERSION` in the workflow). The workflow only reads the repository and never deploys. Not in CI:
+`audio-lint.mjs`, `perf.mjs`, `transcript.mjs` (need judging), `langs.mjs` (needs the owner's private
+repositories), `make-og.mjs` (writes a file), and `check-animations.mjs` on the main site (it transitions
+colors on hover, which the game's rule does not cover).
+
 ## `smoke.mjs` — end-to-end smoke test for the fsociety00 game
 
 ```sh
