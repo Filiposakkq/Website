@@ -189,6 +189,24 @@ node tools/make-og.mjs   # writes sites/main/public/og.png (1200x630)
 
 Renders the Open Graph image from HTML inside the script (text and colors there). Rerun after changing it. Uses Playwright.
 
+## `langs.mjs` — refresh the main site's language chart
+
+```sh
+node tools/langs.mjs                # fetch with gh, rewrite index.html and cs/index.html
+node tools/langs.mjs --dry-run      # print the table only
+node tools/langs.mjs --save=FILE    # also keep the fetched bytes as JSON
+node tools/langs.mjs --data=FILE    # use saved bytes, no network
+```
+
+Reads GitHub's language stats (bytes per language) of every non-fork repository of the owner with the
+`gh` CLI, so it must be logged in as the owner to see the private ones. It sums them, rounds the shares so
+they add up to 100, and rewrites the rows of "What I write in" (`<ol class="lang-chart">`), the note under
+it and the LANGUAGES / JAZYKŮ number in the projects heading on both pages. Repository names go to the
+console only, never to the pages. Settings at the top of the script: which repository belongs to which
+project card (`PROJECTS`), which languages count as shaders or scripts (named in the note, no bar), and
+display names (Batchfile is shown as Batch). Running it twice with the same data changes nothing. Then
+run `node tools/main-site.mjs`. Not run in CI: the workflow's token cannot see private repositories.
+
 ## Known flakiness and cost (added 2026-10-13)
 
 - Phase 4 (27 scenarios): all at once, two scenarios failed with `AudioContext encountered an error from the audio device` and two real-time ones timed out in `reachTrustChoice`; the runner now caps the parallel scenarios (`--jobs`, default 14) and the full run then failed only `reduced: typing ticks are rate limited ...` (it also failed on baseline `main` in a parallel run and passes alone: its 30 instant keystrokes are spread over time under load).
