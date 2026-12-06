@@ -149,6 +149,8 @@ tools/check-fonts.sh          # the whole stylesheet (since phase 7.1 nothing is
 tools/check-fonts.sh --all    # same; kept so old commands still work
 ```
 
+`tools/check-fonts.sh --main` checks the main site instead (its root is a plain 16px, so that is the floor).
+
 Fails when a declaration can render below 11px: px values under 11, and em/rem values that fall under
 11px at the smallest root size (18px). `max(11px, 0.6em)` floors are accepted.
 
@@ -163,6 +165,29 @@ node tools/contrast.mjs --audit [css-file] [background]  # every hex `color:` in
 Prints the ratio and PASS/FAIL against 4.5:1 (AA, normal text). `--audit` ignores opacity and the real
 background behind each rule, so treat it as a lead generator, not a verdict. Dark colors that are only used
 as text on light hover fills (`#000`) show up as LOW and can be ignored.
+
+## `main-site.mjs` — main site checks (phase 8)
+
+```sh
+node tools/main-site.mjs                 # all checks, Chromium, ~20 s
+node tools/main-site.mjs --shots=DIR     # also full-page screenshots at 360/390/768/1280 px (and /cs/ at 360/390/1280) + overflow check
+```
+
+Serves `sites/main/public` on a random local port and checks: no console errors or failed requests; axe-core
+WCAG 2.1 A/AA with and without reduced motion; keyboard walk (skip link first, focus outlines, tool chips and
+language cards toggle `aria-pressed` with Enter/Space, the Czech phrase has `lang="cs"`, the `fsociety` easter
+egg dialog takes focus and Escape returns it); external links (`rel`, icon, "(opens in a new tab)"); landmarks,
+heading order, no `aria-label` on role-less div/span; the project card's `pointermove` reads no layout; every
+reveal item reveals once and none sits in a CSS-animated ancestor; with reduced motion no running animation,
+no smooth scroll and no hover movement; the 404 page and the devlog; the canonical and link-preview meta; the Czech page `/cs/` (same cards, case files, chips and log lines as the English page, `hreflang` both ways, axe, every case file opens, the script's Czech strings). Same Playwright and axe-core lookup as `a11y.mjs`. Exit code 1 on a failure.
+
+## `make-og.mjs` — main site link-preview image
+
+```sh
+node tools/make-og.mjs   # writes sites/main/public/og.png (1200x630)
+```
+
+Renders the Open Graph image from HTML inside the script (text and colors there). Rerun after changing it. Uses Playwright.
 
 ## Known flakiness and cost (added 2026-10-13)
 
