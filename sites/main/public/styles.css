@@ -718,6 +718,12 @@ h1 {
 .terminal-prompt { color: var(--accent-soft); }
 .terminal-dim { color: var(--accent-deep); }
 .terminal-success { color: var(--accent); }
+/* Level 02 teaser: a decrypt bar that fills to 61% once and stops (transform only). */
+.terminal-teaser { color: var(--accent-deep); opacity: 0; animation: teaser-in 400ms 1.6s ease forwards; }
+.teaser-bar { display: inline-block; width: 72px; height: 7px; margin-inline: 6px 4px; overflow: hidden; border: 1px solid var(--accent-deep); vertical-align: 0; }
+.teaser-bar span { display: block; height: 100%; background: var(--accent); transform: scaleX(0.61); transform-origin: left; animation: teaser-fill 2.4s 1.8s cubic-bezier(0.2, 0.75, 0.25, 1) backwards; }
+@keyframes teaser-in { to { opacity: 1; } }
+@keyframes teaser-fill { from { transform: scaleX(0); } }
 .terminal-cursor {
   display: inline-block;
   width: 7px;

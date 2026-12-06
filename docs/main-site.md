@@ -50,3 +50,7 @@ The "On the horizon" card (a *Person of Interest*-inspired idea) is unchanged: t
 ## Devlog (`/devlog/`)
 
 `sites/main/public/devlog/index.html`: one page, newest post first, each post an `<article class="post" id="…">` (link to a post with `/devlog/#id`). It loads `/styles.css` with absolute paths. Linked from the main nav (DEVLOG) and under the channel log; listed in `sitemap.xml`. To add a post, copy an `<article>` to the top with a new `id` and date. The first three posts (2026-12-06) are Claude's drafts from the repos' docs (this site's phase 8 and card work, the fsociety00 overhaul summary, Vektra's CHANGELOG 0.4.0), for the owner to approve. English only for now. On phones under 560px the nav hides the "INDEX ONLINE" status so ABOUT / PROJECTS / DEVLOG fit.
+
+## Level 02 teaser
+
+The fsociety00 card's mini terminal (decorative, `aria-hidden`) has a fourth line, `[rx] level_02.enc` with a bar that fills to 61% once and stops (`.terminal-teaser`, `.teaser-bar`, transform and opacity only). The card's description says Level 02 is in the works. Neither says anything about Level 02's story, which is not drafted or approved yet; replace the line when there is something real to tease.
