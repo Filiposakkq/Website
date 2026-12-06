@@ -4,7 +4,7 @@ What changed for players and for the project, one section per merged change. New
 
 ## Unreleased
 
-- Nothing yet.
+- Main site, About section (owner request): the toolkit chips, the EN/CZ phrase cards and the 80% box are replaced by one map, "Where my projects come from": each project in a row from what inspired it, through the language or engine it is built with, to its card, joined by a wire in the project's color. Below it: what I am learning next, the languages I speak with a link to the other language version, and the motto in English and Czech. New bio. A new, more personal bio (self-taught, from Czechia, quality assurance, the side experiments that never get finished; pentesting dropped). "What I write in": a bar chart of every language in my GitHub repositories (also the ones not on the site) by share of the code, Python 25% down to Lua 1%, each with the projects here that use it; the projects stat now says 11 languages; Luau is what I am learning next. Both language pages.
 
 ## Phase 8: main site (PRs #23, #24 and #25, merge commit `77e288b`, 2026-12-06)
 

@@ -45,7 +45,7 @@ In Cloudflare, attach the main Worker to `filiposakkq.dev` and the `fsociety` Wo
 A personal index with no build step: `index.html`, `styles.css`, `script.js`.
 
 - **Pages:** `/` (English), `/cs/` (Czech, same content, linked from the header and tied with `hreflang`), `/devlog/` (English posts), and `404.html` for unknown paths (`not_found_handling` in `wrangler.jsonc`).
-- **Content:** an intro, a toolkit and two-language switcher, the fsociety00 card, four more projects with a case file each (OPEN FILE), and a dated channel log.
+- **Content:** an intro, an About section that maps each project to what inspired it and what it is built with, the fsociety00 card, four more projects with a case file each (OPEN FILE), and a dated channel log.
 - **Link previews:** `og.png` (rendered by `node tools/make-og.mjs`), `robots.txt` and `sitemap.xml`.
 - **Checks:** `node tools/main-site.mjs` (accessibility, keyboard, motion, layout and the Czech page) and `bash tools/check-fonts.sh --main`.
 

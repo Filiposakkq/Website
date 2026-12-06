@@ -24,9 +24,18 @@ To add a project: copy a `<li class="work-card">` (in **both** `index.html` and 
 
 All card texts are Claude's drafts from the READMEs, for the owner to approve.
 
-## Toolkit
+## About section
 
-Three groups of chips (each chip fills the note under them): **Building with** HTML, CSS, JavaScript, TypeScript (Vektra); **Games & mods** C# (tModLoader), GDScript (Godot), Redscript (Cyberpunk 2077); **Exploring** Python, Lua / Luau. The new chips come from the languages of the repositories above. Lua / Luau has no repository; it stays because the owner wrote it.
+Since 2026-12-06 (owner: "rework the tables"), the About section has no boxes. Under the heading, a three-paragraph bio (`<div class="about-bio">`, written from the owner's answers on 2026-12-06: young, self-taught, from Czechia, what they build; quality assurance; gaming, chess, shows and the many unfinished side experiments; pentesting was dropped as outdated), then:
+
+- **"Where my projects come from"** (`<section class="origins">`): one row per project (`<li class="origin" data-accent="…">`), with three steps: what inspired it (Mr. Robot, Chess.com, Cyberpunk 2077 twice, Terraria: Calamity), what it is built with (HTML/CSS/JavaScript, TypeScript, GDScript, Redscript, C#) and the project, which links to its card (`#project-fsociety00`, `#project-vektra`, …; the cards carry these ids). A wire in the project's accent joins the steps; it draws in once when the section is revealed (`transform` only) and is simply there with reduced motion. Phones get a vertical path. Screen readers hear each row as one sentence ("Mr. Robot, built with HTML, CSS, JavaScript, became fsociety00"; hidden connector words). The lead keeps the owner's "about 80%" from the old inspiration card.
+- **"What I write in"** (`<section class="stack">`): a ranked bar chart (`<ol class="lang-chart">`), one row per language with its share of the code, a bar (one hue, scaled to the largest; grows once on reveal, `transform` only, static with reduced motion) and the projects on this site that use it (dots in the same accents as the map; "not on this site" when none). Rows: Python 25%, JavaScript 17%, Rust 16%, TypeScript 8%, HTML 8%, C# 6%, Redscript 6%, GDScript 5%, Vue 5%, CSS 3%, Lua 1%. A note under it names the shaders (HLSL, GDShader) and scripts (PowerShell, Batch, Shell), too small to chart.
+  - Data: GitHub's language stats (`gh api repos/Filiposakkq/<repo>/languages`, bytes per language) summed over all seven of the owner's repositories on 2026-12-06, including the ones not on the site (owner request; their names are not shown). Shares are of the eleven charted languages and add up to 100. Each `li` carries `--v` (bytes / Python's bytes) and `--i` (row index, for the stagger).
+  - To refresh: rerun that for every repo from `gh repo list`, sum per language, update the rows on both pages and the stat below. `tools/main-site.mjs` checks that the shares add up to 100 and that the stat equals the number of rows.
+- Under the chart, label / value rows (`<dl class="also-list">`): **Learning next** Luau, **Speaking** English and Czech with a link to the other language.
+- The owner's motto in both languages (the Czech half marked `lang="cs"`).
+- Removed: the toolkit chips and their note (review item 16 was about their `aria-pressed`; they no longer exist), the EN/CZ phrase switcher (the site has a real Czech page now) and the 80% card.
+- To add a project: add an `origin` row on both pages (and an accent and `--d` delay in `styles.css` if it is a new accent).
 
 ## Channel log
 
@@ -45,7 +54,7 @@ The "On the horizon" card (a *Person of Interest*-inspired idea) was removed on 
 - **Visuals** (`.work-visual`, `aria-hidden`): Vektra's two Android screenshots (`img/vektra-*.webp`, from `Filiposakkq/Vektra` `docs/images`), Crimson Divinity's 80px icon (`img/crimson-divinity.png`, scaled with `image-rendering: pixelated`), the S.C.A.R. eye (`img/scar-eye.webp`, from `scar-cp2077/docs`). CyberRoguelite (no screenshots exist) gets CSS/SVG art. Images were resized to WebP with Playwright (52 KB in all). Visuals are dimmed and scanlined until the card is hovered or focused (an overlay's opacity); the small hover motions live in `@media (prefers-reduced-motion: no-preference)`.
 - **Accents** (`data-accent` on the card and on the dialog → `--work-accent`): tokens `--accent-vektra`, `--accent-cyber`, `--accent-cyber-alt`, `--accent-crimson`, `--accent-scar` in `:root`. Used for edges, dots, glows and borders only; text stays in the text tokens, so contrast does not depend on them.
 - **Case files**: each card's OPEN FILE button (`data-file="…"`) clones `<template id="file-…">` into the single `<dialog id="caseFile">` and opens it (`script.js`). Each template has an `h2#caseFileTitle` (only one is in the document at a time). Escape, the × button and a backdrop click close it; focus returns to the button. The facts come from each project's README (boss and mechanic names are named only here, not on the cards).
-- **Stats** in the projects heading: `05 PROJECTS / 07 LANGUAGES / 01 RELEASE` (HTML, CSS, JavaScript, TypeScript, C#, GDScript, Redscript; Vektra). Static text: update it with the cards.
+- **Stats** in the projects heading: `05 PROJECTS / 11 LANGUAGES / 01 RELEASE` (the rows of the language chart in the About section; `tools/main-site.mjs` checks that the number matches it; the release is Vektra). Static text: update it with the cards.
 - To add a project now: a card with `data-accent` and a visual, an accent token, a `<template id="file-…">`, the counts and stats, and a row in the table above. Do it on both language pages (the check compares them).
 
 ## Devlog (`/devlog/`)
@@ -58,7 +67,7 @@ The fsociety00 card's mini terminal (decorative, `aria-hidden`) has a fourth lin
 
 ## Czech version (`/cs/`)
 
-- `sites/main/public/cs/index.html` is a full translation of the English page with the same structure: the same cards, `data-file` / `data-accent` values, template ids, chips and log lines (`tools/main-site.mjs` fails if the counts or ids drift). It uses absolute paths (`/styles.css`, `/script.js`, `/img/…`).
+- `sites/main/public/cs/index.html` is a full translation of the English page with the same structure: the same cards, `data-file` / `data-accent` values, template ids, origins rows and log lines (`tools/main-site.mjs` fails if the counts or ids drift). It uses absolute paths (`/styles.css`, `/script.js`, `/img/…`).
 - `<html lang="cs">`, canonical `https://filiposakkq.dev/cs/`, `og:locale cs_CZ`. Both pages carry `hreflang` alternates (`en` → `/`, `cs` → `/cs/`, `x-default` → `/`). The header has a small language link (`.lang-switch`: CZ on the English page, EN on the Czech one).
 - `script.js` picks its strings by `document.documentElement.lang` (`strings.en` / `strings.cs`: the rotating "lately into" lines and the Discord copy messages). Add a key to both when adding a string.
 - Left in English on purpose: project and boss names, the decorative `aria-hidden` labels on the visuals and the fsociety00 mini terminal (they mirror the English game), and the devlog (linked as "PŘEČÍST DEVLOG V ANGLIČTINĚ", `hreflang="en"`). The `og.png` image text is English.

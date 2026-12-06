@@ -69,56 +69,77 @@
         <h2 id="about-title">Zvědavý od přírody.<br><span>Tvořím, protože chci.</span></h2>
       </div>
       <div class="about-content">
-        <p class="about-bio">Jsem Filiposakkq. Baví mě hraní, programování a pentesting. Rád tvořím všechno možné, hlavně projekty se sci-fi nebo technologickým nádechem. Spousta mých nápadů začíná u seriálů nebo her, které mám rád, a pak se vydá vlastní cestou, s mým twistem a původním příběhem. Se základními webovými jazyky pracuju s jistotou a pořád se učím něco nového.</p>
-        <div class="about-details">
-          <section class="detail-block" aria-labelledby="tools-title">
-            <h3 id="tools-title"><span>01</span> MOJE VÝBAVA</h3>
-            <div class="skill-group">
-              <span class="skill-label">TVOŘÍM V</span>
-              <ul class="skill-list">
-                <li><button class="tool-chip" type="button" data-tool-info="HTML // kostra každé stránky" aria-pressed="false" aria-controls="toolkitNote">HTML</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="CSS // rozložení, barvy a vizuální detaily" aria-pressed="false" aria-controls="toolkitNote">CSS</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="JavaScript // interakce, které stránku oživí" aria-pressed="false" aria-controls="toolkitNote">JavaScript</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="TypeScript // v něm je napsaná Vektra" aria-pressed="false" aria-controls="toolkitNote">TypeScript</button></li>
-              </ul>
-            </div>
-            <div class="skill-group">
-              <span class="skill-label">HRY A MÓDY</span>
-              <ul class="skill-list">
-                <li><button class="tool-chip" type="button" data-tool-info="C# // módy do Terrarie přes tModLoader" aria-pressed="false" aria-controls="toolkitNote">C#</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="GDScript // hry v enginu Godot" aria-pressed="false" aria-controls="toolkitNote">GDScript</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="Redscript // módy do Cyberpunku 2077" aria-pressed="false" aria-controls="toolkitNote">Redscript</button></li>
-              </ul>
-            </div>
-            <div class="skill-group">
-              <span class="skill-label">ZKOUMÁM</span>
-              <ul class="skill-list skill-list-muted">
-                <li><button class="tool-chip" type="button" data-tool-info="Python // jeden z jazyků, které zkoumám" aria-pressed="false" aria-controls="toolkitNote">Python</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="Lua / Luau // pořád zkouším a učím se" aria-pressed="false" aria-controls="toolkitNote">Lua / Luau</button></li>
-              </ul>
-            </div>
-            <p class="toolkit-note" id="toolkitNote" aria-live="polite">Vyber nástroj a nahlédni do mé výbavy</p>
-          </section>
-          <section class="detail-block" aria-labelledby="languages-title">
-            <h3 id="languages-title"><span>02</span> DVA JAZYKY</h3>
-            <div class="language-switcher" role="group" aria-label="Vyber jazyk a zobraz větu">
-              <button class="language-card" type="button" data-phrase="Keep making things that feel like you." data-lang="en" aria-pressed="false">
-                <span class="language-code">EN</span><span class="language-name">Angličtina</span><span class="language-mark" aria-hidden="true">↗</span>
-              </button>
-              <button class="language-card is-active" type="button" data-phrase="Tvoř dál po svém." data-lang="cs" aria-pressed="true">
-                <span class="language-code">CZ</span><span class="language-name">Čeština</span><span class="language-mark" aria-hidden="true">↗</span>
-              </button>
-            </div>
-            <p class="language-phrase" id="languagePhrase" lang="cs" aria-live="polite">Tvoř dál po svém.</p>
-          </section>
+        <div class="about-bio">
+          <p>Jsem Filiposakkq, mladý samouk z Česka, a stavím věci, se kterými si chci sám hrát: hackerský příběh, který běží v prohlížeči, šachovou aplikaci, která rozebere tvoje partie, cyberpunkový roguelite a módy do Cyberpunku 2077 a Terrarie.</p>
+          <p>Dělám i QA (testování kvality), takže hledat, co se rozbije, patří k tomu, jak se dívám na všechno, co tvořím.</p>
+          <p>Když zrovna nic nestavím, hraju hry, šachy nebo koukám na nějaký seriál. A pořád začínám nějaké náhodné věci, jen abych zjistil, jestli je dokážu rozchodit. Většinu nedokončím a nevadí to: ty, které vydrží, skončí tady na webu.</p>
         </div>
-        <section class="inspiration-card" aria-label="Co inspiruje moje projekty">
-          <div class="inspiration-stat"><strong>80<span>%</span></strong><span>HRY A SERIÁLY</span></div>
-          <div class="inspiration-copy">
-            <span class="inspiration-label">KDE ZAČÍNAJÍ MOJE NÁPADY</span>
-            <p>Jsem z 80 % hry, filmy a seriály. Dávají mi výchozí bod; twist, postavy a příběh jsou moje.</p>
-          </div>
+        <section class="origins" aria-labelledby="origins-title">
+          <h3 id="origins-title">Odkud moje projekty pocházejí</h3>
+          <p class="origins-lead">Zhruba 80 % mých nápadů začíná u hry, filmu nebo seriálu, který mám rád. Pak se vydají vlastní cestou, s mým twistem a příběhem. Tady je, z čeho který projekt vyrostl a v čem jsem ho postavil.</p>
+          <ul class="origins-map">
+            <li class="origin" data-accent="fsociety00">
+              <span class="origin-node origin-from"><b>Mr. Robot</b><small>seriál</small></span>
+              <span class="sr-only">, technologie:</span>
+              <span class="origin-node origin-via"><b>HTML, CSS, JavaScript</b><small>v prohlížeči</small></span>
+              <span class="sr-only">, výsledek:</span>
+              <a class="origin-node origin-to" href="#project-fsociety00"><b>fsociety00</b><small>interaktivní příběh</small></a>
+            </li>
+            <li class="origin" data-accent="vektra">
+              <span class="origin-node origin-from"><b>Chess.com</b><small>kde hraju šachy</small></span>
+              <span class="sr-only">, technologie:</span>
+              <span class="origin-node origin-via"><b>TypeScript</b><small>Chrome a Android</small></span>
+              <span class="sr-only">, výsledek:</span>
+              <a class="origin-node origin-to" href="#project-vektra"><b>Vektra</b><small>nástroj</small></a>
+            </li>
+            <li class="origin" data-accent="cyber">
+              <span class="origin-node origin-from"><b>Cyberpunk 2077</b><small>hra</small></span>
+              <span class="sr-only">, technologie:</span>
+              <span class="origin-node origin-via"><b>GDScript</b><small>engine Godot</small></span>
+              <span class="sr-only">, výsledek:</span>
+              <a class="origin-node origin-to" href="#project-cyber"><b>CyberRoguelite</b><small>fanouškovská hra</small></a>
+            </li>
+            <li class="origin" data-accent="scar">
+              <span class="origin-node origin-from"><b>Cyberpunk 2077</b><small>hra</small></span>
+              <span class="sr-only">, technologie:</span>
+              <span class="origin-node origin-via"><b>Redscript</b><small>módy do hry</small></span>
+              <span class="sr-only">, výsledek:</span>
+              <a class="origin-node origin-to" href="#project-scar"><b>S.C.A.R. &amp; the FERAL Deck</b><small>mód</small></a>
+            </li>
+            <li class="origin" data-accent="crimson">
+              <span class="origin-node origin-from"><b>Terraria: Calamity</b><small>hra a mód</small></span>
+              <span class="sr-only">, technologie:</span>
+              <span class="origin-node origin-via"><b>C#</b><small>tModLoader</small></span>
+              <span class="sr-only">, výsledek:</span>
+              <a class="origin-node origin-to" href="#project-crimson"><b>Crimson Divinity</b><small>mód</small></a>
+            </li>
+          </ul>
         </section>
+        <section class="stack" aria-labelledby="stack-title">
+          <h3 id="stack-title">V čem píšu</h3>
+          <p class="origins-lead">Každý jazyk z mých repozitářů na GitHubu, i z projektů, které tady nejsou, podle podílu na kódu.</p>
+          <ol class="lang-chart">
+            <li style="--v: 1.000; --i: 0"><span class="lang-name">Python</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">25%</span><span class="lang-where"><span class="sr-only">použito v: </span><span class="where-item" data-accent="cyber">CyberRoguelite</span><span class="sr-only">, </span><span class="where-item" data-accent="scar">S.C.A.R.</span></span></li>
+            <li style="--v: 0.687; --i: 1"><span class="lang-name">JavaScript</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">17%</span><span class="lang-where"><span class="sr-only">použito v: </span><span class="where-item" data-accent="fsociety00">fsociety00</span><span class="sr-only">, </span><span class="where-item" data-accent="vektra">Vektra</span></span></li>
+            <li style="--v: 0.633; --i: 2"><span class="lang-name">Rust</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">16%</span><span class="lang-where"><span class="where-off">mimo tento web</span></span></li>
+            <li style="--v: 0.337; --i: 3"><span class="lang-name">TypeScript</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">8%</span><span class="lang-where"><span class="sr-only">použito v: </span><span class="where-item" data-accent="vektra">Vektra</span></span></li>
+            <li style="--v: 0.305; --i: 4"><span class="lang-name">HTML</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">8%</span><span class="lang-where"><span class="sr-only">použito v: </span><span class="where-item" data-accent="fsociety00">fsociety00</span><span class="sr-only">, </span><span class="where-item" data-accent="vektra">Vektra</span></span></li>
+            <li style="--v: 0.244; --i: 5"><span class="lang-name">C#</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">6%</span><span class="lang-where"><span class="sr-only">použito v: </span><span class="where-item" data-accent="crimson">Crimson Divinity</span></span></li>
+            <li style="--v: 0.235; --i: 6"><span class="lang-name">Redscript</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">6%</span><span class="lang-where"><span class="sr-only">použito v: </span><span class="where-item" data-accent="scar">S.C.A.R.</span></span></li>
+            <li style="--v: 0.197; --i: 7"><span class="lang-name">GDScript</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">5%</span><span class="lang-where"><span class="sr-only">použito v: </span><span class="where-item" data-accent="cyber">CyberRoguelite</span></span></li>
+            <li style="--v: 0.184; --i: 8"><span class="lang-name">Vue</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">5%</span><span class="lang-where"><span class="where-off">mimo tento web</span></span></li>
+            <li style="--v: 0.116; --i: 9"><span class="lang-name">CSS</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">3%</span><span class="lang-where"><span class="sr-only">použito v: </span><span class="where-item" data-accent="fsociety00">fsociety00</span><span class="sr-only">, </span><span class="where-item" data-accent="vektra">Vektra</span></span></li>
+            <li style="--v: 0.040; --i: 10"><span class="lang-name">Lua</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">1%</span><span class="lang-where"><span class="sr-only">použito v: </span><span class="where-item" data-accent="scar">S.C.A.R.</span></span></li>
+          </ol>
+          <p class="stack-note">K tomu shadery (HLSL, GDShader) a skripty (PowerShell, Batch, Shell), na graf je jich moc málo. Spočítal GitHub v prosinci 2026.</p>
+        </section>
+        <div class="about-also">
+          <dl class="also-list">
+            <div><dt>Učím se</dt><dd>Luau</dd></div>
+            <div><dt>Mluvím</dt><dd>česky a anglicky. <a href="/" hreflang="en" lang="en">This site in English</a></dd></div>
+          </dl>
+          <p class="about-motto"><span>Tvoř dál po svém.</span> <span lang="en">Keep making things that feel like you.</span></p>
+        </div>
         <section class="contact-links" aria-label="Kde mě najdeš">
           <div class="contact-heading">
             <span class="contact-label">KDE MĚ NAJDEŠ</span>
@@ -152,9 +173,9 @@
           <p class="section-kicker">AKTUÁLNÍ VYSÍLÁNÍ</p>
           <h2 id="projects-title">Vybrané projekty</h2>
         </div>
-        <span class="project-count">05 PROJEKTŮ <i>/</i> 07 JAZYKŮ <i>/</i> 01 VYDÁNÍ</span>
+        <span class="project-count">05 PROJEKTŮ <i>/</i> 11 JAZYKŮ <i>/</i> 01 VYDÁNÍ</span>
       </div>
-      <a class="project-card" href="https://fsociety.filiposakkq.dev/" hreflang="en">
+      <a class="project-card" id="project-fsociety00" href="https://fsociety.filiposakkq.dev/" hreflang="en">
         <div class="project-copy">
           <span class="project-index"><i aria-hidden="true"></i> 01 <span aria-hidden="true">/</span> INTERAKTIVNÍ PŘÍBĚH</span>
           <span class="project-name">fsociety00<span class="project-period">.</span></span>
@@ -180,7 +201,7 @@
         <span class="card-corner card-corner-two" aria-hidden="true"></span>
       </a>
       <ul class="work-grid" aria-label="Další projekty">
-        <li class="work-card" data-accent="vektra">
+        <li class="work-card" id="project-vektra" data-accent="vektra">
           <div class="work-visual work-visual-vektra" aria-hidden="true">
             <img src="/img/vektra-home.webp" alt="" width="300" height="600" loading="lazy" decoding="async">
             <img src="/img/vektra-analysis.webp" alt="" width="300" height="600" loading="lazy" decoding="async">
@@ -198,7 +219,7 @@
             </span>
           </span>
         </li>
-        <li class="work-card" data-accent="cyber">
+        <li class="work-card" id="project-cyber" data-accent="cyber">
           <div class="work-visual work-visual-cyber" aria-hidden="true">
             <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" focusable="false">
               <path class="city-far" d="M0 150V96h22V70h18v26h14V58h26v38h12V80h20v16h16V44h22v52h10V74h24v22h18V62h16v34h22V88h14V52h24v44h12V76h20v20h16V66h18v30h20v54z"/>
@@ -216,7 +237,7 @@
             <span class="work-actions"><button class="work-open" type="button" data-file="cyber" aria-describedby="work-cyber">OTEVŘÍT SPIS</button></span>
           </span>
         </li>
-        <li class="work-card" data-accent="crimson">
+        <li class="work-card" id="project-crimson" data-accent="crimson">
           <div class="work-visual work-visual-crimson" aria-hidden="true">
             <img class="pixel-art" src="/img/crimson-divinity.png" alt="" width="80" height="80" loading="lazy" decoding="async">
             <span class="work-visual-label">POST-ENDGAME // CALAMITY</span>
@@ -230,7 +251,7 @@
             <span class="work-actions"><button class="work-open" type="button" data-file="crimson" aria-describedby="work-crimson">OTEVŘÍT SPIS</button></span>
           </span>
         </li>
-        <li class="work-card" data-accent="scar">
+        <li class="work-card" id="project-scar" data-accent="scar">
           <div class="work-visual work-visual-scar" aria-hidden="true">
             <img src="/img/scar-eye.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
             <span class="work-visual-label">FERAL MK.0 // AWAKE</span>

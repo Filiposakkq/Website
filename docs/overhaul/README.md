@@ -209,7 +209,7 @@ Numbering follows `source/code-review.md`. "Verified" notes record what was foun
 | 13 | `#output` has no `role="log"` | 1 | **Confirmed** |
 | 14 | Rain canvas not `aria-hidden` | 1 | **Confirmed** |
 | 15 | Custom `<div role="dialog">` (no focus trap) | 1 (launch + power panel), 4 (case board), 7 (dev panel) | **Confirmed** for launch and power panel; the dev panel is also a `div role="dialog"` |
-| 16 | `aria-pressed` on main-site tool chips | 8 | **Appears already fixed.** `script.js` sets `aria-pressed` on the tool chips; verify, then close. **Closed in phase 8.1** (verified by `tools/main-site.mjs`) |
+| 16 | `aria-pressed` on main-site tool chips | 8 | **Appears already fixed.** `script.js` sets `aria-pressed` on the tool chips; verify, then close. **Closed in phase 8.1** (verified by `tools/main-site.mjs`). The chips were removed in the About rework (2026-12-06) |
 | 17 | Fonts below 10px | 1 (everything except `.case-*` and `.developer-*`), 4 (`.case-*`), 7 (`.developer-*`) | **Confirmed.** Many `8px`/`9px` declarations, mostly in the case-board CSS |
 | 18 | `shutdown-scan` animates `top` | 1 | **Confirmed.** Keyframes animate `top: 0` → `top: 100%` |
 | 19 | Unthrottled `pointermove` on the project card | 8 | **Appears already fixed.** `script.js` caches bounds and writes inside `requestAnimationFrame`; verify, then close. **Closed in phase 8.1** (no layout read in `pointermove`) |

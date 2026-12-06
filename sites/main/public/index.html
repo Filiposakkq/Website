@@ -69,56 +69,77 @@
         <h2 id="about-title">Curious by nature.<br><span>Building by choice.</span></h2>
       </div>
       <div class="about-content">
-        <p class="about-bio">I’m Filiposakkq. I enjoy gaming, programming, and exploring pentesting. I like making all kinds of things, especially projects with a sci-fi or technology edge. A lot of my ideas start with shows or games I enjoy, then take a different route through my own twist and original story. I’m comfortable building with the core web languages, and always learning something new.</p>
-        <div class="about-details">
-          <section class="detail-block" aria-labelledby="tools-title">
-            <h3 id="tools-title"><span>01</span> THE TOOLKIT</h3>
-            <div class="skill-group">
-              <span class="skill-label">BUILDING WITH</span>
-              <ul class="skill-list">
-                <li><button class="tool-chip" type="button" data-tool-info="HTML // the structure behind a page" aria-pressed="false" aria-controls="toolkitNote">HTML</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="CSS // layouts, colors, and visual details" aria-pressed="false" aria-controls="toolkitNote">CSS</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="JavaScript // interactions that bring a page to life" aria-pressed="false" aria-controls="toolkitNote">JavaScript</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="TypeScript // what Vektra is built with" aria-pressed="false" aria-controls="toolkitNote">TypeScript</button></li>
-              </ul>
-            </div>
-            <div class="skill-group">
-              <span class="skill-label">GAMES &amp; MODS</span>
-              <ul class="skill-list">
-                <li><button class="tool-chip" type="button" data-tool-info="C# // Terraria mods with tModLoader" aria-pressed="false" aria-controls="toolkitNote">C#</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="GDScript // games in the Godot engine" aria-pressed="false" aria-controls="toolkitNote">GDScript</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="Redscript // Cyberpunk 2077 mods" aria-pressed="false" aria-controls="toolkitNote">Redscript</button></li>
-              </ul>
-            </div>
-            <div class="skill-group">
-              <span class="skill-label">EXPLORING</span>
-              <ul class="skill-list skill-list-muted">
-                <li><button class="tool-chip" type="button" data-tool-info="Python // one of the languages I'm exploring" aria-pressed="false" aria-controls="toolkitNote">Python</button></li>
-                <li><button class="tool-chip" type="button" data-tool-info="Lua / Luau // still experimenting and learning" aria-pressed="false" aria-controls="toolkitNote">Lua / Luau</button></li>
-              </ul>
-            </div>
-            <p class="toolkit-note" id="toolkitNote" aria-live="polite">Pick a tool to peek inside my toolkit</p>
-          </section>
-          <section class="detail-block" aria-labelledby="languages-title">
-            <h3 id="languages-title"><span>02</span> TWO LANGUAGES</h3>
-            <div class="language-switcher" role="group" aria-label="Choose a language to see a phrase">
-              <button class="language-card is-active" type="button" data-phrase="Keep making things that feel like you." data-lang="en" aria-pressed="true">
-                <span class="language-code">EN</span><span class="language-name">English</span><span class="language-mark" aria-hidden="true">↗</span>
-              </button>
-              <button class="language-card" type="button" data-phrase="Tvoř dál po svém." data-lang="cs" aria-pressed="false">
-                <span class="language-code">CZ</span><span class="language-name">Czech</span><span class="language-mark" aria-hidden="true">↗</span>
-              </button>
-            </div>
-            <p class="language-phrase" id="languagePhrase" lang="en" aria-live="polite">Keep making things that feel like you.</p>
-          </section>
+        <div class="about-bio">
+          <p>I’m Filiposakkq, a young, self-taught developer from Czechia, and I build the things I want to play with: a hacking story that runs in your browser, a chess app that analyses your games, a cyberpunk roguelite, and mods for Cyberpunk 2077 and Terraria.</p>
+          <p>I also do quality assurance, so finding what breaks is part of how I look at everything I make.</p>
+          <p>When I’m not building, I’m gaming, playing chess or watching a show. I’m also always starting something random just to see if I can make it work. Most of those never get finished, and that’s fine: the ones that stick end up on this page.</p>
         </div>
-        <section class="inspiration-card" aria-label="What inspires my projects">
-          <div class="inspiration-stat"><strong>80<span>%</span></strong><span>GAMES &amp; SHOWS</span></div>
-          <div class="inspiration-copy">
-            <span class="inspiration-label">WHERE MY IDEAS START</span>
-            <p>I’m 80% games, movies, and shows. They inspire the starting point; the twist, characters, and story are mine.</p>
-          </div>
+        <section class="origins" aria-labelledby="origins-title">
+          <h3 id="origins-title">Where my projects come from</h3>
+          <p class="origins-lead">About 80% of my ideas start in a game, a film or a show I love. Then they take their own route, with my own twist and story. Here is what each project grew from, and what I built it with.</p>
+          <ul class="origins-map">
+            <li class="origin" data-accent="fsociety00">
+              <span class="origin-node origin-from"><b>Mr. Robot</b><small>TV series</small></span>
+              <span class="sr-only">, built with</span>
+              <span class="origin-node origin-via"><b>HTML, CSS, JavaScript</b><small>in the browser</small></span>
+              <span class="sr-only">, became</span>
+              <a class="origin-node origin-to" href="#project-fsociety00"><b>fsociety00</b><small>interactive story</small></a>
+            </li>
+            <li class="origin" data-accent="vektra">
+              <span class="origin-node origin-from"><b>Chess.com</b><small>where I play chess</small></span>
+              <span class="sr-only">, built with</span>
+              <span class="origin-node origin-via"><b>TypeScript</b><small>Chrome and Android</small></span>
+              <span class="sr-only">, became</span>
+              <a class="origin-node origin-to" href="#project-vektra"><b>Vektra</b><small>tool</small></a>
+            </li>
+            <li class="origin" data-accent="cyber">
+              <span class="origin-node origin-from"><b>Cyberpunk 2077</b><small>game</small></span>
+              <span class="sr-only">, built with</span>
+              <span class="origin-node origin-via"><b>GDScript</b><small>Godot engine</small></span>
+              <span class="sr-only">, became</span>
+              <a class="origin-node origin-to" href="#project-cyber"><b>CyberRoguelite</b><small>fan game</small></a>
+            </li>
+            <li class="origin" data-accent="scar">
+              <span class="origin-node origin-from"><b>Cyberpunk 2077</b><small>game</small></span>
+              <span class="sr-only">, built with</span>
+              <span class="origin-node origin-via"><b>Redscript</b><small>game mods</small></span>
+              <span class="sr-only">, became</span>
+              <a class="origin-node origin-to" href="#project-scar"><b>S.C.A.R. &amp; the FERAL Deck</b><small>mod</small></a>
+            </li>
+            <li class="origin" data-accent="crimson">
+              <span class="origin-node origin-from"><b>Terraria: Calamity</b><small>game and mod</small></span>
+              <span class="sr-only">, built with</span>
+              <span class="origin-node origin-via"><b>C#</b><small>tModLoader</small></span>
+              <span class="sr-only">, became</span>
+              <a class="origin-node origin-to" href="#project-crimson"><b>Crimson Divinity</b><small>mod</small></a>
+            </li>
+          </ul>
         </section>
+        <section class="stack" aria-labelledby="stack-title">
+          <h3 id="stack-title">What I write in</h3>
+          <p class="origins-lead">Every language in my GitHub repositories, including projects that aren’t on this site, by its share of the code.</p>
+          <ol class="lang-chart">
+            <li style="--v: 1.000; --i: 0"><span class="lang-name">Python</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">25%</span><span class="lang-where"><span class="sr-only">used in </span><span class="where-item" data-accent="cyber">CyberRoguelite</span><span class="sr-only">, </span><span class="where-item" data-accent="scar">S.C.A.R.</span></span></li>
+            <li style="--v: 0.687; --i: 1"><span class="lang-name">JavaScript</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">17%</span><span class="lang-where"><span class="sr-only">used in </span><span class="where-item" data-accent="fsociety00">fsociety00</span><span class="sr-only">, </span><span class="where-item" data-accent="vektra">Vektra</span></span></li>
+            <li style="--v: 0.633; --i: 2"><span class="lang-name">Rust</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">16%</span><span class="lang-where"><span class="where-off">not on this site</span></span></li>
+            <li style="--v: 0.337; --i: 3"><span class="lang-name">TypeScript</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">8%</span><span class="lang-where"><span class="sr-only">used in </span><span class="where-item" data-accent="vektra">Vektra</span></span></li>
+            <li style="--v: 0.305; --i: 4"><span class="lang-name">HTML</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">8%</span><span class="lang-where"><span class="sr-only">used in </span><span class="where-item" data-accent="fsociety00">fsociety00</span><span class="sr-only">, </span><span class="where-item" data-accent="vektra">Vektra</span></span></li>
+            <li style="--v: 0.244; --i: 5"><span class="lang-name">C#</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">6%</span><span class="lang-where"><span class="sr-only">used in </span><span class="where-item" data-accent="crimson">Crimson Divinity</span></span></li>
+            <li style="--v: 0.235; --i: 6"><span class="lang-name">Redscript</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">6%</span><span class="lang-where"><span class="sr-only">used in </span><span class="where-item" data-accent="scar">S.C.A.R.</span></span></li>
+            <li style="--v: 0.197; --i: 7"><span class="lang-name">GDScript</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">5%</span><span class="lang-where"><span class="sr-only">used in </span><span class="where-item" data-accent="cyber">CyberRoguelite</span></span></li>
+            <li style="--v: 0.184; --i: 8"><span class="lang-name">Vue</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">5%</span><span class="lang-where"><span class="where-off">not on this site</span></span></li>
+            <li style="--v: 0.116; --i: 9"><span class="lang-name">CSS</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">3%</span><span class="lang-where"><span class="sr-only">used in </span><span class="where-item" data-accent="fsociety00">fsociety00</span><span class="sr-only">, </span><span class="where-item" data-accent="vektra">Vektra</span></span></li>
+            <li style="--v: 0.040; --i: 10"><span class="lang-name">Lua</span><span class="lang-bar" aria-hidden="true"><i></i></span><span class="lang-share">1%</span><span class="lang-where"><span class="sr-only">used in </span><span class="where-item" data-accent="scar">S.C.A.R.</span></span></li>
+          </ol>
+          <p class="stack-note">Plus shaders (HLSL, GDShader) and scripts (PowerShell, Batch, Shell), too small to chart. Counted by GitHub in December 2026.</p>
+        </section>
+        <div class="about-also">
+          <dl class="also-list">
+            <div><dt>Learning next</dt><dd>Luau</dd></div>
+            <div><dt>Speaking</dt><dd>English and Czech. <a href="cs/" hreflang="cs" lang="cs">Tenhle web česky</a></dd></div>
+          </dl>
+          <p class="about-motto"><span>Keep making things that feel like you.</span> <span lang="cs">Tvoř dál po svém.</span></p>
+        </div>
         <section class="contact-links" aria-label="Find me online">
           <div class="contact-heading">
             <span class="contact-label">FIND ME ONLINE</span>
@@ -152,9 +173,9 @@
           <p class="section-kicker">CURRENT TRANSMISSIONS</p>
           <h2 id="projects-title">Selected work</h2>
         </div>
-        <span class="project-count">05 PROJECTS <i>/</i> 07 LANGUAGES <i>/</i> 01 RELEASE</span>
+        <span class="project-count">05 PROJECTS <i>/</i> 11 LANGUAGES <i>/</i> 01 RELEASE</span>
       </div>
-      <a class="project-card" href="https://fsociety.filiposakkq.dev/">
+      <a class="project-card" id="project-fsociety00" href="https://fsociety.filiposakkq.dev/">
         <div class="project-copy">
           <span class="project-index"><i aria-hidden="true"></i> 01 <span aria-hidden="true">/</span> INTERACTIVE STORY</span>
           <span class="project-name">fsociety00<span class="project-period">.</span></span>
@@ -180,7 +201,7 @@
         <span class="card-corner card-corner-two" aria-hidden="true"></span>
       </a>
       <ul class="work-grid" aria-label="More projects">
-        <li class="work-card" data-accent="vektra">
+        <li class="work-card" id="project-vektra" data-accent="vektra">
           <div class="work-visual work-visual-vektra" aria-hidden="true">
             <img src="img/vektra-home.webp" alt="" width="300" height="600" loading="lazy" decoding="async">
             <img src="img/vektra-analysis.webp" alt="" width="300" height="600" loading="lazy" decoding="async">
@@ -198,7 +219,7 @@
             </span>
           </span>
         </li>
-        <li class="work-card" data-accent="cyber">
+        <li class="work-card" id="project-cyber" data-accent="cyber">
           <div class="work-visual work-visual-cyber" aria-hidden="true">
             <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" focusable="false">
               <path class="city-far" d="M0 150V96h22V70h18v26h14V58h26v38h12V80h20v16h16V44h22v52h10V74h24v22h18V62h16v34h22V88h14V52h24v44h12V76h20v20h16V66h18v30h20v54z"/>
@@ -216,7 +237,7 @@
             <span class="work-actions"><button class="work-open" type="button" data-file="cyber" aria-describedby="work-cyber">OPEN FILE</button></span>
           </span>
         </li>
-        <li class="work-card" data-accent="crimson">
+        <li class="work-card" id="project-crimson" data-accent="crimson">
           <div class="work-visual work-visual-crimson" aria-hidden="true">
             <img class="pixel-art" src="img/crimson-divinity.png" alt="" width="80" height="80" loading="lazy" decoding="async">
             <span class="work-visual-label">POST-ENDGAME // CALAMITY</span>
@@ -230,7 +251,7 @@
             <span class="work-actions"><button class="work-open" type="button" data-file="crimson" aria-describedby="work-crimson">OPEN FILE</button></span>
           </span>
         </li>
-        <li class="work-card" data-accent="scar">
+        <li class="work-card" id="project-scar" data-accent="scar">
           <div class="work-visual work-visual-scar" aria-hidden="true">
             <img src="img/scar-eye.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
             <span class="work-visual-label">FERAL MK.0 // AWAKE</span>

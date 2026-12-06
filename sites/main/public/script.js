@@ -30,10 +30,6 @@ const strings = {
 };
 const text = strings[document.documentElement.lang] ?? strings.en;
 const interests = text.interests;
-const toolButtons = document.querySelectorAll("[data-tool-info]");
-const toolkitNote = document.querySelector("#toolkitNote");
-const languageButtons = document.querySelectorAll(".language-card");
-const languagePhrase = document.querySelector("#languagePhrase");
 const easterEgg = document.querySelector("#easterEgg");
 const easterClose = document.querySelector(".easter-close");
 const projectCard = document.querySelector(".project-card");
@@ -85,35 +81,6 @@ if (currentInterest && !reducedMotion.matches) {
   });
 }
 
-for (const button of toolButtons) {
-  button.addEventListener("click", () => {
-    for (const tool of toolButtons) {
-      const selected = tool === button;
-      tool.classList.toggle("is-selected", selected);
-      tool.setAttribute("aria-pressed", String(selected));
-    }
-    if (toolkitNote) toolkitNote.textContent = button.dataset.toolInfo ?? "";
-  });
-}
-
-for (const button of languageButtons) {
-  button.addEventListener("click", () => {
-    for (const language of languageButtons) {
-      const selected = language === button;
-      language.classList.toggle("is-active", selected);
-      language.setAttribute("aria-pressed", String(selected));
-    }
-
-    if (!languagePhrase) return;
-    languagePhrase.classList.add("is-changing");
-    window.setTimeout(() => {
-      languagePhrase.textContent = button.dataset.phrase ?? "";
-      languagePhrase.lang = button.dataset.lang ?? "en";
-      languagePhrase.classList.remove("is-changing");
-    }, reducedMotion.matches ? 0 : 160);
-  });
-}
-
 if ("IntersectionObserver" in window && !reducedMotion.matches) {
   const revealObserver = new IntersectionObserver((entries, observer) => {
     let batchIndex = 0;
@@ -129,7 +96,7 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
   }, { threshold: 0.12 });
 
   const revealItems = document.querySelectorAll(
-    ".about-heading, .about-bio, .about-details, .inspiration-card, .contact-links, .section-heading, .project-card, .work-grid, .updates, .site-note",
+    ".about-heading, .about-bio, .origins, .stack, .about-also, .contact-links, .section-heading, .project-card, .work-grid, .updates, .site-note",
   );
   let revealsLeft = revealItems.length;
   document.documentElement.classList.add("js-enhanced");
@@ -139,7 +106,7 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
   }
 } else {
   document.querySelectorAll(
-    ".about-heading, .about-bio, .about-details, .inspiration-card, .contact-links, .section-heading, .project-card, .work-grid, .updates, .site-note",
+    ".about-heading, .about-bio, .origins, .stack, .about-also, .contact-links, .section-heading, .project-card, .work-grid, .updates, .site-note",
   ).forEach((item) => item.classList.add("is-visible"));
 }
 
