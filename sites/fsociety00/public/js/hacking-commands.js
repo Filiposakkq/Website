@@ -18,11 +18,14 @@
 
 import { CASE } from './story-data/constants.js';
 import { EVIDENCE } from './story-data/evidence.js';
+import { t } from './i18n.js';
 import {
   SCAN_PASSES, SCAN_IDLE, INTERCEPT_PASSES, INTERCEPT_IDLE, DUMP_FILES, DECRYPTED, MESSAGES, fill,
 } from './story-data/hacking.js';
 
-const msg = (key, ...values) => fill(MESSAGES[key], ...values);
+// Language (phase 10): messages, titles and the scan table go through `t()`; packet rows, dumped files and decrypted
+// frames are raw machine output and stay English, like commands, codes and file names.
+const msg = (key, ...values) => fill(t(MESSAGES[key]), ...values);
 
 /** The rows of a pass: a string always, an object `{ text, when }` only when the record `when` was found by this run. */
 const rowsOf = (rows, found = []) => rows
@@ -110,22 +113,22 @@ export function registerHackingCommands(registry, deps, io) {
     const pass = SCAN_PASSES[tier - 1];
     if (!pass) {
       audio.play('cmd-fail');
-      SCAN_IDLE.forEach((text) => line(text, 'dim'));
+      SCAN_IDLE.forEach((text) => line(t(text), 'dim'));
       return;
     }
     audio.play('cmd-run');
     hidePrompt();
-    line(pass.title);
+    line(t(pass.title));
     if (!(await progress('scan', CASE.scanSeconds[tier - 1] ?? 1, env))) return;
     const { found } = caseFile.scan();
-    rowsOf(pass.rows, found).forEach((row) => line(row, 'dim'));
+    rowsOf(pass.rows, found).forEach((row) => line(t(row), 'dim'));
     if (!found.length) {
-      line('no new nodes.', 'dim');
+      line(t('no new nodes.'), 'dim');
       return;
     }
-    line(`new nodes: ${found.length}`, 'ok');
+    line(t('new nodes: {n}', { n: found.length }), 'ok');
     found.forEach((item) => line(`  ${item.code}  ${item.file}${item.encrypted ? '  [enc]' : ''}`));
-    line('read with: dump <file> or decrypt <id>', 'dim');
+    line(t('read with: {commands}', { commands: t('dump <file> or decrypt <id>') }), 'dim');
   }
 
   registry.register({
@@ -141,22 +144,22 @@ export function registerHackingCommands(registry, deps, io) {
     const pass = INTERCEPT_PASSES[tier - 1];
     if (!pass) {
       audio.play('cmd-fail');
-      line(INTERCEPT_IDLE.title);
+      line(t(INTERCEPT_IDLE.title));
       INTERCEPT_IDLE.rows.forEach((row) => line(row, 'dim'));
-      line(INTERCEPT_IDLE.nothing, 'dim');
+      line(t(INTERCEPT_IDLE.nothing), 'dim');
       return;
     }
     audio.play('cmd-run');
     hidePrompt();
-    line(pass.title);
+    line(t(pass.title));
     if (!(await trickle(pass.rows, CASE.interceptSeconds[tier - 1] ?? 1, env, 'packet-intercept'))) return;
     const { found } = caseFile.intercept();
     if (!found.length) {
-      line('captured: nothing of interest.', 'dim');
+      line(t('captured: nothing of interest.'), 'dim');
       return;
     }
-    found.forEach((item) => line(`captured: ${item.code}  ${item.title}${item.encrypted ? '  [enc]' : ''}`, 'ok'));
-    if (found.some((item) => item.encrypted)) line('read with: decrypt <id>', 'dim');
+    found.forEach((item) => line(`${t('captured: {code}  {title}', { code: item.code, title: item.title })}${item.encrypted ? '  [enc]' : ''}`, 'ok'));
+    if (found.some((item) => item.encrypted)) line(t('read with: {commands}', { commands: 'decrypt <id>' }), 'dim');
   }
 
   registry.register({
@@ -195,7 +198,7 @@ export function registerHackingCommands(registry, deps, io) {
         line(msg('dumpEncrypted', result.item.file, result.item.code), 'warn');
       } else {
         (DUMP_FILES[result.item.file] ?? []).forEach((row) => line(row));
-        if (result.ok) line(`[evidence] ${result.item.code}  ${result.item.title}`, 'ok');
+        if (result.ok) line(t('[evidence] {code}  {title}', { code: result.item.code, title: result.item.title }), 'ok');
       }
     },
   });
@@ -220,7 +223,7 @@ export function registerHackingCommands(registry, deps, io) {
     const { item, seconds } = result;
     audio.play('cmd-run');
     hidePrompt();
-    line(`decrypting ${item.code}: ${item.title} (${seconds} s)`);
+    line(t('decrypting {code}: {title} ({secs} s)', { code: item.code, title: item.title, secs: seconds }));
     let finished = false;
     try {
       finished = await progress(`decrypt ${item.code}`, seconds, env, { stop: () => caseFile.jobStatus()?.lost === true });
@@ -237,9 +240,9 @@ export function registerHackingCommands(registry, deps, io) {
       line(msg('decryptLostWhile', item.code), 'warn');
       return;
     }
-    line(`[ok] decrypted: ${item.title}`, 'ok');
+    line(t('[ok] decrypted: {title}', { title: item.title }), 'ok');
     (DECRYPTED[item.id] ?? []).forEach((row) => line(`  ${row}`, 'dim'));
-    line(`[evidence] ${item.code}  ${item.title}`, 'ok');
+    line(t('[evidence] {code}  {title}', { code: item.code, title: item.title }), 'ok');
   }
 
   registry.register({
@@ -271,7 +274,7 @@ export function registerHackingCommands(registry, deps, io) {
         audio.play('file-read');
         line(msg('connectUsage'), 'dim');
         const readable = EVIDENCE.filter((item) => item.type !== 'INTEL' && ['unlocked', 'decrypted'].includes(stateOf(item)));
-        if (readable.length) line(`readable: ${readable.map((item) => item.code).join(' ')}`, 'dim');
+        if (readable.length) line(t('readable: {codes}', { codes: readable.map((item) => item.code).join(' ') }), 'dim');
         return;
       }
       const [a, b] = args;
@@ -279,10 +282,10 @@ export function registerHackingCommands(registry, deps, io) {
       if (result.ok) {
         // The case file plays relay-connect itself (a connect on the board makes the same sound).
         line(`[ok] ${result.a.code} + ${result.b.code}`, 'ok');
-        line(`intel: ${result.intel.title}`, 'ok');
+        line(t('intel: {title}', { title: result.intel.title }), 'ok');
         line(`  ${result.intel.summary}`, 'dim');
         line(`  ${result.intel.detail}`, 'dim');
-        line(`[evidence] ${result.intel.code}  ${result.intel.title}`, 'ok');
+        line(t('[evidence] {code}  {title}', { code: result.intel.code, title: result.intel.title }), 'ok');
         return;
       }
       audio.play('cmd-fail');
@@ -295,7 +298,7 @@ export function registerHackingCommands(registry, deps, io) {
         line(msg('connectNone', result.a.code, result.b.code), 'warn');
         // The price of guessing: charged only while the trace is lethal (rule b), and it says so.
         const cost = caseFile.chargeTrace(CASE.connectMissCost);
-        if (cost) line(`[trace -${cost}s]`, 'warn');
+        if (cost) line(t('[trace -{secs}s]', { secs: cost }), 'warn');
       }
     },
   });

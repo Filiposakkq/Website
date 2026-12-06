@@ -6,9 +6,12 @@
 // addresses are shown (story-data/hacking.js); nothing here reads or shows a real IP, location or identity.
 
 import { CASE } from './story-data/constants.js';
-import { TOPOLOGY_NODES } from './story-data/hacking.js';
+import { TOPOLOGY_NODES as NODES } from './story-data/hacking.js';
 import { pad2 } from './util.js';
-import { t } from './i18n.js';
+import { t, tx } from './i18n.js';
+
+// The labels (you, relay 1, target) and `[REDACTED]` in the page's language; addresses stay as they are.
+const TOPOLOGY_NODES = NODES.map((node) => ({ label: t(node.label), address: tx(node.address) }));
 
 const BAR_WIDTH = 16;
 
