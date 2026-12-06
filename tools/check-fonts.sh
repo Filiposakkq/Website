@@ -4,6 +4,7 @@
 #   tools/check-fonts.sh            whole stylesheet (since phase 7.1 nothing is skipped)
 #   tools/check-fonts.sh --all      same (kept so old commands still work)
 #   tools/check-fonts.sh [--all] path/to/styles.css
+#   tools/check-fonts.sh --main     the main site (sites/main): plain 16px root, so the floor is 16px
 #
 # What counts as too small:
 #   * a px value below 11 (8px, 9px, 10px, 10.5px ...)
@@ -18,6 +19,7 @@ file=""
 for arg in "$@"; do
   case "$arg" in
     --all) all=1 ;;
+    --main) file="$(cd "$(dirname "$0")/.." && pwd)/sites/main/public/styles.css"; ROOT_FLOOR_PX=16 ;;
     *) file="$arg" ;;
   esac
 done

@@ -85,6 +85,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 8.4 A11y pass + external-link indicators | done | (8.4 commit) | landmarks fixed (header/footer were inside main), label-in-name, `lang="cs"`, GitHub link rel + text; axe clean |
 | 8.5 Performance + reveal transforms | done | (8.5 commit) | reveal items lose their extra entry animations; reveal is a `backwards` animation (fixes the dead card hover lift); reduced motion: no delays, no smooth scroll, no hover movement; 32/32 |
 | 8.6 Redundant CSS cleanup | done | (8.6 commit) | no dead rules (coverage); 4 no-op declarations removed; screenshots byte-identical to 8.5 |
+| 8.8 Fonts to the 11px minimum (owner request 2026-12-06) | done | (8.8 commit) | 25 sizes raised to 0.6875rem; `check-fonts.sh --main` passes |
 | 8.7 Project card link (owner decision) | done | (8.6 commit) | link `fsociety.filiposakkq.dev` kept (decided 2026-10-13); the card is named by its visible text "fsociety00", so text and name agree |
 
 ## Implementation notes
@@ -151,4 +152,10 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 - Removed four declarations that did nothing: `.about { grid-template-columns: 1fr }` at 900px (the base is already one column, `minmax(0, 1fr)`; item 23's near-duplicate), `.skill-list li { padding: 0 }` (the list items have no padding), `.signal-core { padding: 0 }` (a `div`) and `font: 0.68rem var(--mono)` in `.contact-heading .contact-label` (same as the `.contact-label` rule). Each breakpoint already has one media block; the 780px and 760px blocks were not merged (that would move the one-column switch of `.about-details`). Screenshots at 360/390/768/1280 are byte-identical before and after 8.6.
 - 8.7: the card links to `https://fsociety.filiposakkq.dev/` (correct, decided 2026-10-13). Since 8.4 the card has no `aria-label`; its name is its visible text, which says "fsociety00" (the game's name), so text and name cannot drift apart.
 - **Visual regression check** (`main` vs this branch, motion on, after every reveal finished, infinite loops frozen, the rotating interest hidden): same page height at 360/390/768/1280, about 2,000 differing pixels per width, all in the `--text-dim` text (nav count, intro index, project count, footer). Screenshots taken in reduced motion on `main` are not a fair baseline: there the footer and sections were still invisible mid-delay (the 8.5 bug).
-- **Open (owner):** the main site has 25 font sizes below the 11px project minimum (0.52–0.68rem mono labels, ~8–11px; the smallest are in `aria-hidden` art). The phase did not ask for it and raising them changes the look; `tools/check-fonts.sh` only covers the game. Say if they should go to 11px.
+- **Resolved in 8.8 (owner: raise them):** the main site had 25 font sizes below the 11px project minimum (0.52–0.68rem mono labels, ~8–11px; the smallest are in `aria-hidden` art). The phase did not ask for it and raising them changes the look; `tools/check-fonts.sh` only covers the game. Say if they should go to 11px.
+
+### 8.8 fonts to 11px (done, owner request 2026-12-06)
+
+- `CLAUDE.md` sets an 11px minimum for the whole repository; the main site had 25 rem sizes from 0.52 to 0.68rem (8.3–10.9px at its 16px root). All are now `0.6875rem` (11px). The "%" after the big 80 (`0.52em` of a ≥ 45px number, ~23px) becomes `max(11px, 0.52em)` so the checker can read it; it renders the same.
+- At 360px the mini terminal's title wrapped onto two lines; its top and bottom lines get `letter-spacing: 0.04em` at that width only. Checked by screenshot: the signal art at 700px, the nav and the inspiration card at 360px fit.
+- `tools/check-fonts.sh --main` checks the main site with a 16px root floor (the game keeps its 18px floor). `node tools/main-site.mjs` 32/32.

@@ -149,6 +149,8 @@ tools/check-fonts.sh          # the whole stylesheet (since phase 7.1 nothing is
 tools/check-fonts.sh --all    # same; kept so old commands still work
 ```
 
+`tools/check-fonts.sh --main` checks the main site instead (its root is a plain 16px, so that is the floor).
+
 Fails when a declaration can render below 11px: px values under 11, and em/rem values that fall under
 11px at the smallest root size (18px). `max(11px, 0.6em)` floors are accepted.
 

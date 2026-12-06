@@ -192,7 +192,7 @@ h1 {
   font-size: 0.72rem;
   letter-spacing: 0.07em;
 }
-.hero-current > span { color: var(--text-label); font-size: 0.65rem; }
+.hero-current > span { color: var(--text-label); font-size: 0.6875rem; }
 .hero-current b { min-height: 1.2em; color: var(--text-primary); font-weight: 500; }
 .hero-current b.is-changing { animation: interest-swap 360ms ease both; }
 .explore-link {
@@ -219,7 +219,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   color: var(--text-dim);
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
 }
 
 .signal-art {
@@ -306,7 +306,7 @@ h1 {
 .signal-label, .signal-coordinate {
   position: absolute;
   color: var(--text-quaternary);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
 }
 .signal-label-top { top: 20px; left: 20px; }
 .signal-label-right { top: 20px; right: 20px; color: var(--accent); }
@@ -383,11 +383,11 @@ h1 {
   font: 0.74rem var(--mono);
   letter-spacing: 0.1em;
 }
-.detail-block h3 > span { color: var(--accent); font-size: 0.66rem; }
+.detail-block h3 > span { color: var(--accent); font-size: 0.6875rem; }
 .skill-group + .skill-group { margin-top: 15px; }
 .skill-label, .contact-label, .next-project-label {
   color: var(--text-label);
-  font: 0.68rem var(--mono);
+  font: 0.6875rem var(--mono);
   letter-spacing: 0.11em;
 }
 .skill-list {
@@ -428,7 +428,7 @@ h1 {
   padding-top: 12px;
   border-top: 1px solid rgba(222, 179, 184, 0.1);
   color: var(--text-label);
-  font: 0.68rem/1.6 var(--mono);
+  font: 0.6875rem/1.6 var(--mono);
 }
 .toolkit-note::after { padding-left: 0.5em; color: var(--accent); content: "\2197"; }
 .language-switcher {
@@ -469,7 +469,7 @@ h1 {
 }
 .language-card:hover, .language-card.is-active { transform: translateY(-2px); border-color: rgba(255, 70, 82, 0.48); background: rgba(61, 17, 25, 0.48); }
 .language-card:hover::after, .language-card.is-active::after { transform: scale(1.2); }
-.language-code { color: var(--accent); font: 0.66rem var(--mono); letter-spacing: 0.1em; }
+.language-code { color: var(--accent); font: 0.6875rem var(--mono); letter-spacing: 0.1em; }
 .language-name { font-size: 0.83rem; }
 .language-mark { position: absolute; top: 10px; right: 10px; color: var(--text-label); font: 0.72rem var(--mono); }
 .language-phrase {
@@ -508,10 +508,10 @@ h1 {
   letter-spacing: -0.1em;
   line-height: 0.95;
 }
-.inspiration-stat strong span { color: var(--accent); font-size: 0.52em; }
+.inspiration-stat strong span { color: var(--accent); font-size: max(11px, 0.52em); }
 .inspiration-stat > span, .inspiration-label {
   color: var(--text-soft);
-  font: 0.68rem var(--mono);
+  font: 0.6875rem var(--mono);
   letter-spacing: 0.07em;
 }
 .inspiration-copy p {
@@ -542,7 +542,7 @@ h1 {
   align-items: center;
   gap: 7px;
   color: var(--success);
-  font: 0.66rem var(--mono);
+  font: 0.6875rem var(--mono);
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
@@ -573,7 +573,7 @@ h1 {
 .contact-card-copy { min-width: 0; display: grid; gap: 4px; }
 .contact-card-copy strong { font-size: 0.91rem; font-weight: 600; }
 .contact-card-copy > span { overflow-wrap: anywhere; color: var(--text-label); font-size: 0.82rem; }
-.contact-card-action { margin-left: auto; color: var(--text-body); font: 0.62rem var(--mono); white-space: nowrap; }
+.contact-card-action { margin-left: auto; color: var(--text-body); font: 0.6875rem var(--mono); white-space: nowrap; }
 .contact-card-action b { margin-left: 3px; color: var(--accent); font-size: 0.82rem; font-weight: normal; }
 .contact-status { grid-column: 2; min-height: 1.4em; color: var(--text-label); font: 0.72rem var(--mono); }
 .contact-status:empty { display: none; }
@@ -590,7 +590,7 @@ h1 {
 .section-kicker {
   margin: 0 0 9px;
   color: var(--accent);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
 }
 .section-heading h2 {
   margin: 0;
@@ -644,7 +644,7 @@ h1 {
   align-items: center;
   gap: 10px;
   color: var(--text-tertiary);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
 }
 .project-index i { width: 5px; height: 5px; }
 .project-name {
@@ -664,7 +664,7 @@ h1 {
   padding: 6px 8px;
   border: 1px solid rgba(255, 70, 82, 0.18);
   color: var(--text-label);
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   font-style: normal;
 }
 .project-link {
@@ -697,14 +697,14 @@ h1 {
   justify-content: space-between;
   gap: 8px;
   color: var(--text-quaternary);
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
 }
 .visual-topline span:last-child { color: var(--accent); }
 .visual-terminal {
   position: relative;
   z-index: 1;
   margin-top: 27px;
-  font: 0.68rem/1.9 var(--mono);
+  font: 0.6875rem/1.9 var(--mono);
 }
 .visual-terminal p { margin: 0; white-space: nowrap; }
 .terminal-prompt { color: var(--accent-soft); }
@@ -766,7 +766,7 @@ h1 {
 }
 .note-mark { color: var(--accent); font: 1.3rem var(--mono); }
 .site-note p { margin: 0; color: var(--text-label); font-size: 0.92rem; line-height: 1.6; }
-.note-status { white-space: nowrap; color: var(--text-secondary); font-size: 0.68rem; }
+.note-status { white-space: nowrap; color: var(--text-secondary); font-size: 0.6875rem; }
 .note-status i { width: 5px; height: 5px; }
 .site-footer {
   display: flex;
@@ -777,7 +777,7 @@ h1 {
   padding-block: 22px;
   border-top: 1px solid var(--border);
   color: var(--text-dim);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   animation: reveal-up 700ms 800ms both;
 }
 .site-footer i { padding-inline: 0.5em; color: var(--text-faint); font-style: normal; }
@@ -815,7 +815,7 @@ h1 {
 .easter-close:hover { border-color: var(--accent); color: var(--accent); }
 .easter-egg h2 { margin: 26px 0 14px; font-size: clamp(1.8rem, 7vw, 2.7rem); letter-spacing: -0.06em; }
 .easter-egg > p:not(.section-kicker) { color: var(--text-quiet); font-size: 0.96rem; line-height: 1.8; }
-.easter-signoff { display: block; margin-top: 28px; color: var(--accent); font: 0.68rem var(--mono); letter-spacing: 0.1em; }
+.easter-signoff { display: block; margin-top: 28px; color: var(--accent); font: 0.6875rem var(--mono); letter-spacing: 0.1em; }
 .easter-signoff i { padding-inline: 0.4em; color: var(--text-faint); font-style: normal; }
 
 /* Scroll reveal (script.js adds .reveal-item, then .is-visible once in view). An animation with
@@ -871,7 +871,7 @@ h1 {
   .signal-art { width: 100%; }
   .signal-core { width: 76px; }
   .signal-core b { font-size: 1.5rem; }
-  .signal-label, .signal-coordinate { font-size: 0.54rem; }
+  .signal-label, .signal-coordinate { font-size: 0.6875rem; }
   .project-card { grid-template-columns: minmax(0, 1fr) minmax(230px, 0.85fr); gap: 24px; }
   .project-visual { min-height: 190px; }
   .site-footer { flex-wrap: wrap; }
@@ -881,7 +881,7 @@ h1 {
 @media (max-width: 560px) {
   .page { width: min(100% - 36px, 460px); }
   .site-header { min-height: 70px; }
-  .site-nav { gap: 15px; font-size: 0.68rem; }
+  .site-nav { gap: 15px; font-size: 0.6875rem; }
   .connection-state { gap: 6px; }
   .intro {
     grid-template-columns: 1fr;
@@ -897,7 +897,7 @@ h1 {
   .contact-cards { grid-template-columns: 1fr; }
   .contact-status { grid-column: 1; }
   .intro-copy { padding-bottom: 0; }
-  .eyebrow { flex-wrap: wrap; gap: 7px; font-size: 0.66rem; }
+  .eyebrow { flex-wrap: wrap; gap: 7px; font-size: 0.6875rem; }
   h1 { margin-top: 22px; font-size: clamp(3.3rem, 14vw, 5rem); }
   .summary { max-width: 360px; font-size: 1rem; }
   .explore-link { margin-top: 27px; }
@@ -926,16 +926,16 @@ h1 {
   .detail-block { padding: 15px; }
   .inspiration-card { grid-template-columns: minmax(94px, 0.58fr) minmax(0, 1.42fr); gap: 14px; padding: 16px; }
   .inspiration-stat { padding-right: 12px; }
-  .inspiration-stat > span, .inspiration-label { font-size: 0.62rem; }
+  .inspiration-stat > span, .inspiration-label { font-size: 0.6875rem; }
   .inspiration-copy p { font-size: 0.88rem; }
 }
 
 @media (max-width: 360px) {
   .page { width: min(100% - 30px, 460px); }
-  .site-nav { font-size: 0.64rem; gap: 9px; }
+  .site-nav { font-size: 0.6875rem; gap: 9px; }
   .project-card { padding: 19px; }
-  .visual-terminal { font-size: 0.64rem; }
-  .visual-topline, .visual-footer { font-size: 0.52rem; }
+  .visual-terminal { font-size: 0.6875rem; }
+  .visual-topline, .visual-footer { font-size: 0.6875rem; letter-spacing: 0.04em; }
   .inspiration-card { grid-template-columns: 1fr; }
   .inspiration-stat { grid-template-columns: auto 1fr; align-items: end; column-gap: 13px; border-right: 0; padding-right: 0; }
   .inspiration-stat strong { font-size: 3rem; }
