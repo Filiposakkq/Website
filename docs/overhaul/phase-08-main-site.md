@@ -83,7 +83,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 8.2 Colors to semantic tokens | done | (8.2/8.3 commit) | all hex in `:root`; text tokens renamed by role, values unchanged; 5 new tokens for the loose hex |
 | 8.3 Contrast fixes | done | (8.2/8.3 commit) | `--text-dim` #657570 → #72837d (4.06 → 4.93); `--text-faint` decorative only |
 | 8.4 A11y pass + external-link indicators | done | (8.4 commit) | landmarks fixed (header/footer were inside main), label-in-name, `lang="cs"`, GitHub link rel + text; axe clean |
-| 8.5 Performance + reveal transforms | todo | | |
+| 8.5 Performance + reveal transforms | done | (8.5 commit) | reveal items lose their extra entry animations; reveal is a `backwards` animation (fixes the dead card hover lift); reduced motion: no delays, no smooth scroll, no hover movement; 32/32 |
 | 8.6 Redundant CSS cleanup | todo | | |
 | 8.7 Project card link (owner decision) | todo | | |
 
@@ -116,7 +116,7 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 - Contrast, measured with `tools/contrast.mjs` on the page and on each card surface composited over it (detail block #240f14, selected chip #431018, active language card #260d12, hovered contact card #2f0e15, inspiration #170d11, project card #0f161b, dialog #140b0f): every text token is ≥ 4.5:1 on every surface **except** `--text-dim` (4.06 on the page, 3.27 on the chip) and `--text-faint` (3.03). `--text-dim` (footer text, nav count, project count) is now #72837d: 4.93 on the page, ≥ 4.56 on every card. `--text-faint` colors only the decorative `/` and `///` separators: exempt, left as is. `--accent-deep` (4.84) is used once, in the `aria-hidden` terminal picture on a darker fill. Large-text and focus-ring pairs: the accent (#ff4652) is 4.71–5.86 on every surface, above 3:1.
 - Visual change: only the dim gray text is a little lighter.
 
-### Resume point (2026-12-06, after 8.4)
+### Resume point (2026-12-06, after 8.4) (historical)
 
 - Same branch and worktree. 8.1–8.4 done. Next: 8.5 (reveal transforms, reduced motion, performance). `node tools/main-site.mjs`: axe clean; the remaining failures are the reveal and reduced-motion checks (8.5).
 
@@ -128,3 +128,15 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 - **External link:** the only `target="_blank"` link (GitHub) now has `rel="noopener noreferrer"` and the hidden text " (opens in a new tab)"; its visible `VIEW ↗` is the icon (already `aria-hidden`). The project card opens in the same tab.
 - Verified, no change needed: every link and button shows a focus outline (`:focus-visible` accent outline, 4.71–5.86:1, or the browser default); the skip link is the first tab stop; headings go h1 → h2 → h3; no `aria-label` on a role-less `div`/`span`; the easter-egg `<dialog>` (`showModal`) takes focus, closes on Escape and returns focus, and its `aria-labelledby`/`aria-describedby` ids exist.
 - Not changed (would be a redesign): tool chips are ~30 px tall and the dialog's close button is 34 px, below the 44 px project target but above WCAG 2.2's 24 px minimum.
+
+### Resume point (2026-12-06, after 8.5)
+
+- Same branch and worktree. 8.1–8.5 done; `node tools/main-site.mjs` 32/32 (twice). Next: 8.6 (redundant CSS: the `.about` `1fr` at 900px, CSS coverage), then 8.7 and the PR.
+
+### 8.5 performance and reveal transforms (done)
+
+- **Compounding transforms:** `.about` ran a CSS `reveal-up` entry animation while six of its children were scroll-reveal items (transform and delay stacked), and `.section-heading`, `.project-card` and `.site-note` each had both their own `reveal-up` animation and the scroll reveal. Those four CSS entry animations are removed; each element now reveals once, with the same stagger (70 ms per item in a batch). The above-the-fold entries (header, intro copy, signal art) and the footer keep theirs (none of them is or contains a reveal item).
+- **Card hover lift was dead on `main`:** `.project-card:hover { transform: translateY(-4px) }` lost to the card's `reveal-up` animation (`fill: both`) and to `.js-enhanced .reveal-item.is-visible { transform: translateY(0) }` (higher specificity); the computed transform on hover was `translateY(0)` (checked on `main`'s files). The reveal is now `animation: reveal-up … backwards` on `.is-visible` (and `opacity: 0` before it): once it ends it no longer sets `transform` or `transition`, so the lift and the card's own transitions work. The reveal easing is one curve for opacity and transform (was `ease` for opacity): not visibly different.
+- **Reduced motion:** the old block shortened durations but kept `animation-delay`, so with `fill: both` the header, intro and footer stayed invisible for up to 800 ms, and hover still moved chips and cards by 2–4 px with a 0.01 ms transition; `scroll-behavior: smooth` stayed on. Now: delays are 0, `scroll-behavior: auto`, and the hover/selected/focus transforms (and the explore link's `gap` grow) are off; colors and borders still change. Infinite loops (pulse, orbits, cursor) already ran once and stopped.
+- **Performance:** the reveal `IntersectionObserver` now also `disconnect()`s when every item has revealed (it already `unobserve`d each one). No `will-change` anywhere. No images; the two inline SVG icons are sized by CSS (21 px in a 38 px box). Cumulative layout shift < 0.1 in the check (Chromium). Lighthouse was not run: `npx lighthouse` would download a package (not asked for); the Playwright checks above cover the plan's specific performance points.
+- `tools/main-site.mjs` scrolled with the page's smooth scrolling, so its reveal check was flaky; it now scrolls with `behavior: 'instant'`. New checks: card hover lift, CLS.

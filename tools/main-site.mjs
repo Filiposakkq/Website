@@ -73,10 +73,11 @@ async function axe(page, label) {
 
 async function scrollThrough(page) {
   await page.evaluate(async () => {
-    for (let y = 0; y <= document.body.scrollHeight; y += 300) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
-    window.scrollTo(0, 0);
+    // behavior 'instant': the page sets scroll-behavior: smooth, which would make each step a slow animation.
+    for (let y = 0; y <= document.body.scrollHeight; y += 300) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 80)); }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   });
-  await page.waitForTimeout(1500); // reveal transitions (650 ms + stagger) and entry animations (up to 1.5 s)
+  await page.waitForTimeout(1500); // reveal animations (650 ms + stagger) and entry animations (up to 1.5 s)
 }
 
 // --- 1-4: default motion -------------------------------------------------------------------------------
@@ -106,11 +107,22 @@ async function scrollThrough(page) {
   const willChange = await page.evaluate(() => [...document.querySelectorAll('*')].filter((el) => getComputedStyle(el).willChange !== 'auto').map((el) => el.className));
   check('performance: no will-change left on', willChange.length === 0, willChange.join(', '));
 
+  const cls = await page.evaluate(() => new Promise((resolve) => {
+    let sum = 0;
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) sum += e.value; })
+      .observe({ type: 'layout-shift', buffered: true });
+    setTimeout(() => resolve(sum), 100);
+  }));
+  check('performance: cumulative layout shift < 0.1', cls < 0.1, cls.toFixed(4));
+
   // Pointer handler on the project card: count layout reads during pointermove.
   const card = page.locator('.project-card');
   await card.scrollIntoViewIfNeeded();
   const box = await card.boundingBox();
   await page.mouse.move(box.x + 10, box.y + 10);
+  await page.waitForTimeout(400);
+  const lift = await card.evaluate((el) => getComputedStyle(el).transform);
+  check('reveal: the project card hover lift is not overridden by the reveal', lift === 'matrix(1, 0, 0, 1, 0, -4)', lift);
   await page.evaluate(() => {
     window.__layoutReads = 0;
     const proto = Element.prototype; const original = proto.getBoundingClientRect;
