@@ -1,0 +1,247 @@
+#!/usr/bin/env node
+// Checks of the main site (sites/main/public) for phase 8. See tools/README.md.
+//
+//   node tools/main-site.mjs [--shots=DIR] [--json]
+//
+// Serves the site on a random local port and, in Chromium:
+//   1. loads it at 1280x800 and fails on console errors, page errors or failed requests;
+//   2. runs axe-core (WCAG 2.1 A/AA) once with motion and once with reduced motion;
+//   3. walks the page with the keyboard: skip link first, tool chips and language cards toggle aria-pressed
+//      with Enter/Space, the Czech phrase carries lang="cs", the "fsociety" key sequence opens the dialog,
+//      focus moves into it and Escape closes it and returns focus;
+//   4. checks that the project card's pointermove handler reads no layout and that the reveal items reveal once;
+//   5. with reduced motion, checks that no element is still mid transform/animation;
+//   6. with --shots=DIR, saves full-page screenshots at 360, 390, 768 and 1280 px wide.
+// Exit code 1 when any check fails. Playwright and axe-core are dev-only (see tools/README.md).
+
+import http from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const siteDir = path.join(root, 'sites/main/public');
+const args = process.argv.slice(2);
+const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=').slice(1).join('=');
+const require = createRequire(import.meta.url);
+
+function find(name, extra) {
+  const bases = [...extra, process.cwd(), '/opt/npm-tools/node_modules', '/opt/node-tools/node_modules'];
+  try { bases.push(execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()); } catch { /* no npm */ }
+  for (const base of bases.filter(Boolean)) {
+    try { return require.resolve(name, { paths: [base] }); } catch { /* next */ }
+  }
+  throw new Error(`${name} not found (see tools/README.md)`);
+}
+const { chromium } = require(find('playwright', [process.env.PLAYWRIGHT_MODULE_PATH]));
+const axeSource = await readFile(find('axe-core/axe.min.js', [process.env.AXE_CORE_PATH, 'E:/node-tools/node_modules']), 'utf8');
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const server = http.createServer(async (req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
+  const file = path.join(siteDir, path.normalize(p));
+  if (!file.startsWith(siteDir)) { res.writeHead(403).end(); return; }
+  try { res.writeHead(200, { 'content-type': MIME[path.extname(file)] ?? 'text/plain' }).end(await readFile(file)); } catch { res.writeHead(404).end(); }
+}).listen(0, '127.0.0.1');
+await new Promise((r) => server.once('listening', r));
+const url = `http://127.0.0.1:${server.address().port}/`;
+
+const results = [];
+const check = (name, ok, detail = '') => { results.push({ name, ok: Boolean(ok), detail }); };
+const browser = await chromium.launch();
+
+async function open(options = {}) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, ...options });
+  const problems = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`${m.type()}: ${m.text()}`); });
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()}`));
+  await page.goto(url, { waitUntil: 'load' });
+  return { page, problems };
+}
+
+async function axe(page, label) {
+  await page.evaluate(axeSource);
+  const violations = await page.evaluate(async () => {
+    const { violations } = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+    return violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 4).map((n) => n.target.join(' ')).join(', ')}`);
+  });
+  check(`axe ${label}: no WCAG A/AA violations`, violations.length === 0, violations.join(' | '));
+}
+
+async function scrollThrough(page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y <= document.body.scrollHeight; y += 300) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(1500); // reveal transitions (650 ms + stagger) and entry animations (up to 1.5 s)
+}
+
+// --- 1-4: default motion -------------------------------------------------------------------------------
+{
+  const { page, problems } = await open();
+  await scrollThrough(page);
+  await axe(page, 'motion');
+
+  // Reveal: every reveal item ends visible; no reveal item sits inside another one (compounding transforms).
+  const reveal = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('.reveal-item')];
+    return {
+      count: items.length,
+      hidden: items.filter((el) => !el.classList.contains('is-visible')).map((el) => el.className),
+      nested: items.filter((el) => el.parentElement.closest('.reveal-item, [style*="animation"]')).map((el) => el.className),
+      animatedAncestors: items.filter((el) => {
+        for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+          if (getComputedStyle(a).animationName !== 'none') return true;
+        }
+        return false;
+      }).map((el) => el.className),
+    };
+  });
+  check('reveal: every reveal item became visible', reveal.count > 0 && reveal.hidden.length === 0, reveal.hidden.join(', '));
+  check('reveal: no reveal item inside another reveal item', reveal.nested.length === 0, reveal.nested.join(', '));
+  check('reveal: no reveal item inside an animated ancestor', reveal.animatedAncestors.length === 0, reveal.animatedAncestors.join(', '));
+  const willChange = await page.evaluate(() => [...document.querySelectorAll('*')].filter((el) => getComputedStyle(el).willChange !== 'auto').map((el) => el.className));
+  check('performance: no will-change left on', willChange.length === 0, willChange.join(', '));
+
+  // Pointer handler on the project card: count layout reads during pointermove.
+  const card = page.locator('.project-card');
+  await card.scrollIntoViewIfNeeded();
+  const box = await card.boundingBox();
+  await page.mouse.move(box.x + 10, box.y + 10);
+  await page.evaluate(() => {
+    window.__layoutReads = 0;
+    const proto = Element.prototype; const original = proto.getBoundingClientRect;
+    proto.getBoundingClientRect = function wrapped(...a) { window.__layoutReads += 1; return original.apply(this, a); };
+  });
+  for (let i = 0; i < 20; i += 1) await page.mouse.move(box.x + 20 + i * 10, box.y + 30 + i * 3);
+  const reads = await page.evaluate(() => window.__layoutReads);
+  check('performance: project card pointermove reads no layout', reads === 0, `${reads} getBoundingClientRect calls`);
+  const pointerX = await card.evaluate((el) => el.style.getPropertyValue('--pointer-x'));
+  check('performance: project card spotlight follows the pointer', pointerX !== '', pointerX);
+
+  // Keyboard walk.
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement?.blur(); });
+  await page.keyboard.press('Tab');
+  const first = await page.evaluate(() => ({ cls: document.activeElement.className, href: document.activeElement.getAttribute('href') }));
+  check('keyboard: skip link is the first focusable element', first.cls.includes('skip-link') && first.href === '#main', JSON.stringify(first));
+  const skipTarget = await page.evaluate(() => { const t = document.querySelector(document.activeElement.getAttribute('href')); return t ? t.tagName : null; });
+  check('keyboard: skip link target exists', skipTarget !== null, String(skipTarget));
+
+  const focusOutline = await page.evaluate(() => {
+    const bad = [];
+    for (const el of document.querySelectorAll('a[href], button')) {
+      if (el.closest('dialog:not([open])')) continue;
+      el.focus({ focusVisible: true });
+      if (document.activeElement !== el) continue;
+      const s = getComputedStyle(el);
+      if (!el.matches(':focus-visible')) continue;
+      if (s.outlineStyle === 'none' || parseFloat(s.outlineWidth) < 1) bad.push(el.className || el.textContent.trim().slice(0, 20));
+    }
+    document.activeElement.blur();
+    return bad;
+  });
+  check('keyboard: every link and button shows a focus outline', focusOutline.length === 0, focusOutline.join(', '));
+
+  const chip = page.locator('.tool-chip').nth(1);
+  await chip.focus(); await page.keyboard.press('Enter');
+  const chipState = await page.evaluate(() => [...document.querySelectorAll('.tool-chip')].map((b) => b.getAttribute('aria-pressed')).join(''));
+  check('item 16: Enter on a tool chip sets aria-pressed (only that one)', chipState === 'falsetruefalsefalsefalse', chipState);
+  await page.locator('.tool-chip').nth(3).focus(); await page.keyboard.press('Space');
+  const chipState2 = await page.evaluate(() => [...document.querySelectorAll('.tool-chip')].map((b) => b.getAttribute('aria-pressed')).join(''));
+  check('item 16: Space on another chip moves aria-pressed', chipState2 === 'falsefalsefalsetruefalse', chipState2);
+  const note = await page.evaluate(() => { const n = document.getElementById('toolkitNote'); return { live: n?.getAttribute('aria-live'), text: n?.textContent }; });
+  check('item 16: aria-controls target is a polite live region with the tool text', note.live === 'polite' && note.text.startsWith('Python'), JSON.stringify(note));
+
+  await page.locator('.language-card').nth(1).focus(); await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  const phrase = await page.evaluate(() => {
+    const p = document.getElementById('languagePhrase');
+    const cs = p.querySelector('[lang]') ?? p;
+    return { text: p.textContent, lang: cs.getAttribute('lang'), live: p.getAttribute('aria-live'), pressed: [...document.querySelectorAll('.language-card')].map((b) => b.getAttribute('aria-pressed')).join('') };
+  });
+  check('language: Czech phrase shown, marked lang="cs", polite, pressed state moved', phrase.text.startsWith('Tvoř') && phrase.lang === 'cs' && phrase.live === 'polite' && phrase.pressed === 'falsetrue', JSON.stringify(phrase));
+  await page.locator('.language-card').nth(0).focus(); await page.keyboard.press('Space');
+  await page.waitForTimeout(400);
+  const phraseEn = await page.evaluate(() => { const p = document.getElementById('languagePhrase'); return { text: p.textContent, lang: (p.querySelector('[lang]') ?? p).getAttribute('lang') }; });
+  check('language: back to English drops lang="cs"', phraseEn.text.startsWith('Keep') && phraseEn.lang !== 'cs', JSON.stringify(phraseEn));
+
+  // External links.
+  const external = await page.evaluate(() => [...document.querySelectorAll('a[target="_blank"]')].map((a) => ({
+    rel: a.rel, hint: /opens in a new tab/i.test(a.textContent + (a.getAttribute('aria-label') ?? '')), icon: Boolean(a.querySelector('[aria-hidden="true"]')),
+  })));
+  check('external links: rel="noopener noreferrer", a visible icon and "(opens in a new tab)"', external.length > 0 && external.every((e) => /noopener/.test(e.rel) && /noreferrer/.test(e.rel) && e.hint && e.icon), JSON.stringify(external));
+
+  // Landmarks and headings.
+  const structure = await page.evaluate(() => ({
+    headers: document.querySelectorAll('body > header, body > * > header:not(section header):not(article header), [role="banner"]').length,
+    navs: [...document.querySelectorAll('nav')].map((n) => n.getAttribute('aria-label')),
+    mains: document.querySelectorAll('main').length,
+    footers: document.querySelectorAll('footer').length,
+    levels: [...document.querySelectorAll('h1, h2, h3, h4')].filter((h) => !h.closest('dialog')).map((h) => Number(h.tagName[1])),
+    labelledDivs: [...document.querySelectorAll('div[aria-label], span[aria-label]')].filter((el) => !el.getAttribute('role')).map((el) => el.className),
+  }));
+  const skips = structure.levels.some((l, i) => i > 0 && l > structure.levels[i - 1] + 1);
+  check('structure: one main, one footer, labelled nav, headings without skipped levels', structure.mains === 1 && structure.footers === 1 && structure.navs.every(Boolean) && structure.levels[0] === 1 && !skips, JSON.stringify(structure));
+  check('structure: no aria-label on div/span without a role', structure.labelledDivs.length === 0, structure.labelledDivs.join(', '));
+
+  // Easter egg dialog by keyboard.
+  await page.locator('.explore-link').focus();
+  await page.keyboard.type('fsociety');
+  const dialog = await page.evaluate(() => {
+    const d = document.getElementById('easterEgg');
+    const ids = ['aria-labelledby', 'aria-describedby'].map((a) => document.getElementById(d.getAttribute(a)) !== null);
+    return { open: d.open, focusInside: d.contains(document.activeElement), ids };
+  });
+  check('dialog: "fsociety" opens it, focus moves inside, its name/description ids exist', dialog.open && dialog.focusInside && dialog.ids.every(Boolean), JSON.stringify(dialog));
+  await page.keyboard.press('Escape');
+  const closed = await page.evaluate(() => ({ open: document.getElementById('easterEgg').open, focus: document.activeElement.className }));
+  check('dialog: Escape closes it and focus returns to the opener', !closed.open && closed.focus.includes('explore-link'), JSON.stringify(closed));
+
+  check('load: no console errors/warnings, page errors or failed requests', problems.length === 0, problems.join(' | '));
+  await page.close();
+}
+
+// --- 5: reduced motion ---------------------------------------------------------------------------------
+{
+  const { page, problems } = await open({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(300);
+  const smooth = await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+  check('reduced motion: scroll-behavior is not smooth', smooth !== 'smooth', smooth);
+  const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => `${a.animationName ?? a.transitionProperty} on ${a.effect?.target?.className}`));
+  check('reduced motion: no running animations or transitions after load', running.length === 0, running.slice(0, 6).join(', '));
+  const chip = page.locator('.tool-chip').first();
+  await chip.hover();
+  const moved = await chip.evaluate((el) => getComputedStyle(el).transform);
+  check('reduced motion: hover does not move a chip', moved === 'none' || moved === 'matrix(1, 0, 0, 1, 0, 0)', moved);
+  await axe(page, 'reduced motion');
+  check('reduced motion: no console errors', problems.length === 0, problems.join(' | '));
+  await page.close();
+}
+
+// --- 6: screenshots ------------------------------------------------------------------------------------
+const shots = option('shots');
+if (shots) {
+  await mkdir(shots, { recursive: true });
+  for (const width of [360, 390, 768, 1280]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    await page.goto(url, { waitUntil: 'load' });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(shots, `main-${width}.png`), fullPage: true });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(`layout ${width}px: no horizontal overflow`, overflow <= 0, `${overflow}px`);
+    await page.close();
+  }
+}
+
+await browser.close();
+server.close();
+
+if (args.includes('--json')) console.log(JSON.stringify(results, null, 2));
+else for (const r of results) console.log(`${r.ok ? 'ok  ' : 'FAIL'}  ${r.name}${r.ok || !r.detail ? '' : `\n      ${r.detail}`}`);
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} checks passed`);
+process.exit(failed ? 1 : 0);

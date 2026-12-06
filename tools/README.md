@@ -164,6 +164,21 @@ Prints the ratio and PASS/FAIL against 4.5:1 (AA, normal text). `--audit` ignore
 background behind each rule, so treat it as a lead generator, not a verdict. Dark colors that are only used
 as text on light hover fills (`#000`) show up as LOW and can be ignored.
 
+## `main-site.mjs` — main site checks (phase 8)
+
+```sh
+node tools/main-site.mjs                 # all checks, Chromium, ~20 s
+node tools/main-site.mjs --shots=DIR     # also full-page screenshots at 360/390/768/1280 px + overflow check
+```
+
+Serves `sites/main/public` on a random local port and checks: no console errors or failed requests; axe-core
+WCAG 2.1 A/AA with and without reduced motion; keyboard walk (skip link first, focus outlines, tool chips and
+language cards toggle `aria-pressed` with Enter/Space, the Czech phrase has `lang="cs"`, the `fsociety` easter
+egg dialog takes focus and Escape returns it); external links (`rel`, icon, "(opens in a new tab)"); landmarks,
+heading order, no `aria-label` on role-less div/span; the project card's `pointermove` reads no layout; every
+reveal item reveals once and none sits in a CSS-animated ancestor; with reduced motion no running animation,
+no smooth scroll and no hover movement. Same Playwright and axe-core lookup as `a11y.mjs`. Exit code 1 on a failure.
+
 ## Known flakiness and cost (added 2026-10-13)
 
 - Phase 4 (27 scenarios): all at once, two scenarios failed with `AudioContext encountered an error from the audio device` and two real-time ones timed out in `reachTrustChoice`; the runner now caps the parallel scenarios (`--jobs`, default 14) and the full run then failed only `reduced: typing ticks are rate limited ...` (it also failed on baseline `main` in a parallel run and passes alone: its 30 instant keystrokes are spread over time under load).

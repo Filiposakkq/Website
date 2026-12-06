@@ -79,7 +79,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 | Step | Status | Commit | Notes |
 |---|---|---|---|
-| 8.1 Verify and close items 16, 19, 23 | todo | | |
+| 8.1 Verify and close items 16, 19, 23 | done | (this commit) | 16 and 19 closed (verified by `tools/main-site.mjs`); 23: no repeated declaration in force; one near-duplicate (`.about` `1fr` at 900px) goes in 8.6 |
 | 8.2 Colors to semantic tokens | todo | | |
 | 8.3 Contrast fixes | todo | | |
 | 8.4 A11y pass + external-link indicators | todo | | |
@@ -90,3 +90,17 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 ## Implementation notes
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
+
+### Resume point (2026-12-06, after 8.1)
+
+- Branch `overhaul/phase-8-main-site` from `main` `0388bc9`, in the worktree `E:\Website\.claude\worktrees\phase-8` (the main checkout `E:\Website` is used by another chat on `timea-ch2`, which only touches `sites/main/public/timea/`; phase 8 does **not** touch `timea/`).
+- 8.1 done. Next: 8.2 (colors to tokens) and 8.3 (contrast). Check with `node tools/main-site.mjs` (see `tools/README.md`); env: `export PATH="/e/node:$PATH" PLAYWRIGHT_MODULE_PATH=/e/Vektra/node_modules`.
+
+### 8.1 verify items 16, 19, 23 (done)
+
+New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Baseline run on `main` `0388bc9`: 21/30 checks pass. The before screenshots are kept locally, not committed.
+
+- **16 closed.** Enter and Space on a tool chip set `aria-pressed="true"` on that chip only; `aria-controls="toolkitNote"` points to a `p` with `aria-live="polite"` that gets the tool text. The language cards toggle `aria-pressed` too (their missing `lang="cs"` is 8.4).
+- **19 closed.** `script.js` reads `getBoundingClientRect()` only on `pointerenter`, `resize` and `scroll`; 20 `pointermove` events made 0 layout reads and the writes are coalesced in one `requestAnimationFrame`. On touch-only devices the pointer events fire only during a touch, so nothing runs while idle.
+- **23 closed.** `.about-details` is declared at 900px (`1.1fr 0.9fr`), 780px (`1fr`), 760px (`gap: 23px`) and 560px (`gap: 16px`): each changes a value in force, none repeats it. Only near-duplicate found: `.about { grid-template-columns: 1fr }` at 900px when the base is already one column (`minmax(0, 1fr)`); removed in 8.6.
+- Baseline failures, each owned by a later row: axe `label-content-name-mismatch` on `.wordmark` and `.project-card` (8.4); Czech phrase without `lang` (8.4); the GitHub link has `rel="noreferrer"` only and says "opens in new tab" (8.4); reveal items inside the CSS-animated `.about`, and reveal items that also run their own `reveal-up` animation (8.5); reduced motion keeps `scroll-behavior: smooth`, delayed entry animations still run and hover still moves chips by 2px (8.5).
