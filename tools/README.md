@@ -11,7 +11,8 @@ installed in the runner's temp folder at the versions used locally (`PLAYWRIGHT_
 `AXE_CORE_VERSION` in the workflow). The workflow only reads the repository and never deploys. Not in CI:
 `audio-lint.mjs`, `perf.mjs`, `transcript.mjs` (need judging), `langs.mjs` (needs the owner's private
 repositories), `make-og.mjs` (writes a file), and `check-animations.mjs` on the main site (it transitions
-colors on hover, which the game's rule does not cover).
+colors on hover, which the game's rule does not cover). First run (PR #28, 2026-12-06): all green, about 8 minutes in
+total, almost all of it the smoke test.
 
 ## `smoke.mjs` — end-to-end smoke test for the fsociety00 game
 
