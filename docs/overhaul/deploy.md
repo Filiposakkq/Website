@@ -55,6 +55,10 @@ One repository builds two Workers, so every pull request gets two checks. On the
 
 Phases 5, 6, 7 and 9 were squash-merged a few minutes apart. Only the first merge (`531964b`, phase 5) got builds (both green). For `094435e`, `fddb4f0` and `9cde29f` no build check appeared, and 5 minutes later production still served phase 5 (`/js/quickbar.js` and `/js/dev/routes.js` were 404). **Check:** in the `fsociety` Worker, open Builds, and if the latest `main` commit was not built, start a build of `main`. The live site is current when `https://fsociety.filiposakkq.dev/js/quickbar.js` loads.
 
+### Main-site PRs get a preview, merges deploy in minutes (2026-12-06)
+
+PR #28 got green `Workers Builds: filiposakkq` and `Workers Builds: fsociety` preview checks. After merging #27 (`aa2b161`) `filiposakkq.dev` served the new page within about 2 minutes.
+
 ### Production built the phase 8 merge (2026-12-06)
 
 Merging #23 into `main` (`77e288b`) deployed the main site on its own: about 4.5 minutes later `filiposakkq.dev` served `/cs/`, `/devlog/`, the 404 page, `sitemap.xml` and `og.png`. No build check showed on the merge commit in the GitHub API at the time, so check the live site rather than the commit. The game's production (`fsociety.filiposakkq.dev`) serves phase 9 (`/js/quickbar.js` loads).

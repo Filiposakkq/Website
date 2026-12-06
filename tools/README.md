@@ -3,6 +3,17 @@
 Development-only scripts. They are **not deployed**: Wrangler publishes only `sites/*/public`.
 Run everything from the repository root.
 
+**On GitHub** (since 2026-12-06), `.github/workflows/checks.yml` runs them on every pull request, in three
+jobs: *Syntax, story data, CSS rules* (`node --check` on every script, `validate-story.mjs`,
+`check-fonts.sh` and `--main`, `check-animations.mjs`), *Main site* (`main-site.mjs`, screenshots kept as a
+run artifact for 7 days) and *fsociety00* (`a11y.mjs`, `smoke.mjs --jobs=4`). Playwright and axe-core are
+installed in the runner's temp folder at the versions used locally (`PLAYWRIGHT_VERSION`,
+`AXE_CORE_VERSION` in the workflow). The workflow only reads the repository and never deploys. Not in CI:
+`audio-lint.mjs`, `perf.mjs`, `transcript.mjs` (need judging), `langs.mjs` (needs the owner's private
+repositories), `make-og.mjs` (writes a file), and `check-animations.mjs` on the main site (it transitions
+colors on hover, which the game's rule does not cover). First run (PR #28, 2026-12-06): all green, about 8 minutes in
+total, almost all of it the smoke test.
+
 ## `smoke.mjs` — end-to-end smoke test for the fsociety00 game
 
 ```sh
@@ -188,6 +199,24 @@ node tools/make-og.mjs   # writes sites/main/public/og.png (1200x630)
 ```
 
 Renders the Open Graph image from HTML inside the script (text and colors there). Rerun after changing it. Uses Playwright.
+
+## `langs.mjs` — refresh the main site's language chart
+
+```sh
+node tools/langs.mjs                # fetch with gh, rewrite index.html and cs/index.html
+node tools/langs.mjs --dry-run      # print the table only
+node tools/langs.mjs --save=FILE    # also keep the fetched bytes as JSON
+node tools/langs.mjs --data=FILE    # use saved bytes, no network
+```
+
+Reads GitHub's language stats (bytes per language) of every non-fork repository of the owner with the
+`gh` CLI, so it must be logged in as the owner to see the private ones. It sums them, rounds the shares so
+they add up to 100, and rewrites the rows of "What I write in" (`<ol class="lang-chart">`), the note under
+it and the LANGUAGES / JAZYKŮ number in the projects heading on both pages. Repository names go to the
+console only, never to the pages. Settings at the top of the script: which repository belongs to which
+project card (`PROJECTS`), which languages count as shaders or scripts (named in the note, no bar), and
+display names (Batchfile is shown as Batch). Running it twice with the same data changes nothing. Then
+run `node tools/main-site.mjs`. Not run in CI: the workflow's token cannot see private repositories.
 
 ## Known flakiness and cost (added 2026-10-13)
 
