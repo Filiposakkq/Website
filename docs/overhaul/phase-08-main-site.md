@@ -7,6 +7,7 @@ Read [`README.md`](README.md) first.
 - **Review items covered:** 16, 19, 22, 23 (+ main-site parts of plan section 8)
 - **Plan section:** 8 (Main site improvements)
 - **Touches:** `sites/main/public/{index.html,styles.css,script.js}` only. Do **not** touch `sites/fsociety00`
+- **Status:** merged 2026-12-06 (PR #23, merge commit `77e288b`, with the stacked follow-ups #24 and #25). The "Current state" below is the **baseline** before the phase; the site as it is now is described in [`../main-site.md`](../main-site.md)
 
 ## Goal
 
@@ -79,14 +80,16 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 | Step | Status | Commit | Notes |
 |---|---|---|---|
-| 8.1 Verify and close items 16, 19, 23 | done | (this commit) | 16 and 19 closed (verified by `tools/main-site.mjs`); 23: no repeated declaration in force; one near-duplicate (`.about` `1fr` at 900px) goes in 8.6 |
-| 8.2 Colors to semantic tokens | done | (8.2/8.3 commit) | all hex in `:root`; text tokens renamed by role, values unchanged; 5 new tokens for the loose hex |
-| 8.3 Contrast fixes | done | (8.2/8.3 commit) | `--text-dim` #657570 → #72837d (4.06 → 4.93); `--text-faint` decorative only |
-| 8.4 A11y pass + external-link indicators | done | (8.4 commit) | landmarks fixed (header/footer were inside main), label-in-name, `lang="cs"`, GitHub link rel + text; axe clean |
-| 8.5 Performance + reveal transforms | done | (8.5 commit) | reveal items lose their extra entry animations; reveal is a `backwards` animation (fixes the dead card hover lift); reduced motion: no delays, no smooth scroll, no hover movement; 32/32 |
-| 8.6 Redundant CSS cleanup | done | (8.6 commit) | no dead rules (coverage); 4 no-op declarations removed; screenshots byte-identical to 8.5 |
-| 8.8 Fonts to the 11px minimum (owner request 2026-12-06) | done | (8.8 commit) | 25 sizes raised to 0.6875rem; `check-fonts.sh --main` passes |
-| 8.7 Project card link (owner decision) | done | (8.6 commit) | link `fsociety.filiposakkq.dev` kept (decided 2026-10-13); the card is named by its visible text "fsociety00", so text and name agree |
+| 8.1 Verify and close items 16, 19, 23 | done | `6f748d5` | 16 and 19 closed (verified by `tools/main-site.mjs`); 23: no repeated declaration in force; one near-duplicate (`.about` `1fr` at 900px) goes in 8.6 |
+| 8.2 Colors to semantic tokens | done | `e85a7b7` | all hex in `:root`; text tokens renamed by role, values unchanged; 5 new tokens for the loose hex |
+| 8.3 Contrast fixes | done | `e85a7b7` | `--text-dim` #657570 → #72837d (4.06 → 4.93); `--text-faint` decorative only |
+| 8.4 A11y pass + external-link indicators | done | `7dfc3be` | landmarks fixed (header/footer were inside main), label-in-name, `lang="cs"`, GitHub link rel + text; axe clean |
+| 8.5 Performance + reveal transforms | done | `73fc6b2` | reveal items lose their extra entry animations; reveal is a `backwards` animation (fixes the dead card hover lift); reduced motion: no delays, no smooth scroll, no hover movement; 32/32 |
+| 8.6 Redundant CSS cleanup | done | `368b63c` | no dead rules (coverage); 4 no-op declarations removed; screenshots byte-identical to 8.5 |
+| 8.8 Fonts to the 11px minimum (owner request 2026-12-06) | done | `910d35a` | 25 sizes raised to 0.6875rem; `check-fonts.sh --main` passes |
+| 8.7 Project card link (owner decision) | done | `368b63c` | link `fsociety.filiposakkq.dev` kept (decided 2026-10-13); the card is named by its visible text "fsociety00", so text and name agree |
+| Follow-ups (owner requests, PR #24): projects grid, toolkit, channel log, link previews, 404, card visuals, case files | done | `a6aae43` … `26a70b6` | see `docs/main-site.md` |
+| Follow-ups (owner requests, PR #25): devlog, Level 02 teaser, Czech `/cs/`, Bureau and "On the horizon" removed | done | `1a8101d` … `623ecd2` | `tools/main-site.mjs` 49/49 |
 
 ## Implementation notes
 
@@ -142,7 +145,7 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 - **Performance:** the reveal `IntersectionObserver` now also `disconnect()`s when every item has revealed (it already `unobserve`d each one). No `will-change` anywhere. No images; the two inline SVG icons are sized by CSS (21 px in a 38 px box). Cumulative layout shift < 0.1 in the check (Chromium). Lighthouse was not run: `npx lighthouse` would download a package (not asked for); the Playwright checks above cover the plan's specific performance points.
 - `tools/main-site.mjs` scrolled with the page's smooth scrolling, so its reveal check was flaky; it now scrolls with `behavior: 'instant'`. New checks: card hover lift, CLS.
 
-### Resume point (2026-12-06, all rows done)
+### Resume point (2026-12-06, all rows done) (historical)
 
 - Every row is done; `node tools/main-site.mjs` 32/32. Pull request opened from `overhaul/phase-8-main-site` (not merged). Left for the owner: the preview check on phone and desktop, and the open question below (fonts under 11px).
 
@@ -169,3 +172,8 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 
 - Being-A-DIK-CZ and Lexo / Aside stay off the site. No CyberRoguelite screenshots exist; its CSS art stays.
 - The Continuity Bureau is discontinued: its card and case file are removed from both language pages (with its CSS: accent token, VHS art, `vhs-jitter`, `.redacted`); counts are now 05 projects. The case-file check expects 4 files. The *Person of Interest* "On the horizon" card is removed too (owner: not planned), with its CSS and its entry in the reveal list.
+
+### Resume point (2026-12-06, phase merged)
+
+- #23 (phase 8), #24 (projects grid, toolkit, channel log, link previews, 404) and #25 (devlog, Level 02 teaser, `/cs/`, Bureau and "On the horizon" removed) are merged to `main` (merge commit `77e288b`), at the owner's request, with merge commits (not squash; see `merging.md`, "Stacked pull requests"). `node tools/main-site.mjs` 49/49 on the merged code.
+- Left for the owner: proofread the Czech text and the devlog posts; check production (`/`, `/cs/`, `/devlog/`, a missing path → 404 page, a shared link's preview). Production built the merge on its own: about 4.5 minutes later `filiposakkq.dev` served `/cs/`, `/devlog/`, the 404 page, `sitemap.xml` and `og.png` (checked 2026-12-06).

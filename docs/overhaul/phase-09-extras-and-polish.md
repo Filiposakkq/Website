@@ -85,6 +85,7 @@ _(Keep a **Resume point** block first. It is advisory and goes stale, so write i
 - **Phase 9 is merged** (PR #21, squash `9cde29f`), after phases 5–7 (#16, #17, #18), at the owner's request and before the device test. The worktree `E:\Website\.claude\worktrees\phase-9` is no longer needed for phase 9.
 - Left for the owner: check that production built `main` (only phase 5 had a build when checked; see `deploy.md`, "Known"), the phone and desktop test on production (`owner-test-checklist.md`, phases 5, 6, 7, 9), and the open wording drafts (margin notes, game-over lines).
 - Next work (owner decisions): a **Level 02** story draft for approval before any code (decision 2026-11-30), and phase 8 (main site, not started).
+- Update 2026-12-06: phase 8 is merged too, and production serves phase 9 (`/js/quickbar.js` loads). Found in the docs pass: `node tools/validate-story.mjs` fails on `main` since this phase (`document is not defined` from `casefile.js` `updateTrigger()`); see "Known issues carried over" in the master README.
 
 ### Resume point (2026-12-03, after 9.7) (historical)
 

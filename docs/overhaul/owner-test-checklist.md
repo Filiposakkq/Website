@@ -108,6 +108,17 @@ Let the trace run out once (spend hints: each costs 30 s). Then reboot and let i
 - [ ] **Other endings:** three wrong `unlock` keys → the shutdown overlay, then the same panel with LOCKED OUT; on the watcher route `abort` → SESSION COMPROMISED. Wording OK?
 - [ ] **Reduced motion (phone setting):** the sequence text appears at once, no corruption effect, then the panel. OK?
 
+## Main site (filiposakkq.dev, phone and desktop)
+
+The main site is live (phase 8, 2026-12-06). Its checks (`tools/main-site.mjs`) cover accessibility, keyboard and layout; these need your eyes:
+
+- [ ] **Read the copy:** the project cards and every OPEN FILE case file, the channel log, the three devlog posts (`/devlog/`) and the whole Czech page (`/cs/`). Everything is Claude's draft.
+- [ ] **Language link:** CZ in the header opens `/cs/`, EN goes back; the header fits on your phone.
+- [ ] **Case files:** each opens, scrolls on a phone, closes with ×, Escape or a tap outside.
+- [ ] **Hover / tap:** the card pictures light up; nothing jumps with reduce motion on.
+- [ ] **404:** open `filiposakkq.dev/anything`; you get the "Signal lost" page.
+- [ ] **Link preview:** paste `https://filiposakkq.dev/` into Discord or a chat app; the dark red card with "Filiposakkq." shows.
+
 ## C. Report format
 
 For each problem: device and OS, browser and version, the steps, what you expected, what happened, screenshot or screen recording. Put it in the PR as a comment or give it to the Claude that fixes it with prompt 4 in `prompts.md`.
