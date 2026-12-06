@@ -4,7 +4,7 @@ What changed for players and for the project, one section per merged change. New
 
 ## Unreleased
 
-- Main site, About section (owner request): the toolkit chips, the EN/CZ phrase cards and the 80% box are replaced by one map, "Where my projects come from": each project in a row from what inspired it, through the language or engine it is built with, to its card, joined by a wire in the project's color. Below it: what I am learning next, the languages I speak with a link to the other language version, and the motto in English and Czech. New bio. Both language pages; `tools/main-site.mjs` 47/47.
+- Main site, About section (owner request): the toolkit chips, the EN/CZ phrase cards and the 80% box are replaced by one map, "Where my projects come from": each project in a row from what inspired it, through the language or engine it is built with, to its card, joined by a wire in the project's color. Below it: what I am learning next, the languages I speak with a link to the other language version, and the motto in English and Czech. New bio. A list of every language in my GitHub repositories (also the ones not on the site; Python, JavaScript, Rust, TypeScript, HTML, C#, Redscript, GDScript, Vue, CSS, Lua, plus shaders and scripting), so the projects stat now says 11 languages; Luau is what I am learning next. Both language pages.
 
 ## Phase 8: main site (PRs #23, #24 and #25, merge commit `77e288b`, 2026-12-06)
 

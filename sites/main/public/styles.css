@@ -438,14 +438,19 @@ h1 {
 .origin-to:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 [id^="project-"] { scroll-margin-top: 24px; }
 
-.about-also { display: grid; gap: 8px; margin-top: 26px; color: var(--text-body); font-size: 0.95rem; line-height: 1.6; }
-.about-also p { margin: 0; }
-.also-label { display: inline-block; min-width: 10.5em; text-transform: uppercase; }
+/* Under the map: label / value rows, no boxes. The language lists come from GitHub's language stats. */
+.about-also { margin-top: 28px; color: var(--text-body); font-size: 0.95rem; line-height: 1.6; }
+.also-list { display: grid; gap: 12px; margin: 0; }
+.also-list > div { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); column-gap: 14px; align-items: baseline; }
+.also-list dt { text-transform: uppercase; }
+.also-list dd { margin: 0; }
+.also-list small { display: block; margin-top: 5px; color: var(--text-quiet); font-size: 0.75rem; line-height: 1.5; }
+.lang-list { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; color: var(--text-soft); font: 0.85rem/1.6 var(--mono); }
 .about-also a { margin-left: 0.35em; color: var(--accent); text-underline-offset: 3px; }
 .about-also a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.about-also .about-motto { margin-top: 12px; color: var(--text-quiet); font-style: italic; }
+.about-also .about-motto { margin: 20px 0 0; color: var(--text-quiet); font-style: italic; }
 .about-motto span + span { margin-left: 0.6em; color: var(--text-label); }
-.contact-label, .also-label {
+.contact-label, .also-list dt {
   color: var(--text-label);
   font: 0.6875rem var(--mono);
   letter-spacing: 0.11em;
@@ -1001,7 +1006,7 @@ h1 {
   .origin-to { padding-bottom: 0; }
   .origin-node::after { grid-area: auto; align-self: stretch; position: absolute; top: 18px; bottom: -4px; left: 3px; width: 1px; height: auto; margin: 0; transform-origin: top center; }
   .js-enhanced .origins:not(.is-visible) .origin-node::after { transform: scaleY(0); }
-  .also-label { display: block; }
+  .also-list > div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
 }
 
 @media (max-width: 560px) {

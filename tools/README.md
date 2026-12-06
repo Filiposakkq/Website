@@ -175,7 +175,7 @@ node tools/main-site.mjs --shots=DIR     # also full-page screenshots at 360/390
 
 Serves `sites/main/public` on a random local port and checks: no console errors or failed requests; axe-core
 WCAG 2.1 A/AA with and without reduced motion; keyboard walk (skip link first, focus outlines; every row of the About map links to a project card, its wires
-finish drawing, the motto's Czech half has `lang="cs"`; the `fsociety` easter
+finish drawing, the motto's Czech half has `lang="cs"`, the LANGUAGES stat matches the language list; the `fsociety` easter
 egg dialog takes focus and Escape returns it); external links (`rel`, icon, "(opens in a new tab)"); landmarks,
 heading order, no `aria-label` on role-less div/span; the project card's `pointermove` reads no layout; every
 reveal item reveals once and none sits in a CSS-animated ancestor; with reduced motion no running animation,
