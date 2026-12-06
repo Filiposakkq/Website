@@ -11,5 +11,6 @@ Valid after: phase 6 (PR #17 on branch `overhaul/phase-6-traced`, stacked on pha
 - `node tools/a11y.mjs` (phase 9.6): axe-core WCAG 2.1 A/AA audit of every screen (axe-core in `E:\node-tools`); no violations on any screen at 1280x800 and 390x844 (2026-12-03).
 - `node tools/smoke.mjs --browser=firefox|webkit` and `--viewport=WxH` (phase 9.5); Firefox/WebKit builds in `E:\pw-browsers`; Chromium and Firefox (muted) pass 56/56 (2026-12-03; Firefox with `--jobs=6`, more pages at once overrun real-time timeouts); WebKit (`--jobs=4`) 52 passed + 4 skipped: Playwright's Windows WebKit has no Web Audio, so scenarios marked `webAudio: true` print SKIP there. WebKit is not muted (this build is silent anyway, but ask the owner before running it), and AVG on the owner's PC must allow `E:pw-browsers`.
 - `bash tools/check-fonts.sh`: no font-size below 11px in the whole stylesheet (since phase 7.1 nothing is skipped; `--all` is a no-op kept for old commands).
+- `bash tools/check-fonts.sh --main` and `node tools/main-site.mjs`: the same minimum and the accessibility, keyboard and motion checks for the main site (phase 8; see `docs/main-site.md`).
 - `node tools/contrast.mjs`: WCAG contrast calculator and CSS audit.
 - Owner tests on the preview: `../overhaul/owner-test-checklist.md`.
