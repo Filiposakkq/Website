@@ -1212,3 +1212,86 @@ h1 {
 
 /* 404 page (404.html; served by the Worker for unknown paths, see wrangler.jsonc not_found_handling). */
 .not-found { flex: 1; display: grid; align-content: center; justify-items: start; padding-block: 80px; }
+
+/* Case file dialog (script.js fills it from a <template>). The accent follows the project. */
+.case-file[data-accent="vektra"] { --work-accent: var(--accent-vektra); }
+.case-file[data-accent="cyber"] { --work-accent: var(--accent-cyber); }
+.case-file[data-accent="crimson"] { --work-accent: var(--accent-crimson); }
+.case-file[data-accent="scar"] { --work-accent: var(--accent-scar); }
+.case-file[data-accent="bureau"] { --work-accent: var(--accent-bureau); }
+.case-file {
+  position: fixed;
+  width: min(640px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(88vh, 820px);
+  margin: auto;
+  padding: clamp(22px, 5vw, 38px);
+  overflow-y: auto;
+  border: 1px solid var(--work-accent, var(--accent));
+  border-top-width: 3px;
+  background:
+    linear-gradient(rgba(222, 179, 184, 0.03) 1px, transparent 1px) 0 0 / 100% 26px,
+    var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 24px 100px rgba(0, 0, 0, 0.7);
+}
+.case-file::backdrop { background: rgba(4, 2, 3, 0.8); backdrop-filter: blur(4px); }
+.case-file-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: 1.25rem var(--mono);
+}
+.case-file-close:hover { border-color: var(--work-accent, var(--accent)); color: var(--text); }
+.case-file-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.case-file-stamp { margin: 0 52px 0 0; color: var(--text-label); font: 0.6875rem/1.7 var(--mono); letter-spacing: 0.14em; }
+.case-file-stamp i { padding-inline: 0.3em; color: var(--text-faint); font-style: normal; }
+.case-file-stamp b { color: var(--text); font-weight: 500; }
+.case-file h2 { margin: 14px 0 0; font-size: clamp(1.8rem, 6vw, 2.5rem); letter-spacing: -0.06em; }
+.case-file-quote {
+  margin: 12px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--work-accent, var(--accent));
+  color: var(--text-quiet);
+  font-style: italic;
+  line-height: 1.6;
+}
+.case-file-intel { display: grid; gap: 0; margin: 24px 0 0; border-top: 1px solid var(--border); }
+.case-file-intel > div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid rgba(222, 179, 184, 0.1);
+}
+.case-file-intel dt { padding-top: 3px; color: var(--text-label); font: 0.6875rem/1.5 var(--mono); letter-spacing: 0.12em; }
+.case-file-intel dt::before { display: inline-block; width: 6px; height: 6px; margin-right: 8px; background: var(--work-accent, var(--accent)); content: ""; vertical-align: 1px; }
+.case-file-intel dd { margin: 0; color: var(--text-body); font-size: 0.93rem; line-height: 1.6; }
+.redacted { margin-right: 0.4em; color: var(--text-faint); letter-spacing: -0.05em; }
+.case-file-media { display: flex; gap: 14px; justify-content: center; margin-top: 24px; }
+.case-file-media img { display: block; width: min(46%, 220px); height: auto; border: 1px solid var(--border); border-radius: 12px; }
+.case-file-media-pixel img, .case-file-media-icon img { width: 128px; border-radius: 0; }
+.pixel-art { image-rendering: pixelated; }
+.case-file-note { margin: 20px 0 0; color: var(--text-muted); font: 0.75rem/1.6 var(--mono); letter-spacing: 0.06em; }
+.case-file-links { margin: 22px 0 0; }
+.case-file-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font: 0.75rem var(--mono);
+  letter-spacing: 0.12em;
+  text-decoration: none;
+}
+.case-file-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.case-file-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.case-file-links a span[aria-hidden] { padding-left: 0.6em; }
+@media (max-width: 560px) {
+  .case-file-intel > div { grid-template-columns: 1fr; gap: 4px; }
+}

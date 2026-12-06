@@ -236,6 +236,30 @@ async function scrollThrough(page) {
   await page.close();
 }
 
+// --- case files ------------------------------------------------------------------------------------------
+{
+  const { page, problems } = await open({ reducedMotion: 'reduce' });
+  const buttons = page.locator('[data-file]');
+  const count = await buttons.count();
+  const bad = [];
+  for (let i = 0; i < count; i += 1) {
+    const button = buttons.nth(i);
+    await button.focus(); await page.keyboard.press('Enter');
+    const state = await page.evaluate((index) => {
+      const d = document.getElementById('caseFile');
+      const card = document.querySelectorAll('[data-file]')[index].closest('.work-card');
+      return { open: d.open, title: document.getElementById('caseFileTitle')?.textContent, cardTitle: card.querySelector('h3').textContent, focusInside: d.contains(document.activeElement), ids: d.querySelectorAll('[id="caseFileTitle"]').length };
+    }, i);
+    if (i === 0) await axe(page, 'case file open');
+    await page.keyboard.press('Escape');
+    const after = await page.evaluate((index) => ({ open: document.getElementById('caseFile').open, back: document.activeElement === document.querySelectorAll('[data-file]')[index] }), i);
+    if (!state.open || state.title !== state.cardTitle || !state.focusInside || state.ids !== 1 || after.open || !after.back) bad.push(JSON.stringify({ i, ...state, ...after }));
+  }
+  check('case files: every OPEN FILE opens its own file, Escape closes it, focus returns', count === 5 && bad.length === 0, `${count} buttons ${bad.join(' | ')}`);
+  check('case files: no console errors', problems.length === 0, problems.join(' | '));
+  await page.close();
+}
+
 // --- 404 page and link-preview meta ------------------------------------------------------------------
 {
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });

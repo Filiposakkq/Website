@@ -224,3 +224,28 @@ easterClose?.addEventListener("click", () => easterEgg?.close());
 easterEgg?.addEventListener("click", (event) => {
   if (event.target === easterEgg) easterEgg.close();
 });
+
+// Case files: each OPEN FILE button fills the one <dialog> from its <template id="file-…"> and opens it.
+const caseFile = document.querySelector("#caseFile");
+const caseFileBody = caseFile?.querySelector(".case-file-body");
+let caseFileOpener = null;
+
+for (const button of document.querySelectorAll("[data-file]")) {
+  button.addEventListener("click", () => {
+    const template = document.getElementById(`file-${button.dataset.file}`);
+    if (!caseFile || !caseFileBody || !template || typeof caseFile.showModal !== "function") return;
+    caseFileBody.replaceChildren(template.content.cloneNode(true));
+    caseFile.dataset.accent = button.dataset.file;
+    caseFileOpener = button;
+    caseFile.showModal();
+    caseFile.scrollTop = 0;
+  });
+}
+caseFile?.querySelector(".case-file-close")?.addEventListener("click", () => caseFile.close());
+caseFile?.addEventListener("click", (event) => {
+  if (event.target === caseFile) caseFile.close();
+});
+caseFile?.addEventListener("close", () => {
+  caseFileOpener?.focus();
+  caseFileOpener = null;
+});
