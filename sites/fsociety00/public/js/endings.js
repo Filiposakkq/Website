@@ -5,6 +5,7 @@ import { pad2, formatClock } from './util.js';
 import { GAME_OVER, TAKEOVER } from './story-data/endings.js';
 import { TRACED } from './story-data/traced.js';
 import { TRACE } from './story-data/constants.js';
+import { t } from './i18n.js';
 
 /**
  * The game-over panel's stats from `caseFile.snapshot()` (pure: checked by tools/validate-story.mjs).
@@ -14,12 +15,12 @@ export function aftermathStats(snap) {
   const states = Object.values(snap?.evidence ?? {});
   const route = { unknown: 'TRUSTED UNKNOWN', watcher: 'TRUSTED WATCHER' }[snap?.route] ?? 'UNDECIDED';
   return [
-    ['ROUTE', route],
+    ['ROUTE', t(route)],
     ['EVIDENCE READ', String(states.filter((s) => s === 'unlocked' || s === 'decrypted').length)],
     ['EVIDENCE LOST', String(states.filter((s) => s === 'compromised').length)],
     ['HINTS USED', String(snap?.hintsUsed ?? 0)],
     ['TIME SURVIVED', formatClock(snap?.elapsed ?? 0)],
-  ];
+  ].map(([label, value]) => [t(label), value]);
 }
 
 /**
@@ -70,7 +71,7 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     trace.halt(false); // the HUD stays on 00:00 / TRACE COMPLETE
     audio.play('trace-expire');
     line();
-    line(`*** ${TRACED.reason} ***`, 'warn');
+    line(`*** ${t(TRACED.reason)} ***`, 'warn');
     const hardCut = async (ms) => {
       audio.stopAll(); // abrupt on purpose: the silence is part of the effect
       setRain(0, true);
@@ -92,9 +93,11 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
    * then [ REBOOT SYSTEM ].
    */
   function showAftermath({ label, title, status }) {
-    powerLabel.textContent = label;
-    powerTitle.replaceChildren(title[0], document.createElement('br'), title[1]);
-    powerStatus.textContent = status;
+    powerLabel.textContent = t(label);
+    // The two lines are translated as one phrase (key 'LOCKED\nOUT'), so Czech can make the words agree.
+    const [first, second] = t(title.join('\n')).split('\n');
+    powerTitle.replaceChildren(first, document.createElement('br'), second);
+    powerStatus.textContent = t(status);
     powerStats.replaceChildren(...aftermathStats(caseFile.snapshot()).flatMap(([name, value]) => {
       const dt = document.createElement('dt');
       dt.textContent = name;
@@ -123,7 +126,7 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
       if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
       controller.abort();
       audio.play('cmd-fail');
-      line(TRACED.inputLocked, 'dim');
+      line(t(TRACED.inputLocked), 'dim');
     }, { signal: controller.signal });
   }
 
@@ -136,13 +139,13 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     document.body.classList.add('powering-down');
     setRain(0, true);
     line();
-    line(`*** ${reason} ***`, 'warn');
-    line(data.statusLine, 'warn');
+    line(`*** ${t(reason)} ***`, 'warn');
+    line(t(data.statusLine), 'warn');
 
-    kicker.textContent = data.kicker;
+    kicker.textContent = t(data.kicker);
     title.replaceChildren(...data.title.map((word) => {
       const span = document.createElement('span');
-      span.textContent = word;
+      span.textContent = t(word);
       return span;
     }));
     events.replaceChildren();
@@ -151,18 +154,18 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
       audio.play(index === data.phases.length - 1 ? 'power-cut' : 'shutdown-stage');
       const [phase, event] = data.phases[index];
       sequence.dataset.phase = String(index + 1);
-      phaseLabel.textContent = phase;
+      phaseLabel.textContent = t(phase);
       counter.textContent = `${pad2(index + 1)} / ${pad2(data.phases.length)}`;
       meter.style.setProperty('--shutdown-progress', String((index + 1) / data.phases.length));
       const entry = document.createElement('div');
       entry.className = 'shutdown-event';
-      entry.textContent = `> ${event}`;
+      entry.textContent = `> ${t(event)}`;
       events.appendChild(entry);
       await wait(data.stepMs);
     }
 
     sequence.hidden = true;
-    const powerLine = line(GAME_OVER.powerDownLine, 'big powering-down-line');
+    const powerLine = line(t(GAME_OVER.powerDownLine), 'big powering-down-line');
     await wait(900);
     powerLine.classList.add('powering-down-line-active');
     screen.classList.add('shutdown');
@@ -181,10 +184,10 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     frame.className = 'breach-frame';
     const kickerLine = document.createElement('div');
     kickerLine.className = 'breach-kicker';
-    kickerLine.textContent = TAKEOVER.kicker;
+    kickerLine.textContent = t(TAKEOVER.kicker);
     const heading = document.createElement('div');
     heading.className = 'breach-title';
-    heading.append(TAKEOVER.title[0], document.createElement('br'), TAKEOVER.title[1]);
+    heading.append(t(TAKEOVER.title[0]), document.createElement('br'), t(TAKEOVER.title[1]));
     const feed = document.createElement('div');
     feed.className = 'breach-feed';
     feed.setAttribute('aria-live', 'assertive');
@@ -202,7 +205,7 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     const stages = TAKEOVER.stages;
     for (const [index, stage] of stages.entries()) {
       const entry = document.createElement('div');
-      entry.textContent = `> ${stage}`;
+      entry.textContent = `> ${t(stage)}`;
       feed.appendChild(entry);
       audio.play(index === stages.length - 1 ? 'disconnect' : 'signal');
       progress.style.transform = `scaleX(${(stages.length - index - 1) / stages.length})`;
@@ -213,7 +216,7 @@ export function createEndings({ screen, line, audio, wait, caseFile, closePrompt
     screen.classList.remove('intrusion');
     audio.setScene('puzzle');
     setRain(0.22);
-    TAKEOVER.afterLines.forEach((text) => line(text, 'warn'));
+    TAKEOVER.afterLines.forEach((text) => line(t(text), 'warn'));
     await wait(300);
   }
 

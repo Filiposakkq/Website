@@ -46,7 +46,11 @@ const outDir = path.resolve(option('out') ?? 'transcripts');
 // of the same line, looked up in the game's own table, and every `[i18n] missing` warning counts as a problem.
 const lang = option('lang') ?? 'en';
 const CS = lang === 'cs' ? (await import(pathToFileURL(path.join(siteDir, 'js/i18n/cs.js')).href)).CS : {};
-const L = (text) => (typeof CS[text] === 'string' ? CS[text] : text);
+const L = (text) => {
+  const banner = /^\*\*\* (.+) \*\*\*$/.exec(text); // '*** SESSION COMPROMISED ***': the reason inside is the key
+  if (banner) return `*** ${L(banner[1])} ***`;
+  return typeof CS[text] === 'string' ? CS[text] : text;
+};
 
 function loadPlaywright() {
   const bases = [process.env.PLAYWRIGHT_MODULE_PATH, process.cwd(), '/opt/npm-tools/node_modules', '/opt/node-tools/node_modules'];
@@ -161,7 +165,7 @@ const scenarios = {
     await sleep(300);
     await shellTour(page, ['ls', 'cat ghost.sh', 'bogus']);
     await ghost.click();
-    await waitOutput(page, 'this is where the signal ends.', 120000);
+    await waitOutput(page, '// you are a ghost. this is where the signal ends.', 120000);
   },
   async 'watcher-victory'(page) {
     await boot(page, 'watcher', 'type');
@@ -171,7 +175,7 @@ const scenarios = {
     await page.locator('button.choice:not(.locked)').waitFor({ timeout: 60000 });
     await sleep(300);
     await shellTour(page, ['ls', 'cat ./ghost.sh', 'nope', './ghost.sh']);
-    await waitOutput(page, 'this is where the signal ends.', 120000);
+    await waitOutput(page, '// you are a ghost. this is where the signal ends.', 120000);
   },
   async 'watcher-abort'(page) {
     await boot(page, 'watcher', 'type');

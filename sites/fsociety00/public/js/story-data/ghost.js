@@ -6,8 +6,9 @@
 
 import { TRACE } from './constants.js';
 import { formatClock, rand } from '../util.js';
+import { t } from '../i18n.js';
 import {
-  line, blank, say, typing, cmd, bar, svc, wait, sfx, scene, gfx, flash, burst, trace, label, run,
+  line, log, blank, say, typing, cmd, bar, svc, wait, sfx, scene, gfx, flash, burst, trace, label, run,
 } from './dsl.js';
 
 /** The panel shown while the script runs. */
@@ -75,7 +76,7 @@ const unlock = [
   line('owner: unknown', 'dim'),
   wait(1000),
   cmd('ls /mnt/sdb9'),
-  line('erased.list   ghost.sh'),
+  log('erased.list   ghost.sh'),
   wait(1200),
   blank(),
   line('*** watcher: session still active ***', 'warn'),
@@ -87,7 +88,7 @@ const unlock = [
   wait(600),
   ...mysteryReturns,
   line('[ALERT] watcher remote session still active (pts/1)', 'warn'),
-  line(() => `[ALERT] trace request ETA ${formatClock(TRACE.afterUnlock)}`, 'warn'),
+  line(() => t('[ALERT] trace request ETA {clock}', { clock: formatClock(TRACE.afterUnlock) }), 'warn'),
   trace('slow'),
   trace('set', { secs: TRACE.afterUnlock }),
   gfx('rgb'),
@@ -121,10 +122,11 @@ const script = [
   wait(600),
   line('[ghost] checking active sessions...', 'dim'),
   wait(800),
-  line('  SESSION   USER      STATE', 'dim'),
-  line('  pts/0     guest     ACTIVE'),
-  line('  pts/1     watcher   ACTIVE', 'warn'),
-  line('  relay     monitor   TRACING', 'warn'),
+  // `who`-style machine output: stays English on the Czech page (log, not line).
+  log('  SESSION   USER      STATE', 'dim'),
+  log('  pts/0     guest     ACTIVE'),
+  log('  pts/1     watcher   ACTIVE', 'warn'),
+  log('  relay     monitor   TRACING', 'warn'),
   sfx('ghost-scan'),
   wait(1300),
   step(0),
@@ -167,7 +169,7 @@ const script = [
   step(2),
   gfx('slice'),
   burst(500),
-  line(() => `[ghost] peer address 203.0.113.${rand(1, 254)} added to the local deny list`, 'dim'),
+  line(() => t('[ghost] peer address {ip} added to the local deny list', { ip: `203.0.113.${rand(1, 254)}` }), 'dim'),
   wait(300),
   line('[ghost] guest session token invalidated', 'dim'),
   line('*** watcher disconnected ***', 'warn'),
