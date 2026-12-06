@@ -1,5 +1,7 @@
 # Main site (filiposakkq.dev)
 
+Valid on `main` at `77e288b` (phase 8 and its follow-ups #24 and #25, merged 2026-12-06; live on `filiposakkq.dev`, checked the same day: `/`, `/cs/`, `/devlog/`, the 404 page, `sitemap.xml` and `og.png` respond). All copy is Claude's draft from the project READMEs, still to be proofread by the owner.
+
 `sites/main/public`: one page in two languages (`index.html`, Czech `cs/index.html`; shared `styles.css`, `script.js`), plus `devlog/` and `404.html`, no build step. Deployed as the Worker `filiposakkq`. The hidden `/timea/` page has its own styles and is not described here.
 
 Checks: `node tools/main-site.mjs` (accessibility, keyboard, motion, layout) and `bash tools/check-fonts.sh --main` (11px minimum). See `tools/README.md`.
@@ -48,7 +50,7 @@ The "On the horizon" card (a *Person of Interest*-inspired idea) was removed on 
 
 ## Devlog (`/devlog/`)
 
-`sites/main/public/devlog/index.html`: one page, newest post first, each post an `<article class="post" id="…">` (link to a post with `/devlog/#id`). It loads `/styles.css` with absolute paths. Linked from the main nav (DEVLOG) and under the channel log; listed in `sitemap.xml`. To add a post, copy an `<article>` to the top with a new `id` and date. The first three posts (2026-12-06) are Claude's drafts from the repos' docs (this site's phase 8 and card work, the fsociety00 overhaul summary, Vektra's CHANGELOG 0.4.0), for the owner to approve. English only for now. On phones under 560px the nav hides the "INDEX ONLINE" status so ABOUT / PROJECTS / DEVLOG fit.
+`sites/main/public/devlog/index.html`: one page, newest post first, each post an `<article class="post" id="…">` (link to a post with `/devlog/#id`). It loads `/styles.css` with absolute paths. Linked from the main nav (DEVLOG) and under the channel log; listed in `sitemap.xml`. To add a post, copy an `<article>` to the top with a new `id` and date. The first three posts (2026-12-06) are Claude's drafts from the repos' docs (this site's phase 8 and card work, the fsociety00 overhaul summary, Vektra's CHANGELOG 0.4.0), for the owner to approve. English only for now. On phones under 560px the nav hides the "INDEX ONLINE" status so ABOUT / PROJECTS / DEVLOG and the language link fit (checked at 360px).
 
 ## Level 02 teaser
 

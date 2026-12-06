@@ -7,11 +7,13 @@ This repository contains separate static sites for the main personal page and pr
 ```text
 sites/
   main/
-    public/                 # filiposakkq.dev site
+    public/                 # filiposakkq.dev site (Worker `filiposakkq`)
     wrangler.jsonc
   fsociety00/
     public/                 # fsociety.filiposakkq.dev site (Worker `fsociety`)
     wrangler.jsonc
+tools/                      # tests and checks (not deployed), see tools/README.md
+docs/                       # project docs (not deployed)
 ```
 
 ## Run locally
@@ -23,7 +25,7 @@ py -m http.server 8000 --directory sites/main/public
 py -m http.server 8001 --directory sites/fsociety00/public
 ```
 
-Then open `http://localhost:8000` for the personal page or `http://localhost:8001` for fsociety00. The game needs an HTTP server; ES modules and the mobile source viewer do not work reliably from `file://`.
+Then open `http://localhost:8000` for the personal page or `http://localhost:8001` for fsociety00. The game needs an HTTP server; ES modules and the mobile source viewer do not work reliably from `file://`. These commands need Python; any static file server works the same way.
 
 ## Deploy to Cloudflare Workers
 
@@ -37,6 +39,17 @@ npx wrangler deploy --config sites/fsociety00/wrangler.jsonc
 The `name` field in each `wrangler.jsonc` must be identical to the Worker's name in the Cloudflare dashboard, otherwise Workers Builds fail: `sites/main` is the Worker `filiposakkq` and `sites/fsociety00` is the Worker `fsociety`. Do not rename either without renaming the Worker in the dashboard (a rename creates a new Worker with a new URL). Each config also needs an (empty) `"previews": {}` block: Cloudflare's preview builds run `npx wrangler preview`, which fails without it.
 
 In Cloudflare, attach the main Worker to `filiposakkq.dev` and the `fsociety` Worker to `fsociety.filiposakkq.dev`. Future projects can follow the same pattern: add a folder under `sites/`, give it its own static asset root and Wrangler config, and deploy it to its own hostname.
+
+## Main site (filiposakkq.dev)
+
+A personal index with no build step: `index.html`, `styles.css`, `script.js`.
+
+- **Pages:** `/` (English), `/cs/` (Czech, same content, linked from the header and tied with `hreflang`), `/devlog/` (English posts), and `404.html` for unknown paths (`not_found_handling` in `wrangler.jsonc`).
+- **Content:** an intro, a toolkit and two-language switcher, the fsociety00 card, four more projects with a case file each (OPEN FILE), and a dated channel log.
+- **Link previews:** `og.png` (rendered by `node tools/make-og.mjs`), `robots.txt` and `sitemap.xml`.
+- **Checks:** `node tools/main-site.mjs` (accessibility, keyboard, motion, layout and the Czech page) and `bash tools/check-fonts.sh --main`.
+
+How to add a project or a devlog post, and what each part is: [`docs/main-site.md`](docs/main-site.md).
 
 ## fsociety00
 
@@ -56,4 +69,4 @@ The terminal game is a static HTML/CSS/JavaScript story and puzzle; it has no bu
 
 ## Overhaul documentation
 
-A phased improvement plan (bug fixes, accessibility, audio, story engine, evidence board, animations, TRACED game over, developer panel, main site, mobile extras) is documented in [`docs/overhaul/README.md`](docs/overhaul/README.md). Each phase has its own file so it can be handed to a developer or an AI assistant independently.
+A phased improvement plan (bug fixes, accessibility, audio, story engine, evidence board, animations, TRACED game over, developer panel, main site, mobile extras) is documented in [`docs/overhaul/README.md`](docs/overhaul/README.md). Each phase has its own file so it can be handed to a developer or an AI assistant independently. All phases (1–9 and 4b) are merged as of 2026-12-06; what changed is in [`CHANGELOG.md`](CHANGELOG.md), and the code as it is now is described in [`docs/state/`](docs/state/README.md).

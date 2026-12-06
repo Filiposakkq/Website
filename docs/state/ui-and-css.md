@@ -1,6 +1,6 @@
 # UI, CSS and the developer panel
 
-Valid after: phase 6 (PR #17 on branch `overhaul/phase-6-traced`, stacked on phase 5 PR #16; neither merged yet; the phase 5 and 6 parts were checked against the code on 2026-11-30, the rest is as written by earlier phase PRs: unverified; **nothing of phases 5 and 6 has been tested on a real device yet**)
+Valid on `main` at `9cde29f` (phase 9; phases 5, 6, 7 and 9 were merged on 2026-12-03). Nothing under `sites/fsociety00` has changed since (phase 8 touched only `sites/main`; checked with `git diff` on 2026-12-06). Each phase PR updated this file with its own changes; the 2026-12-06 docs pass fixed this line but did not re-verify every claim line by line: treat older claims as unverified. **Phases 5 to 9 have not been tested on a real device yet.**
 
 | File | Role |
 |---|---|

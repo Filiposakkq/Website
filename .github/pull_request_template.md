@@ -6,6 +6,7 @@
 
 - [ ] `tools/smoke.mjs` passes (desktop, 390x844, reduced motion, both trust routes, victory, game over + reboot)
 - [ ] Other tools for this phase pass (`check-fonts.sh`, `audio-lint.mjs`, `perf.mjs`, `validate-story.mjs`, ...)
+- [ ] Main-site changes: `node tools/main-site.mjs` and `bash tools/check-fonts.sh --main` pass (instead of the smoke test, which is for the game)
 - [ ] The three-layer key puzzle still works
 - [ ] A **review-only pass** by a different Claude (or the owner) was done and has no open Critical findings (`docs/overhaul/prompts.md`, prompt 3)
 - [ ] Cloudflare preview builds are green for both Workers (`docs/overhaul/deploy.md`)
