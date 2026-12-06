@@ -277,7 +277,6 @@ h1 {
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  padding: 0;
   transform: translate(-50%, -50%);
   border: 1px solid rgba(255, 70, 82, 0.58);
   background: rgba(22, 8, 12, 0.92);
@@ -398,9 +397,6 @@ h1 {
   margin: 9px 0 0;
   padding: 0;
   list-style: none;
-}
-.skill-list li {
-  padding: 0;
 }
 .tool-chip {
   padding: 7px 9px;
@@ -552,7 +548,7 @@ h1 {
 }
 .next-project-state i { width: 5px; height: 5px; border-radius: 50%; background: var(--signal-gold); box-shadow: 0 0 9px rgba(232, 198, 124, 0.5); }
 .contact-links { display: grid; grid-template-columns: minmax(150px, 0.62fr) minmax(0, 1.38fr); align-items: center; gap: 18px 28px; margin-top: 30px; }
-.contact-heading .contact-label { color: var(--accent); font: 0.68rem var(--mono); letter-spacing: 0.1em; }
+.contact-heading .contact-label { color: var(--accent); letter-spacing: 0.1em; }
 .contact-heading p { margin: 8px 0 0; color: var(--text-body); font-size: 0.95rem; line-height: 1.5; }
 .contact-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .contact-card {
@@ -856,7 +852,7 @@ h1 {
 }
 
 @media (max-width: 900px) {
-  .about { grid-template-columns: 1fr; gap: 18px; }
+  .about { gap: 18px; }
   .about-details { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
 }
 

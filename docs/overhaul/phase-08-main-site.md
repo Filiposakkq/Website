@@ -84,8 +84,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | 8.3 Contrast fixes | done | (8.2/8.3 commit) | `--text-dim` #657570 → #72837d (4.06 → 4.93); `--text-faint` decorative only |
 | 8.4 A11y pass + external-link indicators | done | (8.4 commit) | landmarks fixed (header/footer were inside main), label-in-name, `lang="cs"`, GitHub link rel + text; axe clean |
 | 8.5 Performance + reveal transforms | done | (8.5 commit) | reveal items lose their extra entry animations; reveal is a `backwards` animation (fixes the dead card hover lift); reduced motion: no delays, no smooth scroll, no hover movement; 32/32 |
-| 8.6 Redundant CSS cleanup | todo | | |
-| 8.7 Project card link (owner decision) | todo | | |
+| 8.6 Redundant CSS cleanup | done | (8.6 commit) | no dead rules (coverage); 4 no-op declarations removed; screenshots byte-identical to 8.5 |
+| 8.7 Project card link (owner decision) | done | (8.6 commit) | link `fsociety.filiposakkq.dev` kept (decided 2026-10-13); the card is named by its visible text "fsociety00", so text and name agree |
 
 ## Implementation notes
 
@@ -129,7 +129,7 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 - Verified, no change needed: every link and button shows a focus outline (`:focus-visible` accent outline, 4.71–5.86:1, or the browser default); the skip link is the first tab stop; headings go h1 → h2 → h3; no `aria-label` on a role-less `div`/`span`; the easter-egg `<dialog>` (`showModal`) takes focus, closes on Escape and returns focus, and its `aria-labelledby`/`aria-describedby` ids exist.
 - Not changed (would be a redesign): tool chips are ~30 px tall and the dialog's close button is 34 px, below the 44 px project target but above WCAG 2.2's 24 px minimum.
 
-### Resume point (2026-12-06, after 8.5)
+### Resume point (2026-12-06, after 8.5) (historical)
 
 - Same branch and worktree. 8.1–8.5 done; `node tools/main-site.mjs` 32/32 (twice). Next: 8.6 (redundant CSS: the `.about` `1fr` at 900px, CSS coverage), then 8.7 and the PR.
 
@@ -140,3 +140,15 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 - **Reduced motion:** the old block shortened durations but kept `animation-delay`, so with `fill: both` the header, intro and footer stayed invisible for up to 800 ms, and hover still moved chips and cards by 2–4 px with a 0.01 ms transition; `scroll-behavior: smooth` stayed on. Now: delays are 0, `scroll-behavior: auto`, and the hover/selected/focus transforms (and the explore link's `gap` grow) are off; colors and borders still change. Infinite loops (pulse, orbits, cursor) already ran once and stopped.
 - **Performance:** the reveal `IntersectionObserver` now also `disconnect()`s when every item has revealed (it already `unobserve`d each one). No `will-change` anywhere. No images; the two inline SVG icons are sized by CSS (21 px in a 38 px box). Cumulative layout shift < 0.1 in the check (Chromium). Lighthouse was not run: `npx lighthouse` would download a package (not asked for); the Playwright checks above cover the plan's specific performance points.
 - `tools/main-site.mjs` scrolled with the page's smooth scrolling, so its reveal check was flaky; it now scrolls with `behavior: 'instant'`. New checks: card hover lift, CLS.
+
+### Resume point (2026-12-06, all rows done)
+
+- Every row is done; `node tools/main-site.mjs` 32/32. Pull request opened from `overhaul/phase-8-main-site` (not merged). Left for the owner: the preview check on phone and desktop, and the open question below (fonts under 11px).
+
+### 8.6 redundant CSS, 8.7 project card link (done)
+
+- Chromium CSS coverage over 8 widths (320–1280, both motion settings) with hover, focus, chip/language clicks and the dialog: no rule is unused apart from states the run could not reach (skip-link focus, muted-chip hover, copy success, which needs clipboard permission). No dead rules removed.
+- Removed four declarations that did nothing: `.about { grid-template-columns: 1fr }` at 900px (the base is already one column, `minmax(0, 1fr)`; item 23's near-duplicate), `.skill-list li { padding: 0 }` (the list items have no padding), `.signal-core { padding: 0 }` (a `div`) and `font: 0.68rem var(--mono)` in `.contact-heading .contact-label` (same as the `.contact-label` rule). Each breakpoint already has one media block; the 780px and 760px blocks were not merged (that would move the one-column switch of `.about-details`). Screenshots at 360/390/768/1280 are byte-identical before and after 8.6.
+- 8.7: the card links to `https://fsociety.filiposakkq.dev/` (correct, decided 2026-10-13). Since 8.4 the card has no `aria-label`; its name is its visible text, which says "fsociety00" (the game's name), so text and name cannot drift apart.
+- **Visual regression check** (`main` vs this branch, motion on, after every reveal finished, infinite loops frozen, the rotating interest hidden): same page height at 360/390/768/1280, about 2,000 differing pixels per width, all in the `--text-dim` text (nav count, intro index, project count, footer). Screenshots taken in reduced motion on `main` are not a fair baseline: there the footer and sections were still invisible mid-delay (the 8.5 bug).
+- **Open (owner):** the main site has 25 font sizes below the 11px project minimum (0.52–0.68rem mono labels, ~8–11px; the smallest are in `aria-hidden` art). The phase did not ask for it and raising them changes the look; `tools/check-fonts.sh` only covers the game. Say if they should go to 11px.
