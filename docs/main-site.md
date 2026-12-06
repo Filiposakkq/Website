@@ -1,6 +1,6 @@
 # Main site (filiposakkq.dev)
 
-`sites/main/public`: one page (`index.html`, `styles.css`, `script.js`), no build step. Deployed as the Worker `filiposakkq`. The hidden `/timea/` page has its own styles and is not described here.
+`sites/main/public`: one page in two languages (`index.html`, Czech `cs/index.html`; shared `styles.css`, `script.js`), plus `devlog/` and `404.html`, no build step. Deployed as the Worker `filiposakkq`. The hidden `/timea/` page has its own styles and is not described here.
 
 Checks: `node tools/main-site.mjs` (accessibility, keyboard, motion, layout) and `bash tools/check-fonts.sh --main` (11px minimum). See `tools/README.md`.
 
@@ -19,7 +19,7 @@ The fsociety00 card is the featured one (a link to the game). The other projects
 
 Left off on purpose (owner to decide): **Being-A-DIK-CZ** (a localization of an adult visual novel) and **Lexo / Aside** (its README says the repository is only temporarily public and has a paid Pro part).
 
-To add a project: copy a `<li class="work-card">`, number it, update the counts in the nav (`PROJECTS 06`) and the heading (`06 / PROJECTS`), and add a row above. The last card spans the full row when the count is odd.
+To add a project: copy a `<li class="work-card">` (in **both** `index.html` and `cs/index.html`), number it, update the counts in the nav (`PROJECTS 06`) and the heading (`06 / PROJECTS`), and add a row above. The last card spans the full row when the count is odd.
 
 All card texts are Claude's drafts from the READMEs, for the owner to approve.
 
@@ -36,7 +36,7 @@ The "On the horizon" card (a *Person of Interest*-inspired idea) is unchanged: t
 ## Meta, link previews, 404
 
 - `<title>`, description, `canonical` and Open Graph / Twitter tags in `index.html`. The preview image is `og.png` (1200×630), rendered by `node tools/make-og.mjs`; rerun it after changing its text. `og:image` must stay an absolute URL.
-- `robots.txt` allows everything and points to `sitemap.xml` (only `/`). It does **not** name `/timea/` on purpose (that would advertise it); `_headers` already sends `X-Robots-Tag: noindex` for it.
+- `robots.txt` allows everything and points to `sitemap.xml` (`/`, `/cs/`, `/devlog/`). It does **not** name `/timea/` on purpose (that would advertise it); `_headers` already sends `X-Robots-Tag: noindex` for it.
 - `404.html` is served for unknown paths because `wrangler.jsonc` has `"not_found_handling": "404-page"` (Cloudflare Workers static assets). It uses absolute paths (`/styles.css`) since it can be served at any URL. Unverified on Cloudflare until the preview deploy: open any missing path there.
 
 ## Card visuals, accents and case files (2026-12-06)
@@ -45,7 +45,7 @@ The "On the horizon" card (a *Person of Interest*-inspired idea) is unchanged: t
 - **Accents** (`data-accent` on the card and on the dialog → `--work-accent`): tokens `--accent-vektra`, `--accent-cyber`, `--accent-cyber-alt`, `--accent-crimson`, `--accent-scar`, `--accent-bureau` in `:root`. Used for edges, dots, glows and borders only; text stays in the text tokens, so contrast does not depend on them.
 - **Case files**: each card's OPEN FILE button (`data-file="…"`) clones `<template id="file-…">` into the single `<dialog id="caseFile">` and opens it (`script.js`). Each template has an `h2#caseFileTitle` (only one is in the document at a time). Escape, the × button and a backdrop click close it; focus returns to the button. The facts come from each project's README (boss and mechanic names are named only here, not on the cards).
 - **Stats** in the projects heading: `06 PROJECTS / 07 LANGUAGES / 01 RELEASE` (HTML, CSS, JavaScript, TypeScript, C#, GDScript, Redscript; Vektra). Static text: update it with the cards.
-- To add a project now: a card with `data-accent` and a visual, an accent token, a `<template id="file-…">`, the counts and stats, and a row in the table above.
+- To add a project now: a card with `data-accent` and a visual, an accent token, a `<template id="file-…">`, the counts and stats, and a row in the table above. Do it on both language pages (the check compares them).
 
 ## Devlog (`/devlog/`)
 
@@ -54,3 +54,11 @@ The "On the horizon" card (a *Person of Interest*-inspired idea) is unchanged: t
 ## Level 02 teaser
 
 The fsociety00 card's mini terminal (decorative, `aria-hidden`) has a fourth line, `[rx] level_02.enc` with a bar that fills to 61% once and stops (`.terminal-teaser`, `.teaser-bar`, transform and opacity only). The card's description says Level 02 is in the works. Neither says anything about Level 02's story, which is not drafted or approved yet; replace the line when there is something real to tease.
+
+## Czech version (`/cs/`)
+
+- `sites/main/public/cs/index.html` is a full translation of the English page with the same structure: the same cards, `data-file` / `data-accent` values, template ids, chips and log lines (`tools/main-site.mjs` fails if the counts or ids drift). It uses absolute paths (`/styles.css`, `/script.js`, `/img/…`).
+- `<html lang="cs">`, canonical `https://filiposakkq.dev/cs/`, `og:locale cs_CZ`. Both pages carry `hreflang` alternates (`en` → `/`, `cs` → `/cs/`, `x-default` → `/`). The header has a small language link (`.lang-switch`: CZ on the English page, EN on the Czech one).
+- `script.js` picks its strings by `document.documentElement.lang` (`strings.en` / `strings.cs`: the rotating "lately into" lines and the Discord copy messages). Add a key to both when adding a string.
+- Left in English on purpose: project and boss names, the decorative `aria-hidden` labels on the visuals and the fsociety00 mini terminal (they mirror the English game), the Continuity Bureau tagline (marked `lang="en"`), and the devlog (linked as "PŘEČÍST DEVLOG V ANGLIČTINĚ", `hreflang="en"`). The `og.png` image text is English.
+- The project rule "UI text is English" is about fsociety00; this page exists because the owner asked for a Czech version (2026-12-06). The Czech text is Claude's translation, **for the owner (a native speaker) to proofread**. The pages are not detected or redirected by browser language: visitors pick with the link.

@@ -1328,3 +1328,10 @@ h1 {
 .post-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .post-link:focus-visible, .site-nav > a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .site-nav > a[aria-current="page"] { color: var(--accent); }
+.site-nav > a.lang-switch {
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  letter-spacing: 0.08em;
+}
+.site-nav > a.lang-switch span { margin-left: 0; color: inherit; }
+.site-nav > a.lang-switch:hover { border-color: var(--accent); }

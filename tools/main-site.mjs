@@ -287,6 +287,48 @@ async function scrollThrough(page) {
   await page.close();
 }
 
+// --- Czech page (/cs/): same structure as the English one, hreflang both ways, script speaks Czech ------
+{
+  const shape = () => ({
+    lang: document.documentElement.lang,
+    canonical: document.querySelector('link[rel="canonical"]')?.href,
+    alternates: Object.fromEntries([...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [l.hreflang, l.href])),
+    switchTo: document.querySelector('.lang-switch')?.getAttribute('hreflang'),
+    cards: document.querySelectorAll('.work-card').length,
+    files: [...document.querySelectorAll('[data-file]')].map((b) => b.dataset.file).join(','),
+    templates: [...document.querySelectorAll('template[id^="file-"]')].map((t) => t.id).join(','),
+    chips: document.querySelectorAll('.tool-chip').length,
+    updates: document.querySelectorAll('.updates-list li').length,
+    h1: document.querySelectorAll('h1').length,
+  });
+  const en = await (async () => { const { page } = await open(); const s = await page.evaluate(shape); await page.close(); return s; })();
+  const { page, problems } = await open({ permissions: ['clipboard-read', 'clipboard-write'] });
+  await page.goto(`${url}cs/`, { waitUntil: 'load' });
+  await scrollThrough(page);
+  const cs = await page.evaluate(shape);
+  const same = ['cards', 'files', 'templates', 'chips', 'updates', 'h1'].filter((k) => en[k] !== cs[k]);
+  check('cs: same cards, case files, chips and log entries as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
+  const alt = (s) => s.alternates.en === 'https://filiposakkq.dev/' && s.alternates.cs === 'https://filiposakkq.dev/cs/' && s.alternates['x-default'] === 'https://filiposakkq.dev/';
+  check('cs: lang="cs", own canonical, hreflang alternates on both pages, header links to the other language', cs.lang === 'cs' && cs.canonical === 'https://filiposakkq.dev/cs/' && alt(cs) && alt(en) && cs.switchTo === 'en' && en.switchTo === 'cs', JSON.stringify({ en, cs }));
+  await axe(page, 'cs');
+  let bad = [];
+  for (const button of await page.$$('[data-file]')) {
+    await button.click();
+    const title = await page.evaluate(() => (document.querySelector('#caseFile').open ? document.querySelector('#caseFileTitle')?.textContent : null));
+    if (!title) bad.push(await button.getAttribute('data-file'));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#caseFile').open);
+    await page.waitForTimeout(50);
+  }
+  check('cs: every case file opens', bad.length === 0, bad.join(', '));
+  await page.click('.contact-card-copy-button');
+  await page.waitForTimeout(200);
+  const status = await page.evaluate(() => ({ status: document.querySelector('#contactStatus')?.textContent, label: document.querySelector('.copy-text')?.textContent }));
+  check('cs: the script uses Czech strings (copy status and label)', status.status === 'Jméno na Discordu je zkopírované.' && status.label === 'ZKOPÍROVÁNO ', JSON.stringify(status));
+  check('cs: no console errors or failed requests', problems.length === 0, problems.join(' | '));
+  await page.close();
+}
+
 // --- 6: screenshots ------------------------------------------------------------------------------------
 const shots = option('shots');
 if (shots) {
@@ -298,6 +340,15 @@ if (shots) {
     await page.screenshot({ path: path.join(shots, `main-${width}.png`), fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`layout ${width}px: no horizontal overflow`, overflow <= 0, `${overflow}px`);
+    await page.close();
+  }
+  for (const width of [360, 390, 1280]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    await page.goto(`${url}cs/`, { waitUntil: 'load' });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(shots, `main-cs-${width}.png`), fullPage: true });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(`layout cs ${width}px: no horizontal overflow`, overflow <= 0, `${overflow}px`);
     await page.close();
   }
 }

@@ -159,3 +159,8 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 - `CLAUDE.md` sets an 11px minimum for the whole repository; the main site had 25 rem sizes from 0.52 to 0.68rem (8.3–10.9px at its 16px root). All are now `0.6875rem` (11px). The "%" after the big 80 (`0.52em` of a ≥ 45px number, ~23px) becomes `max(11px, 0.52em)` so the checker can read it; it renders the same.
 - At 360px the mini terminal's title wrapped onto two lines; its top and bottom lines get `letter-spacing: 0.04em` at that width only. Checked by screenshot: the signal art at 700px, the nav and the inspiration card at 360px fit.
 - `tools/check-fonts.sh --main` checks the main site with a 16px root floor (the game keeps its 18px floor). `node tools/main-site.mjs` 32/32.
+
+### Czech version `/cs/` (2026-12-06, owner request "6-8", branch `site/czech-devlog`)
+
+- New `sites/main/public/cs/index.html` (full translation, same structure), `hreflang` alternates on both pages, a CZ / EN link in the header, `/cs/` in `sitemap.xml`, `script.js` strings picked by `<html lang>`. Details and what stays English: `docs/main-site.md` "Czech version".
+- `node tools/main-site.mjs --shots=…` 49/49 (6 new checks for `/cs/` + 3 overflow widths); `check-fonts.sh --main` passes. Header with the language link fits at 360 px (checked by screenshot). The Czech text is unverified by a native speaker until the owner reads it.

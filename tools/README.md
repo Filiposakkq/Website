@@ -170,7 +170,7 @@ as text on light hover fills (`#000`) show up as LOW and can be ignored.
 
 ```sh
 node tools/main-site.mjs                 # all checks, Chromium, ~20 s
-node tools/main-site.mjs --shots=DIR     # also full-page screenshots at 360/390/768/1280 px + overflow check
+node tools/main-site.mjs --shots=DIR     # also full-page screenshots at 360/390/768/1280 px (and /cs/ at 360/390/1280) + overflow check
 ```
 
 Serves `sites/main/public` on a random local port and checks: no console errors or failed requests; axe-core
@@ -179,7 +179,7 @@ language cards toggle `aria-pressed` with Enter/Space, the Czech phrase has `lan
 egg dialog takes focus and Escape returns it); external links (`rel`, icon, "(opens in a new tab)"); landmarks,
 heading order, no `aria-label` on role-less div/span; the project card's `pointermove` reads no layout; every
 reveal item reveals once and none sits in a CSS-animated ancestor; with reduced motion no running animation,
-no smooth scroll and no hover movement; the 404 page; the canonical and link-preview meta. Same Playwright and axe-core lookup as `a11y.mjs`. Exit code 1 on a failure.
+no smooth scroll and no hover movement; the 404 page and the devlog; the canonical and link-preview meta; the Czech page `/cs/` (same cards, case files, chips and log lines as the English page, `hreflang` both ways, axe, every case file opens, the script's Czech strings). Same Playwright and axe-core lookup as `a11y.mjs`. Exit code 1 on a failure.
 
 ## `make-og.mjs` — main site link-preview image
 

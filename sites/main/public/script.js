@@ -1,11 +1,35 @@
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const currentInterest = document.querySelector("#currentInterest");
-const interests = [
-  "building little worlds with code",
-  "thinking up sci-fi stories",
-  "finding a new game to get lost in",
-  "learning how things work",
-];
+const strings = {
+  en: {
+    interests: [
+      "building little worlds with code",
+      "thinking up sci-fi stories",
+      "finding a new game to get lost in",
+      "learning how things work",
+    ],
+    copyUnavailable: "Copy isn’t available here—Discord handle: @filiposakkq",
+    copied: "Discord handle copied.",
+    copyFailed: "Could not copy—Discord handle: @filiposakkq",
+    copiedLabel: "COPIED ",
+    copyLabel: "COPY ",
+  },
+  cs: {
+    interests: [
+      "stavění malých světů z kódu",
+      "vymýšlení sci-fi příběhů",
+      "hledání nové hry, ve které se ztratím",
+      "zjišťování, jak věci fungují",
+    ],
+    copyUnavailable: "Kopírování tu nejde. Discord: @filiposakkq",
+    copied: "Jméno na Discordu je zkopírované.",
+    copyFailed: "Nepodařilo se zkopírovat. Discord: @filiposakkq",
+    copiedLabel: "ZKOPÍROVÁNO ",
+    copyLabel: "KOPÍROVAT ",
+  },
+};
+const text = strings[document.documentElement.lang] ?? strings.en;
+const interests = text.interests;
 const toolButtons = document.querySelectorAll("[data-tool-info]");
 const toolkitNote = document.querySelector("#toolkitNote");
 const languageButtons = document.querySelectorAll(".language-card");
@@ -159,24 +183,24 @@ discordCopyButton?.addEventListener("click", async () => {
 
   try {
     if (!navigator.clipboard?.writeText) {
-      contactStatus.textContent = "Copy isn’t available here—Discord handle: @filiposakkq";
+      contactStatus.textContent = text.copyUnavailable;
       contactStatus.classList.add("is-error");
       return;
     }
 
     await navigator.clipboard.writeText(handle);
-    contactStatus.textContent = "Discord handle copied.";
+    contactStatus.textContent = text.copied;
     contactStatus.classList.remove("is-error");
     contactStatus.classList.add("is-success");
-    copyText.textContent = "COPIED ";
+    copyText.textContent = text.copiedLabel;
     window.setTimeout(() => {
       contactStatus.textContent = "";
       contactStatus.classList.remove("is-success");
       contactStatus.classList.remove("is-error");
-      copyText.textContent = "COPY ";
+      copyText.textContent = text.copyLabel;
     }, 2200);
   } catch (error) {
-    contactStatus.textContent = "Could not copy—Discord handle: @filiposakkq";
+    contactStatus.textContent = text.copyFailed;
     contactStatus.classList.remove("is-success");
     contactStatus.classList.add("is-error");
     console.error("Unable to copy Discord handle.", error);
