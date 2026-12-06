@@ -32,3 +32,9 @@ Three groups of chips (each chip fills the note under them): **Building with** H
 `<section class="updates">`: a few dated lines, newest first (`<time datetime="YYYY-MM">`). Keep it to about four lines; drop the oldest when adding one. The first four (2026-12-06) come from: the phase 5–9 merges (fsociety00, 2026-12-03), Crimson Divinity `build.txt` 0.10.15 (repo updated 2026-12-03), the CyberRoguelite README (three districts; repo updated 2026-11-16), Vektra release v0.4.0 (2026-11-03).
 
 The "On the horizon" card (a *Person of Interest*-inspired idea) is unchanged: the owner has to say whether it is still planned.
+
+## Meta, link previews, 404
+
+- `<title>`, description, `canonical` and Open Graph / Twitter tags in `index.html`. The preview image is `og.png` (1200×630), rendered by `node tools/make-og.mjs`; rerun it after changing its text. `og:image` must stay an absolute URL.
+- `robots.txt` allows everything and points to `sitemap.xml` (only `/`). It does **not** name `/timea/` on purpose (that would advertise it); `_headers` already sends `X-Robots-Tag: noindex` for it.
+- `404.html` is served for unknown paths because `wrangler.jsonc` has `"not_found_handling": "404-page"` (Cloudflare Workers static assets). It uses absolute paths (`/styles.css`) since it can be served at any URL. Unverified on Cloudflare until the preview deploy: open any missing path there.

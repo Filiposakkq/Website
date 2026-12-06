@@ -1037,3 +1037,6 @@ h1 {
   .language-card:hover::after, .language-card.is-active::after { transform: none; }
   .explore-link:hover { gap: 15px; }
 }
+
+/* 404 page (404.html; served by the Worker for unknown paths, see wrangler.jsonc not_found_handling). */
+.not-found { flex: 1; display: grid; align-content: center; justify-items: start; padding-block: 80px; }

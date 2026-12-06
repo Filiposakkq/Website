@@ -38,7 +38,7 @@ function find(name, extra) {
 const { chromium } = require(find('playwright', [process.env.PLAYWRIGHT_MODULE_PATH]));
 const axeSource = await readFile(find('axe-core/axe.min.js', [process.env.AXE_CORE_PATH, 'E:/node-tools/node_modules']), 'utf8');
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain', '.xml': 'application/xml' };
 const server = http.createServer(async (req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
   const file = path.join(siteDir, path.normalize(p));
@@ -233,6 +233,25 @@ async function scrollThrough(page) {
   check('reduced motion: hover does not move a chip', moved === 'none' || moved === 'matrix(1, 0, 0, 1, 0, 0)', moved);
   await axe(page, 'reduced motion');
   check('reduced motion: no console errors', problems.length === 0, problems.join(' | '));
+  await page.close();
+}
+
+// --- 404 page and link-preview meta ------------------------------------------------------------------
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  const problems = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`${m.type()}: ${m.text()}`); });
+  page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()}`));
+  await page.goto(`${url}404.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(1200);
+  const home = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, links: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')) }));
+  check('404: loads cleanly, has a heading and links home', problems.length === 0 && home.h1?.startsWith('Nothing') && home.links.includes('/'), JSON.stringify(home) + problems.join(' | '));
+  await axe(page, '404');
+  await page.goto(url, { waitUntil: 'load' });
+  const meta = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]')]
+    .map((m) => [m.getAttribute('property') ?? m.getAttribute('name') ?? m.rel, m.content ?? m.href])));
+  const image = await page.request.get(`${url}og.png`);
+  check('meta: canonical, og:title/description/image (absolute) and the image exists', meta.canonical === 'https://filiposakkq.dev/' && meta['og:title'] && meta['og:description'] && /^https:\/\/filiposakkq\.dev\/og\.png$/.test(meta['og:image']) && meta['twitter:card'] === 'summary_large_image' && image.ok(), JSON.stringify(meta));
   await page.close();
 }
 

@@ -179,7 +179,15 @@ language cards toggle `aria-pressed` with Enter/Space, the Czech phrase has `lan
 egg dialog takes focus and Escape returns it); external links (`rel`, icon, "(opens in a new tab)"); landmarks,
 heading order, no `aria-label` on role-less div/span; the project card's `pointermove` reads no layout; every
 reveal item reveals once and none sits in a CSS-animated ancestor; with reduced motion no running animation,
-no smooth scroll and no hover movement. Same Playwright and axe-core lookup as `a11y.mjs`. Exit code 1 on a failure.
+no smooth scroll and no hover movement; the 404 page; the canonical and link-preview meta. Same Playwright and axe-core lookup as `a11y.mjs`. Exit code 1 on a failure.
+
+## `make-og.mjs` — main site link-preview image
+
+```sh
+node tools/make-og.mjs   # writes sites/main/public/og.png (1200x630)
+```
+
+Renders the Open Graph image from HTML inside the script (text and colors there). Rerun after changing it. Uses Playwright.
 
 ## Known flakiness and cost (added 2026-10-13)
 
