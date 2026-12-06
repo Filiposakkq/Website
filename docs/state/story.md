@@ -1,6 +1,6 @@
 # Story, level and evidence code
 
-Valid on `main` at `9cde29f` (phase 9; phases 5, 6, 7 and 9 were merged on 2026-12-03). Nothing under `sites/fsociety00` has changed since (phase 8 touched only `sites/main`; checked with `git diff` on 2026-12-06). Each phase PR updated this file with its own changes; the 2026-12-06 docs pass fixed this line but did not re-verify every claim line by line: treat older claims as unverified. **Phases 5 to 9 have not been tested on a real device yet.** The plot itself is in [`../story/story-bible.md`](../story/story-bible.md).
+Valid on `main` at `9cde29f` (phase 9; phases 5, 6, 7 and 9 were merged on 2026-12-03). Nothing under `sites/fsociety00` has changed since (phase 8 touched only `sites/main`; checked with `git diff` on 2026-12-06). The `casefile.js` row was corrected in #28 (`d669d54`): `updateTrigger()` touches `<body>`. Each phase PR updated this file with its own changes; the 2026-12-06 docs pass fixed this line but did not re-verify every claim line by line: treat older claims as unverified. **Phases 5 to 9 have not been tested on a real device yet.** The plot itself is in [`../story/story-bible.md`](../story/story-bible.md).
 
 | File | Role |
 |---|---|
