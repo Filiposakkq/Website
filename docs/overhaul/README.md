@@ -388,7 +388,7 @@ None of these is a regression and none blocks the game; each has a home phase.
 | More ways to be traced (noisy commands, honeypot file, unverified `ghost.sh`, watcher lockout) | Idea only: "Phase 10", see `docs/story/README.md`; needs owner canon decisions |
 | Real-device checks not done: screen reader, audible output (phase 2 sounds have never been heard by anyone), 60 fps of the rain on weak phones | Owner, on the preview of each phase |
 | Firefox/Safari fallback for `cancelAndHoldAtTime` in `audio/render.js` has never been heard (phase 9.5: it runs in Firefox without errors, muted) | Owner (listening) |
-| `node tools/validate-story.mjs` **fails on `main` since phase 9** (`9cde29f`): its "case file state machine" section stops with `ReferenceError: document is not defined` because `casefile.js` `updateTrigger()` now calls `document.body.classList.toggle(...)` and the tool runs it without a DOM (found 2026-12-06; the game itself is not affected) | **Fixed 2026-12-06** on `tools/checks-and-langs`: the tool gives the case file a stand-in `document.body` and checks that the class is set; 304 checks pass |
+| `node tools/validate-story.mjs` **fails on `main` since phase 9** (`9cde29f`): its "case file state machine" section stops with `ReferenceError: document is not defined` because `casefile.js` `updateTrigger()` now calls `document.body.classList.toggle(...)` and the tool runs it without a DOM (found 2026-12-06; the game itself is not affected) | **Fixed 2026-12-06** in #28 (`d669d54`): the tool gives the case file a stand-in `document.body` and checks that the class is set; 304 checks pass |
 
 ## Decisions and open questions log
 
