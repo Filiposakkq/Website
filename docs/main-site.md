@@ -1,8 +1,8 @@
 # Main site (filiposakkq.dev)
 
-Valid on `main` at `77e288b` (phase 8 and its follow-ups #24 and #25, merged 2026-12-06; live on `filiposakkq.dev`, checked the same day: `/`, `/cs/`, `/devlog/`, the 404 page, `sitemap.xml` and `og.png` respond). All copy is Claude's draft from the project READMEs, still to be proofread by the owner.
+Valid on `main` at `77e288b` (phase 8 and its follow-ups #24 and #25, merged 2026-12-06; live on `filiposakkq.dev`, checked the same day: `/`, `/cs/`, the 404 page, `sitemap.xml` and `og.png` respond). All copy is Claude's draft from the project READMEs, still to be proofread by the owner.
 
-`sites/main/public`: one page in two languages (`index.html`, Czech `cs/index.html`; shared `styles.css`, `script.js`), plus `devlog/` and `404.html`, no build step. Deployed as the Worker `filiposakkq`. The hidden `/timea/` page has its own styles and is not described here.
+`sites/main/public`: one page in two languages (`index.html`, Czech `cs/index.html`; shared `styles.css`, `script.js`), plus `404.html`, no build step. Deployed as the Worker `filiposakkq`. The hidden `/timea/` page has its own styles and is not described here.
 
 Checks: `node tools/main-site.mjs` (accessibility, keyboard, motion, layout) and `bash tools/check-fonts.sh --main` (11px minimum). See `tools/README.md`.
 
@@ -37,16 +37,16 @@ Since 2026-12-06 (owner: "rework the tables"), the About section has no boxes. U
 - Removed: the toolkit chips and their note (review item 16 was about their `aria-pressed`; they no longer exist), the EN/CZ phrase switcher (the site has a real Czech page now) and the 80% card.
 - To add a project: add an `origin` row on both pages (and an accent and `--d` delay in `styles.css` if it is a new accent).
 
-## Channel log
+## Channel log (removed 2026-12-06)
 
-`<section class="updates">`: a few dated lines, newest first (`<time datetime="YYYY-MM">`). Keep it to about four lines; drop the oldest when adding one. The first four (2026-12-06) come from: the phase 5–9 merges (fsociety00, 2026-12-03), Crimson Divinity `build.txt` 0.10.15 (repo updated 2026-12-03), the CyberRoguelite README (three districts; repo updated 2026-11-16), Vektra release v0.4.0 (2026-11-03).
+The "Recent updates" channel log (`<section class="updates">`, four dated lines) was removed with its CSS and its line in the `/cs/` parity check: the owner counted it as part of the devlog ("i still see the devlog the recent updates"). The last version is in git history (`git show a011f81:sites/main/public/index.html`).
 
 The "On the horizon" card (a *Person of Interest*-inspired idea) was removed on 2026-12-06 (owner: no longer planned), with its CSS (`.next-project*`).
 
 ## Meta, link previews, 404
 
 - `<title>`, description, `canonical` and Open Graph / Twitter tags in `index.html`. The preview image is `og.png` (1200×630), rendered by `node tools/make-og.mjs`; rerun it after changing its text. `og:image` must stay an absolute URL.
-- `robots.txt` allows everything and points to `sitemap.xml` (`/`, `/cs/`, `/devlog/`). It does **not** name `/timea/` on purpose (that would advertise it); `_headers` already sends `X-Robots-Tag: noindex` for it.
+- `robots.txt` allows everything and points to `sitemap.xml` (`/`, `/cs/`). It does **not** name `/timea/` on purpose (that would advertise it); `_headers` already sends `X-Robots-Tag: noindex` for it.
 - `404.html` is served for unknown paths because `wrangler.jsonc` has `"not_found_handling": "404-page"` (Cloudflare Workers static assets). It uses absolute paths (`/styles.css`) since it can be served at any URL. Unverified on Cloudflare until the preview deploy: open any missing path there.
 
 ## Card visuals, accents and case files (2026-12-06)
@@ -57,9 +57,9 @@ The "On the horizon" card (a *Person of Interest*-inspired idea) was removed on 
 - **Stats** in the projects heading: `05 PROJECTS / 11 LANGUAGES / 01 RELEASE` (the rows of the language chart in the About section; `tools/main-site.mjs` checks that the number matches it; the release is Vektra). Static text: update it with the cards.
 - To add a project now: a card with `data-accent` and a visual, an accent token, a `<template id="file-…">`, the counts and stats, and a row in the table above. Do it on both language pages (the check compares them).
 
-## Devlog (`/devlog/`)
+## Devlog (removed 2026-12-06)
 
-`sites/main/public/devlog/index.html`: one page, newest post first, each post an `<article class="post" id="…">` (link to a post with `/devlog/#id`). It loads `/styles.css` with absolute paths. Linked from the main nav (DEVLOG) and under the channel log; listed in `sitemap.xml`. To add a post, copy an `<article>` to the top with a new `id` and date. The first three posts (2026-12-06) are Claude's drafts from the repos' docs (this site's phase 8 and card work, the fsociety00 overhaul summary, Vektra's CHANGELOG 0.4.0), for the owner to approve. English only for now. On phones under 560px the nav hides the "INDEX ONLINE" status so ABOUT / PROJECTS / DEVLOG and the language link fit (checked at 360px).
+The owner removed the devlog ("prolly remove the devlog stuff"): the `/devlog/` page with its three draft posts, the DEVLOG nav link, the "READ THE DEVLOG" link under the channel log (since removed too, see above), its sitemap entry, its CSS and its check in `tools/main-site.mjs`. `/devlog/` now gets the 404 page. The last version of the page is in git history before this change (`git show 01655cf:sites/main/public/devlog/index.html`).
 
 ## Level 02 teaser
 
@@ -71,5 +71,5 @@ The fsociety00 card's mini terminal (decorative, `aria-hidden`) has a fourth lin
 - `<html lang="cs">`, canonical `https://filiposakkq.dev/cs/`, `og:locale cs_CZ`. Both pages carry `hreflang` alternates (`en` → `/`, `cs` → `/cs/`, `x-default` → `/`). The header has a small language link (`.lang-switch`: CZ on the English page, EN on the Czech one).
 - `script.js` picks its strings by `document.documentElement.lang` (`strings.en` / `strings.cs`: the rotating "lately into" lines and the Discord copy messages). Add a key to both when adding a string.
 - The fsociety00 card opens the game's own Czech page, `https://fsociety.filiposakkq.dev/cs/` (`hreflang="cs"`; fsociety00 phase 10), the English card the English game; `main-site.mjs` checks both.
-- Left in English on purpose: project and boss names, the decorative `aria-hidden` labels on the visuals and the fsociety00 mini terminal (they mirror the English game), and the devlog (linked as "PŘEČÍST DEVLOG V ANGLIČTINĚ", `hreflang="en"`). The `og.png` image text is English.
+- Left in English on purpose: project and boss names, the decorative `aria-hidden` labels on the visuals and the fsociety00 mini terminal (they mirror the English game). The `og.png` image text is English.
 - The project rule "UI text is English" is about fsociety00; this page exists because the owner asked for a Czech version (2026-12-06). The Czech text is Claude's translation, **for the owner (a native speaker) to proofread**. The pages are not detected or redirected by browser language: visitors pick with the link.

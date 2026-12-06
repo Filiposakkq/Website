@@ -9,7 +9,7 @@ These files describe the code **as it is on `main` now** (the fsociety00 game, p
 | [`audio.md`](audio.md) | `audio.js`, `audio/*`, `trace-sound.js` (phases 2, 6, 7) |
 | [`ui-and-css.md`](ui-and-css.md) | `index.html`, `styles.css`, overlays, `developer-menu.js` (phases 5, 7, 9) |
 | [`tools.md`](tools.md) | tests and lints (`tools/`) |
-| [`../main-site.md`](../main-site.md) | the main site, `sites/main/public` (pages, projects, Czech version, devlog, checks) |
+| [`../main-site.md`](../main-site.md) | the main site, `sites/main/public` (pages, projects, Czech version, checks) |
 
 ## Rules for keeping them true
 

@@ -267,12 +267,6 @@ async function scrollThrough(page) {
   const home = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, links: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')) }));
   check('404: loads cleanly, has a heading and links home', problems.length === 0 && home.h1?.startsWith('Nothing') && home.links.includes('/'), JSON.stringify(home) + problems.join(' | '));
   await axe(page, '404');
-  problems.length = 0;
-  await page.goto(`${url}devlog/`, { waitUntil: 'load' });
-  await page.waitForTimeout(1200);
-  const devlog = await page.evaluate(() => ({ posts: document.querySelectorAll('article.post').length, h1: document.querySelectorAll('h1').length, current: document.querySelector('[aria-current="page"]')?.getAttribute('href') }));
-  check('devlog: loads cleanly, one h1, posts, marks its nav link current', problems.length === 0 && devlog.posts > 0 && devlog.h1 === 1 && devlog.current === '/devlog/', JSON.stringify(devlog) + problems.join(' | '));
-  await axe(page, 'devlog');
   await page.goto(url, { waitUntil: 'load' });
   const meta = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]')]
     .map((m) => [m.getAttribute('property') ?? m.getAttribute('name') ?? m.rel, m.content ?? m.href])));
@@ -293,7 +287,6 @@ async function scrollThrough(page) {
     templates: [...document.querySelectorAll('template[id^="file-"]')].map((t) => t.id).join(','),
     origins: [...document.querySelectorAll('.origin-to')].map((a) => a.getAttribute('href')).join(','),
     languages: [...document.querySelectorAll('.lang-chart li')].map((li) => li.querySelector('.lang-name').textContent + li.querySelector('.lang-share').textContent + li.querySelectorAll('.where-item').length).join(','),
-    updates: document.querySelectorAll('.updates-list li').length,
     h1: document.querySelectorAll('h1').length,
     game: [document.getElementById('project-fsociety00')?.getAttribute('href'), document.getElementById('project-fsociety00')?.getAttribute('hreflang')].join(' '),
   });
@@ -302,8 +295,8 @@ async function scrollThrough(page) {
   await page.goto(`${url}cs/`, { waitUntil: 'load' });
   await scrollThrough(page);
   const cs = await page.evaluate(shape);
-  const same = ['cards', 'files', 'templates', 'origins', 'languages', 'updates', 'h1'].filter((k) => en[k] !== cs[k]);
-  check('cs: same cards, case files, origins map, language chart and log entries as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
+  const same = ['cards', 'files', 'templates', 'origins', 'languages', 'h1'].filter((k) => en[k] !== cs[k]);
+  check('cs: same cards, case files, origins map and language chart as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
   const alt = (s) => s.alternates.en === 'https://filiposakkq.dev/' && s.alternates.cs === 'https://filiposakkq.dev/cs/' && s.alternates['x-default'] === 'https://filiposakkq.dev/';
   check('cs: lang="cs", own canonical, hreflang alternates on both pages, header links to the other language', cs.lang === 'cs' && cs.canonical === 'https://filiposakkq.dev/cs/' && alt(cs) && alt(en) && cs.switchTo === 'en' && en.switchTo === 'cs', JSON.stringify({ en, cs }));
   // the game has a Czech page too (fsociety00 phase 10): each page's card opens the game in its own language
