@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Devlog: notes on how Filiposakkq's games, mods and tools are made.">
+  <meta name="theme-color" content="#10090c">
+  <title>Devlog · Filiposakkq</title>
+  <link rel="canonical" href="https://filiposakkq.dev/devlog/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Devlog · Filiposakkq">
+  <meta property="og:description" content="Notes on how my games, mods and tools are made.">
+  <meta property="og:url" content="https://filiposakkq.dev/devlog/">
+  <meta property="og:image" content="https://filiposakkq.dev/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="page">
+    <header class="site-header">
+      <a class="wordmark" href="/"><span aria-hidden="true">F<span class="period">.</span></span><span class="sr-only">Filiposakkq, home</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/#about">ABOUT</a>
+        <a href="/#projects">PROJECTS</a>
+        <a href="/devlog/" aria-current="page">DEVLOG</a>
+      </nav>
+    </header>
+
+    <main id="main" class="devlog">
+      <div class="devlog-intro">
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">+</span> FIELD NOTES <span class="slash">//</span> DEVLOG</p>
+        <h1>Devlog<span class="period">.</span></h1>
+        <p class="summary">Short notes on how my projects are made: what changed, what broke, and what I learned.</p>
+      </div>
+
+      <article class="post" id="case-files" aria-labelledby="case-files-title">
+        <p class="post-meta"><time datetime="2026-12-06">2026.12.06</time> <i>//</i> THIS SITE</p>
+        <h2 id="case-files-title">This site got case files</h2>
+        <p>The site used to show one project. Now it shows six, and every card opens a little dossier, like the evidence board in fsociety00: the bosses, the mechanics, the screenshots, whatever the project's notes say.</p>
+        <p>Before the new look, the boring part. A pass through every color found gray text that was too faint to read comfortably, so it got a little lighter. The header and footer were inside the main content, so screen readers couldn't find them. The project card's hover lift had never worked at all, because the scroll animation quietly overrode it. And with "reduce motion" switched on, parts of the page stayed invisible for almost a second.</p>
+        <p>All of that is fixed and checked by a script now, on every change: contrast, keyboard use, focus, motion, layout from a 360-pixel phone up. Then came the fun part: a color per project, pictures that light up on hover, and the files.</p>
+        <p class="post-tags"><i>WEB</i><i>ACCESSIBILITY</i><i>DESIGN</i></p>
+      </article>
+
+      <article class="post" id="fsociety00-overhaul" aria-labelledby="fsociety00-overhaul-title">
+        <p class="post-meta"><time datetime="2026-12-03">2026.12.03</time> <i>//</i> FSOCIETY00</p>
+        <h2 id="fsociety00-overhaul-title">fsociety00: the overhaul is done</h2>
+        <p>fsociety00 started as a one-evening prototype: a fake terminal, a trace timer and a key hidden in the page itself. It worked, but every new idea made it harder to touch. So I split the rebuild into nine phases, each one small enough to finish and test on its own.</p>
+        <p>The game now has a realistic boot and Linux shell, a story engine that reads its scenes from data, and every sound made in code, with no audio files except one. There's a live evidence board with commands to scan, intercept, dump and decrypt, an ASCII map of the trace closing in, and a proper "TRACED" game over when it catches you.</p>
+        <p>Phones got a quick-command bar, so you don't have to type everything on a tiny keyboard. The <code>source</code> command shows the page's own code, with the key's parts blacked out until you find them. Every screen passes an accessibility check.</p>
+        <p>Next: Level 02. Its story comes first.</p>
+        <p class="post-tags"><i>STORY</i><i>PUZZLE</i><i>WEB AUDIO</i></p>
+        <a class="post-link" href="https://fsociety.filiposakkq.dev/">PLAY FSOCIETY00 <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="post" id="vektra-0-4" aria-labelledby="vektra-0-4-title">
+        <p class="post-meta"><time datetime="2026-11-03">2026.11.03</time> <i>//</i> VEKTRA</p>
+        <h2 id="vektra-0-4-title">Vektra 0.4: the Android app, rebuilt</h2>
+        <p>Vektra gives Stockfish hints in Chess.com games against bots and reviews any game you've finished. Version 0.4 rebuilt the Android app from scratch as a fully native app.</p>
+        <p>It has a new night theme with gold from the new logo (a white knight with a gold mane). The home screen shows your last game on a real board, ready to analyse in one tap. Chess.com's archive doesn't keep bot games, so Vektra now records the bot game you play from its first move, takebacks included.</p>
+        <p class="post-tags"><i>TYPESCRIPT</i><i>ANDROID</i><i>CHESS</i></p>
+        <a class="post-link" href="https://github.com/Filiposakkq/Vektra/releases/latest" target="_blank" rel="noopener noreferrer">GET VEKTRA <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <span>FILIPOSAKKQ.DEV <i>///</i> DEVLOG</span>
+      <a href="#main">BACK TO TOP <span aria-hidden="true">↑</span></a>
+      <span>© 2026 FILIPOSAKKQ. ORIGINAL SITE CONTENT.</span>
+    </footer>
+  </div>
+</body>
+</html>

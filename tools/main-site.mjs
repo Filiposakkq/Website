@@ -271,6 +271,12 @@ async function scrollThrough(page) {
   const home = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, links: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')) }));
   check('404: loads cleanly, has a heading and links home', problems.length === 0 && home.h1?.startsWith('Nothing') && home.links.includes('/'), JSON.stringify(home) + problems.join(' | '));
   await axe(page, '404');
+  problems.length = 0;
+  await page.goto(`${url}devlog/`, { waitUntil: 'load' });
+  await page.waitForTimeout(1200);
+  const devlog = await page.evaluate(() => ({ posts: document.querySelectorAll('article.post').length, h1: document.querySelectorAll('h1').length, current: document.querySelector('[aria-current="page"]')?.getAttribute('href') }));
+  check('devlog: loads cleanly, one h1, posts, marks its nav link current', problems.length === 0 && devlog.posts > 0 && devlog.h1 === 1 && devlog.current === '/devlog/', JSON.stringify(devlog) + problems.join(' | '));
+  await axe(page, 'devlog');
   await page.goto(url, { waitUntil: 'load' });
   const meta = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]')]
     .map((m) => [m.getAttribute('property') ?? m.getAttribute('name') ?? m.rel, m.content ?? m.href])));

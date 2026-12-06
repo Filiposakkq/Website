@@ -46,3 +46,7 @@ The "On the horizon" card (a *Person of Interest*-inspired idea) is unchanged: t
 - **Case files**: each card's OPEN FILE button (`data-file="…"`) clones `<template id="file-…">` into the single `<dialog id="caseFile">` and opens it (`script.js`). Each template has an `h2#caseFileTitle` (only one is in the document at a time). Escape, the × button and a backdrop click close it; focus returns to the button. The facts come from each project's README (boss and mechanic names are named only here, not on the cards).
 - **Stats** in the projects heading: `06 PROJECTS / 07 LANGUAGES / 01 RELEASE` (HTML, CSS, JavaScript, TypeScript, C#, GDScript, Redscript; Vektra). Static text: update it with the cards.
 - To add a project now: a card with `data-accent` and a visual, an accent token, a `<template id="file-…">`, the counts and stats, and a row in the table above.
+
+## Devlog (`/devlog/`)
+
+`sites/main/public/devlog/index.html`: one page, newest post first, each post an `<article class="post" id="…">` (link to a post with `/devlog/#id`). It loads `/styles.css` with absolute paths. Linked from the main nav (DEVLOG) and under the channel log; listed in `sitemap.xml`. To add a post, copy an `<article>` to the top with a new `id` and date. The first three posts (2026-12-06) are Claude's drafts from the repos' docs (this site's phase 8 and card work, the fsociety00 overhaul summary, Vektra's CHANGELOG 0.4.0), for the owner to approve. English only for now. On phones under 560px the nav hides the "INDEX ONLINE" status so ABOUT / PROJECTS / DEVLOG fit.
