@@ -38,7 +38,7 @@ function find(name, extra) {
 const { chromium } = require(find('playwright', [process.env.PLAYWRIGHT_MODULE_PATH]));
 const axeSource = await readFile(find('axe-core/axe.min.js', [process.env.AXE_CORE_PATH, 'E:/node-tools/node_modules']), 'utf8');
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain', '.xml': 'application/xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.txt': 'text/plain', '.xml': 'application/xml' };
 const server = http.createServer(async (req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
   const file = path.join(siteDir, path.normalize(p));

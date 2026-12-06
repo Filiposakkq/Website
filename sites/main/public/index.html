@@ -151,7 +151,7 @@
           <p class="section-kicker">CURRENT TRANSMISSIONS</p>
           <h2 id="projects-title">Selected work</h2>
         </div>
-        <span class="project-count">06 <i>/</i> PROJECTS</span>
+        <span class="project-count">06 PROJECTS <i>/</i> 07 LANGUAGES <i>/</i> 01 RELEASE</span>
       </div>
       <a class="project-card" href="https://fsociety.filiposakkq.dev/">
         <div class="project-copy">
@@ -178,43 +178,85 @@
         <span class="card-corner card-corner-two" aria-hidden="true"></span>
       </a>
       <ul class="work-grid" aria-label="More projects">
-        <li class="work-card">
+        <li class="work-card" data-accent="vektra">
+          <div class="work-visual work-visual-vektra" aria-hidden="true">
+            <img src="img/vektra-home.webp" alt="" width="300" height="600" loading="lazy" decoding="async">
+            <img src="img/vektra-analysis.webp" alt="" width="300" height="600" loading="lazy" decoding="async">
+            <span class="work-visual-label">ENGINE // STOCKFISH</span>
+          </div>
           <span class="work-index">02 <span aria-hidden="true">/</span> TOOL</span>
           <h3 id="work-vektra">Vektra</h3>
           <p>Stockfish hints for Chess.com bot games and a move-by-move review of any finished game, as a Chrome extension and an Android app.</p>
           <span class="work-meta"><i>TYPESCRIPT</i><i>ANDROID</i><i>CHROME</i></span>
           <span class="work-foot">
             <span class="work-state is-released"><i aria-hidden="true"></i> RELEASED · v0.4</span>
-            <a class="work-link" href="https://github.com/Filiposakkq/Vektra/releases/latest" target="_blank" rel="noopener noreferrer">DOWNLOAD <span aria-hidden="true">↗</span><span class="sr-only"> Vektra (opens in a new tab)</span></a>
+            <span class="work-actions">
+              <button class="work-open" type="button" data-file="vektra" aria-describedby="work-vektra">OPEN FILE</button>
+              <a class="work-link" href="https://github.com/Filiposakkq/Vektra/releases/latest" target="_blank" rel="noopener noreferrer">DOWNLOAD <span aria-hidden="true">↗</span><span class="sr-only"> Vektra (opens in a new tab)</span></a>
+            </span>
           </span>
         </li>
-        <li class="work-card">
+        <li class="work-card" data-accent="cyber">
+          <div class="work-visual work-visual-cyber" aria-hidden="true">
+            <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" focusable="false">
+              <path class="city-far" d="M0 150V96h22V70h18v26h14V58h26v38h12V80h20v16h16V44h22v52h10V74h24v22h18V62h16v34h22V88h14V52h24v44h12V76h20v20h16V66h18v30h20v54z"/>
+              <path class="city-near" d="M0 150v-30h30v-22h26v52h18v-40h34v40h14v-26h22v26h20v-48h28v48h16v-34h26v34h18v-22h30v22h20v-44h26v44h18v-28h24v28h12v-18h20v48z"/>
+            </svg>
+            <span class="neon-sign">NO HUMANITY LEFT</span>
+            <span class="work-visual-label">NIGHT CITY // GIG 01</span>
+          </div>
           <span class="work-index">03 <span aria-hidden="true">/</span> GAME</span>
           <h3 id="work-cyber">CyberRoguelite</h3>
           <p>A top-down action roguelite fan game set in Night City. Pick a gig, chrome up, and try not to go cyberpsycho. Three districts so far, each with its own roof boss.</p>
           <span class="work-meta"><i>GODOT</i><i>WINDOWS</i><i>ANDROID</i></span>
-          <span class="work-foot"><span class="work-state is-building"><i aria-hidden="true"></i> IN DEVELOPMENT</span></span>
+          <span class="work-foot">
+            <span class="work-state is-building"><i aria-hidden="true"></i> IN DEVELOPMENT</span>
+            <span class="work-actions"><button class="work-open" type="button" data-file="cyber" aria-describedby="work-cyber">OPEN FILE</button></span>
+          </span>
         </li>
-        <li class="work-card">
+        <li class="work-card" data-accent="crimson">
+          <div class="work-visual work-visual-crimson" aria-hidden="true">
+            <img class="pixel-art" src="img/crimson-divinity.png" alt="" width="80" height="80" loading="lazy" decoding="async">
+            <span class="work-visual-label">POST-ENDGAME // CALAMITY</span>
+          </div>
           <span class="work-index">04 <span aria-hidden="true">/</span> TERRARIA MOD</span>
           <h3 id="work-crimson">Crimson Divinity</h3>
           <p>A post-endgame addon for the Calamity mod: two new bosses after Supreme Calamitas, the arena where you fight them, and the gear they drop.</p>
           <span class="work-meta"><i>C#</i><i>TMODLOADER</i></span>
-          <span class="work-foot"><span class="work-state is-building"><i aria-hidden="true"></i> IN DEVELOPMENT · v0.10</span></span>
+          <span class="work-foot">
+            <span class="work-state is-building"><i aria-hidden="true"></i> IN DEVELOPMENT · v0.10</span>
+            <span class="work-actions"><button class="work-open" type="button" data-file="crimson" aria-describedby="work-crimson">OPEN FILE</button></span>
+          </span>
         </li>
-        <li class="work-card">
+        <li class="work-card" data-accent="scar">
+          <div class="work-visual work-visual-scar" aria-hidden="true">
+            <img src="img/scar-eye.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+            <span class="work-visual-label">FERAL MK.0 // AWAKE</span>
+          </div>
           <span class="work-index">05 <span aria-hidden="true">/</span> CYBERPUNK 2077 MOD</span>
           <h3 id="work-scar">S.C.A.R. &amp; the FERAL Deck</h3>
           <p>Something grew past the Blackwall, and now it lives in your cyberdeck: a rogue AI that hacks on its own and watches your back. Strong, not safe.</p>
           <span class="work-meta"><i>REDSCRIPT</i><i>CYBERPUNK 2077</i></span>
-          <span class="work-foot"><span class="work-state is-early"><i aria-hidden="true"></i> EARLY DEVELOPMENT</span></span>
+          <span class="work-foot">
+            <span class="work-state is-early"><i aria-hidden="true"></i> EARLY DEVELOPMENT</span>
+            <span class="work-actions"><button class="work-open" type="button" data-file="scar" aria-describedby="work-scar">OPEN FILE</button></span>
+          </span>
         </li>
-        <li class="work-card">
+        <li class="work-card" data-accent="bureau">
+          <div class="work-visual work-visual-bureau" aria-hidden="true">
+            <span class="vhs-rec">● REC</span>
+            <span class="vhs-time">00:00:17:04</span>
+            <span class="vhs-text">LIFE CONTINUES.</span>
+            <span class="work-visual-label">TAPE 001 // DO NOT DUPLICATE</span>
+          </div>
           <span class="work-index">06 <span aria-hidden="true">/</span> SERIES</span>
           <h3 id="work-bureau">The Continuity Bureau</h3>
           <p>An analogue horror series for YouTube: footage from a secret bureau that contains and tests anomalous objects, and from the people who ran into them.</p>
           <span class="work-meta"><i>BLENDER</i><i>YOUTUBE</i></span>
-          <span class="work-foot"><span class="work-state is-early"><i aria-hidden="true"></i> TEASER IN PRODUCTION</span></span>
+          <span class="work-foot">
+            <span class="work-state is-early"><i aria-hidden="true"></i> TEASER IN PRODUCTION</span>
+            <span class="work-actions"><button class="work-open" type="button" data-file="bureau" aria-describedby="work-bureau">OPEN FILE</button></span>
+          </span>
         </li>
       </ul>
     </section>
