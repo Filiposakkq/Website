@@ -105,7 +105,7 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
   }, { threshold: 0.12 });
 
   const revealItems = document.querySelectorAll(
-    ".about-heading, .about-bio, .about-details, .inspiration-card, .next-project, .contact-links, .section-heading, .project-card, .work-grid, .site-note",
+    ".about-heading, .about-bio, .about-details, .inspiration-card, .next-project, .contact-links, .section-heading, .project-card, .work-grid, .updates, .site-note",
   );
   let revealsLeft = revealItems.length;
   document.documentElement.classList.add("js-enhanced");
@@ -115,7 +115,7 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
   }
 } else {
   document.querySelectorAll(
-    ".about-heading, .about-bio, .about-details, .inspiration-card, .next-project, .contact-links, .section-heading, .project-card, .work-grid, .site-note",
+    ".about-heading, .about-bio, .about-details, .inspiration-card, .next-project, .contact-links, .section-heading, .project-card, .work-grid, .updates, .site-note",
   ).forEach((item) => item.classList.add("is-visible"));
 }
 

@@ -158,15 +158,16 @@ async function scrollThrough(page) {
   });
   check('keyboard: every link and button shows a focus outline', focusOutline.length === 0, focusOutline.join(', '));
 
-  const chip = page.locator('.tool-chip').nth(1);
-  await chip.focus(); await page.keyboard.press('Enter');
-  const chipState = await page.evaluate(() => [...document.querySelectorAll('.tool-chip')].map((b) => b.getAttribute('aria-pressed')).join(''));
-  check('item 16: Enter on a tool chip sets aria-pressed (only that one)', chipState === 'falsetruefalsefalsefalse', chipState);
-  await page.locator('.tool-chip').nth(3).focus(); await page.keyboard.press('Space');
-  const chipState2 = await page.evaluate(() => [...document.querySelectorAll('.tool-chip')].map((b) => b.getAttribute('aria-pressed')).join(''));
-  check('item 16: Space on another chip moves aria-pressed', chipState2 === 'falsefalsefalsetruefalse', chipState2);
+  const pressed = () => page.evaluate(() => [...document.querySelectorAll('.tool-chip')].map((b, i) => (b.getAttribute('aria-pressed') === 'true' ? i : -1)).filter((i) => i >= 0).join(','));
+  const lastChip = (await page.locator('.tool-chip').count()) - 1;
+  await page.locator('.tool-chip').nth(1).focus(); await page.keyboard.press('Enter');
+  const chipState = await pressed();
+  check('item 16: Enter on a tool chip sets aria-pressed (only that one)', chipState === '1', `pressed: ${chipState}`);
+  await page.locator('.tool-chip').nth(lastChip - 1).focus(); await page.keyboard.press('Space');
+  const chipState2 = await pressed();
+  check('item 16: Space on another chip moves aria-pressed', chipState2 === String(lastChip - 1), `pressed: ${chipState2}`);
   const note = await page.evaluate(() => { const n = document.getElementById('toolkitNote'); return { live: n?.getAttribute('aria-live'), text: n?.textContent }; });
-  check('item 16: aria-controls target is a polite live region with the tool text', note.live === 'polite' && note.text.startsWith('Python'), JSON.stringify(note));
+  check('item 16: aria-controls target is a polite live region with the tool text', note.live === 'polite' && note.text.length > 0 && note.text !== 'Pick a tool to peek inside my toolkit', JSON.stringify(note));
 
   await page.locator('.language-card').nth(1).focus(); await page.keyboard.press('Enter');
   await page.waitForTimeout(400);

@@ -22,3 +22,13 @@ Left off on purpose (owner to decide): **Being-A-DIK-CZ** (a localization of an 
 To add a project: copy a `<li class="work-card">`, number it, update the counts in the nav (`PROJECTS 06`) and the heading (`06 / PROJECTS`), and add a row above. The last card spans the full row when the count is odd.
 
 All card texts are Claude's drafts from the READMEs, for the owner to approve.
+
+## Toolkit
+
+Three groups of chips (each chip fills the note under them): **Building with** HTML, CSS, JavaScript, TypeScript (Vektra); **Games & mods** C# (tModLoader), GDScript (Godot), Redscript (Cyberpunk 2077); **Exploring** Python, Lua / Luau. The new chips come from the languages of the repositories above. Lua / Luau has no repository; it stays because the owner wrote it.
+
+## Channel log
+
+`<section class="updates">`: a few dated lines, newest first (`<time datetime="YYYY-MM">`). Keep it to about four lines; drop the oldest when adding one. The first four (2026-12-06) come from: the phase 5–9 merges (fsociety00, 2026-12-03), Crimson Divinity `build.txt` 0.10.15 (repo updated 2026-12-03), the CyberRoguelite README (three districts; repo updated 2026-11-16), Vektra release v0.4.0 (2026-11-03).
+
+The "On the horizon" card (a *Person of Interest*-inspired idea) is unchanged: the owner has to say whether it is still planned.
