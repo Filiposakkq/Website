@@ -252,10 +252,12 @@ async function scrollThrough(page) {
     }, i);
     if (i === 0) await axe(page, 'case file open');
     await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('caseFile').open);
+    await page.waitForTimeout(50); // let the dialog's close event run before moving on
     const after = await page.evaluate((index) => ({ open: document.getElementById('caseFile').open, back: document.activeElement === document.querySelectorAll('[data-file]')[index] }), i);
     if (!state.open || state.title !== state.cardTitle || !state.focusInside || state.ids !== 1 || after.open || !after.back) bad.push(JSON.stringify({ i, ...state, ...after }));
   }
-  check('case files: every OPEN FILE opens its own file, Escape closes it, focus returns', count === 5 && bad.length === 0, `${count} buttons ${bad.join(' | ')}`);
+  check('case files: every OPEN FILE opens its own file, Escape closes it, focus returns', count === 4 && bad.length === 0, `${count} buttons ${bad.join(' | ')}`);
   check('case files: no console errors', problems.length === 0, problems.join(' | '));
   await page.close();
 }
@@ -271,11 +273,59 @@ async function scrollThrough(page) {
   const home = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, links: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')) }));
   check('404: loads cleanly, has a heading and links home', problems.length === 0 && home.h1?.startsWith('Nothing') && home.links.includes('/'), JSON.stringify(home) + problems.join(' | '));
   await axe(page, '404');
+  problems.length = 0;
+  await page.goto(`${url}devlog/`, { waitUntil: 'load' });
+  await page.waitForTimeout(1200);
+  const devlog = await page.evaluate(() => ({ posts: document.querySelectorAll('article.post').length, h1: document.querySelectorAll('h1').length, current: document.querySelector('[aria-current="page"]')?.getAttribute('href') }));
+  check('devlog: loads cleanly, one h1, posts, marks its nav link current', problems.length === 0 && devlog.posts > 0 && devlog.h1 === 1 && devlog.current === '/devlog/', JSON.stringify(devlog) + problems.join(' | '));
+  await axe(page, 'devlog');
   await page.goto(url, { waitUntil: 'load' });
   const meta = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]')]
     .map((m) => [m.getAttribute('property') ?? m.getAttribute('name') ?? m.rel, m.content ?? m.href])));
   const image = await page.request.get(`${url}og.png`);
   check('meta: canonical, og:title/description/image (absolute) and the image exists', meta.canonical === 'https://filiposakkq.dev/' && meta['og:title'] && meta['og:description'] && /^https:\/\/filiposakkq\.dev\/og\.png$/.test(meta['og:image']) && meta['twitter:card'] === 'summary_large_image' && image.ok(), JSON.stringify(meta));
+  await page.close();
+}
+
+// --- Czech page (/cs/): same structure as the English one, hreflang both ways, script speaks Czech ------
+{
+  const shape = () => ({
+    lang: document.documentElement.lang,
+    canonical: document.querySelector('link[rel="canonical"]')?.href,
+    alternates: Object.fromEntries([...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [l.hreflang, l.href])),
+    switchTo: document.querySelector('.lang-switch')?.getAttribute('hreflang'),
+    cards: document.querySelectorAll('.work-card').length,
+    files: [...document.querySelectorAll('[data-file]')].map((b) => b.dataset.file).join(','),
+    templates: [...document.querySelectorAll('template[id^="file-"]')].map((t) => t.id).join(','),
+    chips: document.querySelectorAll('.tool-chip').length,
+    updates: document.querySelectorAll('.updates-list li').length,
+    h1: document.querySelectorAll('h1').length,
+  });
+  const en = await (async () => { const { page } = await open(); const s = await page.evaluate(shape); await page.close(); return s; })();
+  const { page, problems } = await open({ permissions: ['clipboard-read', 'clipboard-write'] });
+  await page.goto(`${url}cs/`, { waitUntil: 'load' });
+  await scrollThrough(page);
+  const cs = await page.evaluate(shape);
+  const same = ['cards', 'files', 'templates', 'chips', 'updates', 'h1'].filter((k) => en[k] !== cs[k]);
+  check('cs: same cards, case files, chips and log entries as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
+  const alt = (s) => s.alternates.en === 'https://filiposakkq.dev/' && s.alternates.cs === 'https://filiposakkq.dev/cs/' && s.alternates['x-default'] === 'https://filiposakkq.dev/';
+  check('cs: lang="cs", own canonical, hreflang alternates on both pages, header links to the other language', cs.lang === 'cs' && cs.canonical === 'https://filiposakkq.dev/cs/' && alt(cs) && alt(en) && cs.switchTo === 'en' && en.switchTo === 'cs', JSON.stringify({ en, cs }));
+  await axe(page, 'cs');
+  let bad = [];
+  for (const button of await page.$$('[data-file]')) {
+    await button.click();
+    const title = await page.evaluate(() => (document.querySelector('#caseFile').open ? document.querySelector('#caseFileTitle')?.textContent : null));
+    if (!title) bad.push(await button.getAttribute('data-file'));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#caseFile').open);
+    await page.waitForTimeout(50);
+  }
+  check('cs: every case file opens', bad.length === 0, bad.join(', '));
+  await page.click('.contact-card-copy-button');
+  await page.waitForTimeout(200);
+  const status = await page.evaluate(() => ({ status: document.querySelector('#contactStatus')?.textContent, label: document.querySelector('.copy-text')?.textContent }));
+  check('cs: the script uses Czech strings (copy status and label)', status.status === 'Jméno na Discordu je zkopírované.' && status.label === 'ZKOPÍROVÁNO ', JSON.stringify(status));
+  check('cs: no console errors or failed requests', problems.length === 0, problems.join(' | '));
   await page.close();
 }
 
@@ -290,6 +340,15 @@ if (shots) {
     await page.screenshot({ path: path.join(shots, `main-${width}.png`), fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`layout ${width}px: no horizontal overflow`, overflow <= 0, `${overflow}px`);
+    await page.close();
+  }
+  for (const width of [360, 390, 1280]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    await page.goto(`${url}cs/`, { waitUntil: 'load' });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(shots, `main-cs-${width}.png`), fullPage: true });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(`layout cs ${width}px: no horizontal overflow`, overflow <= 0, `${overflow}px`);
     await page.close();
   }
 }
