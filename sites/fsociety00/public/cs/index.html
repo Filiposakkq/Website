@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interaktivní příběh v terminálu. Najdi klíč dřív, než trasování najde tebe.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="fsociety00">
+  <meta property="og:description" content="Interaktivní příběh v terminálu. Najdi klíč dřív, než trasování najde tebe.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <link rel="alternate" hreflang="en" href="https://fsociety.filiposakkq.dev/">
+  <link rel="alternate" hreflang="cs" href="https://fsociety.filiposakkq.dev/cs/">
+  <link rel="alternate" hreflang="x-default" href="https://fsociety.filiposakkq.dev/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <!-- sdb9 :: layer 1/3 :: ghost -->
+  <meta name="sdb9-part-one" content="ghost">
+  <title>fsociety00</title>
+  <!-- [!] the list was not written to be read. it was written to be forgotten. -->
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <dialog class="launch" id="launch" aria-labelledby="launchTitle">
+    <div class="launch-signal">PŘÍCHOZÍ SPOJENÍ // FSOCIETY00</div>
+    <h1 id="launchTitle">PŘIPRAVENO KE STARTU</h1>
+    <p>Doporučujeme celou obrazovku. Zvuk se spustí po inicializaci.</p>
+    <button id="initialize" type="button">
+      <span class="initialize-label">[ INICIALIZOVAT SYSTÉM ]</span>
+      <span class="initialize-progress" aria-hidden="true"></span>
+    </button>
+    <div class="launch-status" id="launchStatus" aria-live="polite"></div>
+    <a class="launch-lang" href="/" hreflang="en"><span aria-hidden="true">EN</span><span class="sr-only" lang="en">English</span></a>
+  </dialog>
+  <div class="screen" id="screen">
+    <div class="output" id="output" role="log" aria-live="off" aria-label="Výstup terminálu"></div>
+    <div class="sr-only" id="srAnnouncer" aria-live="polite" aria-relevant="additions"></div>
+    <div class="line" id="promptLine" hidden>
+      <span class="prompt">guest@fsociety00:~$</span>
+      <span class="cursor"></span>
+    </div>
+    <button class="skip" id="skipHint" type="button" aria-label="Podrž 3 sekundy a přeskočíš start systému" hidden>
+      <span class="skip-label">PODRŽ: PŘESKOČIT START</span>
+      <span class="skip-progress" aria-hidden="true"></span>
+    </button>
+  </div>
+  <button class="case-trigger" id="caseTrigger" type="button" aria-label="SPIS 00: otevřít nástěnku důkazů" hidden>
+    <span>SPIS</span> <span class="case-count">00</span>
+  </button>
+  <div class="shutdown-sequence" id="shutdownSequence" role="status" aria-live="assertive" hidden>
+    <div class="shutdown-frame">
+      <div class="shutdown-mark">FSOCIETY00 <span>///</span> ŘÍZENÍ KONZOLE</div>
+      <div class="shutdown-kicker" id="shutdownKicker">MÍSTNÍ DISPLEJ // VYPÍNÁNÍ</div>
+      <h2 class="shutdown-title" id="shutdownTitle">UKONČUJI<br>RELACI</h2>
+      <div class="shutdown-readout">
+        <span id="shutdownPhase">MAŽU MÍSTNÍ STAV</span>
+        <span id="shutdownCounter">01 / 04</span>
+      </div>
+      <div class="shutdown-meter"><span id="shutdownMeter"></span></div>
+      <div class="shutdown-events" id="shutdownEvents"></div>
+    </div>
+    <div class="shutdown-crosshair" aria-hidden="true"><i></i><i></i></div>
+  </div>
+  <dialog class="power-panel" id="powerPanel" aria-labelledby="powerTitle">
+    <div class="power-label">FSOCIETY00 // NOUZOVÉ VYPNUTÍ</div>
+    <div class="power-title" id="powerTitle">RELACE<br>UKONČENA</div>
+    <div class="power-status" id="powerStatus">VZDÁLENÁ RELACE UZAVŘENA <span>///</span> MÍSTNÍ DISPLEJ ODPOJEN</div>
+    <dl class="power-stats" id="powerStats" hidden></dl>
+    <div class="power-core" aria-hidden="true"><span></span></div>
+    <div class="power-rule"></div>
+    <div class="power-boot-log" id="powerBootLog" aria-live="polite">ČEKÁM NA MÍSTNÍ VSTUP</div>
+    <button class="reboot" id="restartControl" type="button">[ RESTARTOVAT SYSTÉM ]</button>
+    <div class="power-foot">STISKNI A OBNOV SPOJENÍ</div>
+  </dialog>
+  <script type="module" src="/js/story.js"></script>
+</body>
+</html>

@@ -70,10 +70,11 @@ export const LEVEL01_LS = {
 /**
  * The three page layers `cat page/...` reads, and the line each must contain. `redact` (phase 9.3, the `source <file>`
  * viewer): in each regex the second group is the key value; the viewer draws it as █ until the layer's evidence is
- * found (owner decision 2026-11-30). The regexes describe where the value sits, never the value itself.
+ * found (owner decision 2026-11-30). The regexes describe where the value sits, never the value itself. `page: true`
+ * (phase 10): read the page the player is on (`/cs/index.html` on the Czech page, same layer-1 lines), not `path`.
  */
 export const LEVEL01_SOURCE_FILES = {
-  'page/index.html': { path: '../index.html', clue: /sdb9-part-one|sdb9 :: layer 1\/3/, evidence: 'page-markup',
+  'page/index.html': { path: '../index.html', page: true, clue: /sdb9-part-one|sdb9 :: layer 1\/3/, evidence: 'page-markup',
     redact: [/(sdb9-part-one" content=")([^"]+)/g, /(sdb9 :: layer 1\/3 :: )(\S+)/g], margin: 'margin-markup' },
   'page/styles.css': { path: '../styles.css', clue: /--sdb9-part-two/, evidence: 'page-style',
     redact: [/(--sdb9-part-two:\s*")([^"]+)/g, /(sdb9 :: layer 2\/3 :: )([^\s*]+)/g], margin: 'margin-style' },

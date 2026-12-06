@@ -56,7 +56,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 function startServer() {
   const server = http.createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    const rel = path.normalize(pathname === '/' ? '/index.html' : pathname).replace(/^([/\\])+/, '');
+    const rel = path.normalize(pathname.endsWith('/') ? `${pathname}index.html` : pathname).replace(/^([/\\])+/, '');
     const file = path.join(siteDir, rel);
     if (!file.startsWith(siteDir)) { res.writeHead(403).end(); return; }
     try {
@@ -116,7 +116,7 @@ async function shellTour(page, commands) {
   for (const command of commands) {
     await sendCommand(page, command);
     // `board` opens the case file overlay, which would block later clicks: close it again.
-    if (command === 'board') { await page.waitForSelector('.case-overlay', { timeout: 5000 }); await page.keyboard.press('Escape'); await page.waitForSelector('.case-overlay', { state: 'detached', timeout: 5000 }); }
+    if (command === 'board') { await page.waitForSelector('.case-dialog[open]', { timeout: 5000 }); await page.keyboard.press('Escape'); await page.waitForSelector('.case-dialog[open]', { state: 'detached', timeout: 5000 }); }
   }
 }
 

@@ -90,7 +90,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). St
 | Step | Status | Commit | Notes |
 |---|---|---|---|
 | 10.0 Plan | done | (this push) | phase file, tracker row, three decision rows, `CLAUDE.md` exception |
-| 10.1 Plumbing | todo | | |
+| 10.1 Plumbing | wip | (this push) | i18n.js, cs.js + empty parts, DSL translates, boot log via `log()`, clip URL and `page/index.html` fixed, `cs/index.html` (Czech launch text), EN/CZ links + hreflang, tool servers serve `/cs/`; validate-story passes. NOT green yet: `transcript.mjs` timed out on `page.goto` after the change (unexplained); full smoke not run |
 | 10.2 UI chrome and launch screen | todo | | |
 | 10.3 Boot and intro story | todo | | |
 | 10.4 Level 01 and help | todo | | |
@@ -102,6 +102,10 @@ Commit and push after **every row** (see "Checkpoints" in the master README). St
 
 ## Implementation notes
 
-### Resume point (2026-12-06, after 10.0)
+### Resume point (2026-12-06, 10.1 wip)
+
+- 10.1 plumbing is written and pushed as wip (see the Checkpoint log row). The Czech page boots in Chromium and only warns `[i18n] missing cs` (expected: the tables are empty). **First thing next:** find why `node tools/transcript.mjs --out=<dir>` now times out on `page.goto` for the English page (validate-story passes; suspects: the server line changed in `transcript.mjs`, or the voice clip URL in `audio.js`), then diff against an English recording of `main` (the tool's board wait was fixed to `.case-dialog[open]` in this push), run the full smoke, mark 10.1 done. Then 10.2–10.7 fill `js/i18n/cs/*.js`. Machine-output lines such as `erased.list   ghost.sh` and the ghost session table should use `log()` (untranslated).
+
+### Resume point (2026-12-06, after 10.0) (historical)
 
 - Branch `overhaul/phase-10-czech` pushed, worktree `E:\Website\.claude\worktrees\phase-10-czech-03bf79`. Only docs changed so far. Next: **10.1** (record an English transcript with `node tools/transcript.mjs --out=<scratch>/en-before` first, then build the plumbing and diff).

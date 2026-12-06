@@ -34,7 +34,7 @@ const axeSource = await readFile(find('axe-core/axe.min.js', [process.env.AXE_CO
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const server = http.createServer(async (req, res) => {
-  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p === '/') p = '/index.html';
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
   const file = path.join(siteDir, path.normalize(p));
   if (!file.startsWith(siteDir)) { res.writeHead(403).end(); return; }
   try { res.writeHead(200, { 'content-type': MIME[path.extname(file)] ?? 'text/plain' }).end(await readFile(file)); } catch { res.writeHead(404).end(); }

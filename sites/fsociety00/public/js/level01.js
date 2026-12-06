@@ -57,7 +57,9 @@ export function createLevel01(ctx) {
     integrityFailed = true;
   }
   const sourceFiles = Object.fromEntries(Object.entries(LEVEL01_SOURCE_FILES)
-    .map(([name, file]) => [name, { ...file, url: new URL(file.path, import.meta.url) }]));
+    // `page: true` (the markup) reads the page the player is on, so /cs/ shows /cs/index.html (phase 10); the
+    // stylesheet and the script are shared files and resolve from this module.
+    .map(([name, file]) => [name, { ...file, url: file.page ? new URL('index.html', location.href) : new URL(file.path, import.meta.url) }]));
   let echoElement = null;
   let echoFadeTimer = 0;
   let echoRemoveTimer = 0;

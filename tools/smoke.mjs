@@ -44,7 +44,7 @@ const MIME = {
 function startServer() {
   const server = http.createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    const rel = path.normalize(pathname === '/' ? '/index.html' : pathname).replace(/^([/\\])+/, '');
+    const rel = path.normalize(pathname.endsWith('/') ? `${pathname}index.html` : pathname).replace(/^([/\\])+/, '');
     const file = path.join(siteDir, rel);
     if (!file.startsWith(siteDir)) { res.writeHead(403).end(); return; }
     try {
