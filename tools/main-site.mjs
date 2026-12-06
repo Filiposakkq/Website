@@ -252,6 +252,8 @@ async function scrollThrough(page) {
     }, i);
     if (i === 0) await axe(page, 'case file open');
     await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('caseFile').open);
+    await page.waitForTimeout(50); // let the dialog's close event run before moving on
     const after = await page.evaluate((index) => ({ open: document.getElementById('caseFile').open, back: document.activeElement === document.querySelectorAll('[data-file]')[index] }), i);
     if (!state.open || state.title !== state.cardTitle || !state.focusInside || state.ids !== 1 || after.open || !after.back) bad.push(JSON.stringify({ i, ...state, ...after }));
   }

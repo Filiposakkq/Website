@@ -246,6 +246,8 @@ caseFile?.addEventListener("click", (event) => {
   if (event.target === caseFile) caseFile.close();
 });
 caseFile?.addEventListener("close", () => {
-  caseFileOpener?.focus();
+  // Browsers usually restore focus themselves; only step in when focus was lost (never steal it).
+  const active = document.activeElement;
+  if (!active || active === document.body || caseFile.contains(active)) caseFileOpener?.focus();
   caseFileOpener = null;
 });
