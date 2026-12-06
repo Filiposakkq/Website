@@ -1,0 +1,90 @@
+# Runs the repository's own checks on every pull request (tools/README.md explains each one).
+# Read-only: it never deploys. Cloudflare Workers Builds deploys main on its own.
+name: Checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Dev-only tools, installed outside the repository (nothing here is deployed). Same versions as locally.
+  PLAYWRIGHT_VERSION: 1.63.0
+  AXE_CORE_VERSION: 4.14.1
+
+jobs:
+  static:
+    name: Syntax, story data, CSS rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: node --check on every script
+        run: find sites tools \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+      - name: Story data and engine (validate-story)
+        run: node tools/validate-story.mjs > validate-story.txt || { cat validate-story.txt; exit 1; }; tail -n 1 validate-story.txt
+      - name: Font sizes (11px minimum)
+        run: bash tools/check-fonts.sh && bash tools/check-fonts.sh --main
+      - name: fsociety00 animates only transform and opacity
+        run: node tools/check-animations.mjs
+
+  main-site:
+    name: Main site (Playwright, axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and axe-core (dev only)
+        run: |
+          dir="$RUNNER_TEMP/devtools"
+          mkdir -p "$dir" && cd "$dir" && npm init -y > /dev/null
+          npm install --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION" "axe-core@$AXE_CORE_VERSION"
+          npx playwright install --with-deps chromium
+          echo "PLAYWRIGHT_MODULE_PATH=$dir/node_modules" >> "$GITHUB_ENV"
+          echo "AXE_CORE_PATH=$dir/node_modules" >> "$GITHUB_ENV"
+      - name: main-site.mjs (both languages, 360 to 1280 px)
+        run: mkdir -p shots && node tools/main-site.mjs --shots=shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: main-site-screenshots
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  game:
+    name: fsociety00 (smoke test, axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and axe-core (dev only)
+        run: |
+          dir="$RUNNER_TEMP/devtools"
+          mkdir -p "$dir" && cd "$dir" && npm init -y > /dev/null
+          npm install --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION" "axe-core@$AXE_CORE_VERSION"
+          npx playwright install --with-deps chromium
+          echo "PLAYWRIGHT_MODULE_PATH=$dir/node_modules" >> "$GITHUB_ENV"
+          echo "AXE_CORE_PATH=$dir/node_modules" >> "$GITHUB_ENV"
+      - name: Accessibility of every screen (a11y.mjs)
+        run: node tools/a11y.mjs
+      # The story runs in real time, so this takes several minutes. Under load one or two scenarios can time
+      # out (tools/README.md, "Known flakiness"): rerun the job, or the scenario alone with --only, before
+      # concluding anything.
+      - name: Smoke test (56 scenarios)
+        run: node tools/smoke.mjs --jobs=4
