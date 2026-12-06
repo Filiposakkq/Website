@@ -142,7 +142,7 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 - **Performance:** the reveal `IntersectionObserver` now also `disconnect()`s when every item has revealed (it already `unobserve`d each one). No `will-change` anywhere. No images; the two inline SVG icons are sized by CSS (21 px in a 38 px box). Cumulative layout shift < 0.1 in the check (Chromium). Lighthouse was not run: `npx lighthouse` would download a package (not asked for); the Playwright checks above cover the plan's specific performance points.
 - `tools/main-site.mjs` scrolled with the page's smooth scrolling, so its reveal check was flaky; it now scrolls with `behavior: 'instant'`. New checks: card hover lift, CLS.
 
-### Resume point (2026-12-06, all rows done)
+### Resume point (2026-12-06, all rows done) (historical)
 
 - Every row is done; `node tools/main-site.mjs` 32/32. Pull request opened from `overhaul/phase-8-main-site` (not merged). Left for the owner: the preview check on phone and desktop, and the open question below (fonts under 11px).
 
@@ -169,3 +169,8 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 
 - Being-A-DIK-CZ and Lexo / Aside stay off the site. No CyberRoguelite screenshots exist; its CSS art stays.
 - The Continuity Bureau is discontinued: its card and case file are removed from both language pages (with its CSS: accent token, VHS art, `vhs-jitter`, `.redacted`); counts are now 05 projects. The case-file check expects 4 files. The *Person of Interest* "On the horizon" card is removed too (owner: not planned), with its CSS and its entry in the reveal list.
+
+### Resume point (2026-12-06, phase merged)
+
+- #23 (phase 8), #24 (projects grid, toolkit, channel log, link previews, 404) and #25 (devlog, Level 02 teaser, `/cs/`, Bureau and "On the horizon" removed) are merged to `main` (merge commit `77e288b`), at the owner's request. `node tools/main-site.mjs` 49/49 on the merged code.
+- Left for the owner: proofread the Czech text and the devlog posts; check production (`/`, `/cs/`, `/devlog/`, a missing path → 404 page, a shared link's preview). Production deploy status: see the docs PR that records this merge.
