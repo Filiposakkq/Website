@@ -108,6 +108,16 @@ Let the trace run out once (spend hints: each costs 30 s). Then reboot and let i
 - [ ] **Other endings:** three wrong `unlock` keys → the shutdown overlay, then the same panel with LOCKED OUT; on the watcher route `abort` → SESSION COMPROMISED. Wording OK?
 - [ ] **Reduced motion (phone setting):** the sequence text appears at once, no corruption effect, then the panel. OK?
 
+## Phase 10 only: the Czech game (`fsociety.filiposakkq.dev/cs/`)
+
+All Czech text is Claude's draft. The tables are `sites/fsociety00/public/js/i18n/cs/*.js` (English on the left, Czech on the right) and the page `sites/fsociety00/public/cs/index.html`.
+
+- [ ] **Language links:** the launch screen shows EN / CZ; CZ opens `/cs/`, EN goes back. On the main site's Czech page the fsociety00 card opens the Czech game.
+- [ ] **Proofread while playing:** the boot story, the trust choice, both notes, help, hints, the case file and board, scan / intercept / decrypt messages, the ending, the game-over panels. Note any line that sounds machine-translated, any wrong gender or case, any English left that should be Czech. (On purpose English: commands, the boot log, packet rows and dumped files, `I can see you.`, `hello, friend.`, `bonsoir.`, voice handles like `<unknown>`.)
+- [ ] **Phone (360 px wide if you can):** play both routes to the end (`1` unknown and `2` watcher). Do the longer Czech lines wrap cleanly? Do the board tabs, the state column of the evidence list and the HOLD TO SKIP control fit?
+- [ ] **Endings:** let the trace run out once (TRACED, `NAŠLI TĚ`), and lock yourself out once with three wrong keys. Panel text OK?
+- [ ] **Key:** the three key layers and `unlock` work the same as in English (the `<meta>`, the CSS variable and the console line are the same as on the English page).
+
 ## Main site (filiposakkq.dev, phone and desktop)
 
 The main site is live (phase 8, 2026-12-06). Its checks (`tools/main-site.mjs`) cover accessibility, keyboard and layout; these need your eyes:
