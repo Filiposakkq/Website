@@ -84,6 +84,7 @@ for (const button of languageButtons) {
     languagePhrase.classList.add("is-changing");
     window.setTimeout(() => {
       languagePhrase.textContent = button.dataset.phrase ?? "";
+      languagePhrase.lang = button.dataset.lang ?? "en";
       languagePhrase.classList.remove("is-changing");
     }, reducedMotion.matches ? 0 : 160);
   });

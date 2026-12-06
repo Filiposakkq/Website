@@ -112,7 +112,7 @@ a { color: inherit; }
   letter-spacing: -0.09em;
   text-decoration: none;
 }
-.wordmark span, .period, .project-period { color: var(--accent); }
+.period, .project-period { color: var(--accent); }
 .site-nav {
   display: flex;
   align-items: center;

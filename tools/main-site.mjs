@@ -177,15 +177,16 @@ async function scrollThrough(page) {
 
   // Landmarks and headings.
   const structure = await page.evaluate(() => ({
-    headers: document.querySelectorAll('body > header, body > * > header:not(section header):not(article header), [role="banner"]').length,
+    // A header/footer is a banner/contentinfo landmark only outside main, section, article, aside and nav.
+    banners: [...document.querySelectorAll('header')].filter((h) => !h.parentElement.closest('main, section, article, aside, nav')).length,
     navs: [...document.querySelectorAll('nav')].map((n) => n.getAttribute('aria-label')),
     mains: document.querySelectorAll('main').length,
-    footers: document.querySelectorAll('footer').length,
+    footers: [...document.querySelectorAll('footer')].filter((f) => !f.parentElement.closest('main, section, article, aside, nav')).length,
     levels: [...document.querySelectorAll('h1, h2, h3, h4')].filter((h) => !h.closest('dialog')).map((h) => Number(h.tagName[1])),
     labelledDivs: [...document.querySelectorAll('div[aria-label], span[aria-label]')].filter((el) => !el.getAttribute('role')).map((el) => el.className),
   }));
   const skips = structure.levels.some((l, i) => i > 0 && l > structure.levels[i - 1] + 1);
-  check('structure: one main, one footer, labelled nav, headings without skipped levels', structure.mains === 1 && structure.footers === 1 && structure.navs.every(Boolean) && structure.levels[0] === 1 && !skips, JSON.stringify(structure));
+  check('structure: one banner, one main, one contentinfo, labelled nav, headings without skipped levels', structure.banners === 1 && structure.mains === 1 && structure.footers === 1 && structure.navs.every(Boolean) && structure.levels[0] === 1 && !skips, JSON.stringify(structure));
   check('structure: no aria-label on div/span without a role', structure.labelledDivs.length === 0, structure.labelledDivs.join(', '));
 
   // Easter egg dialog by keyboard.
