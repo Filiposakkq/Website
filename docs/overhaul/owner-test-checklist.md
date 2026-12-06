@@ -112,7 +112,7 @@ Let the trace run out once (spend hints: each costs 30 s). Then reboot and let i
 
 The main site is live (phase 8, 2026-12-06). Its checks (`tools/main-site.mjs`) cover accessibility, keyboard and layout; these need your eyes:
 
-- [ ] **Read the copy:** the project cards and every OPEN FILE case file, the channel log and the whole Czech page (`/cs/`). Everything is Claude's draft.
+- [ ] **Read the copy:** the project cards and every OPEN FILE case file and the whole Czech page (`/cs/`). Everything is Claude's draft.
 - [ ] **Language link:** CZ in the header opens `/cs/`, EN goes back; the header fits on your phone.
 - [ ] **Case files:** each opens, scrolls on a phone, closes with ×, Escape or a tap outside.
 - [ ] **Hover / tap:** the card pictures light up; nothing jumps with reduce motion on.

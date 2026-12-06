@@ -37,9 +37,9 @@ Since 2026-12-06 (owner: "rework the tables"), the About section has no boxes. U
 - Removed: the toolkit chips and their note (review item 16 was about their `aria-pressed`; they no longer exist), the EN/CZ phrase switcher (the site has a real Czech page now) and the 80% card.
 - To add a project: add an `origin` row on both pages (and an accent and `--d` delay in `styles.css` if it is a new accent).
 
-## Channel log
+## Channel log (removed 2026-12-06)
 
-`<section class="updates">`: a few dated lines, newest first (`<time datetime="YYYY-MM">`). Keep it to about four lines; drop the oldest when adding one. The first four (2026-12-06) come from: the phase 5–9 merges (fsociety00, 2026-12-03), Crimson Divinity `build.txt` 0.10.15 (repo updated 2026-12-03), the CyberRoguelite README (three districts; repo updated 2026-11-16), Vektra release v0.4.0 (2026-11-03).
+The "Recent updates" channel log (`<section class="updates">`, four dated lines) was removed with its CSS and its line in the `/cs/` parity check: the owner counted it as part of the devlog ("i still see the devlog the recent updates"). The last version is in git history (`git show a011f81:sites/main/public/index.html`).
 
 The "On the horizon" card (a *Person of Interest*-inspired idea) was removed on 2026-12-06 (owner: no longer planned), with its CSS (`.next-project*`).
 
@@ -59,7 +59,7 @@ The "On the horizon" card (a *Person of Interest*-inspired idea) was removed on 
 
 ## Devlog (removed 2026-12-06)
 
-The owner removed the devlog ("prolly remove the devlog stuff"): the `/devlog/` page with its three draft posts, the DEVLOG nav link, the "READ THE DEVLOG" link under the channel log, its sitemap entry, its CSS and its check in `tools/main-site.mjs`. `/devlog/` now gets the 404 page. The channel log ("Recent updates") on the home page stays. The last version of the page is in git history before this change (`git show 01655cf:sites/main/public/devlog/index.html`).
+The owner removed the devlog ("prolly remove the devlog stuff"): the `/devlog/` page with its three draft posts, the DEVLOG nav link, the "READ THE DEVLOG" link under the channel log (since removed too, see above), its sitemap entry, its CSS and its check in `tools/main-site.mjs`. `/devlog/` now gets the 404 page. The last version of the page is in git history before this change (`git show 01655cf:sites/main/public/devlog/index.html`).
 
 ## Level 02 teaser
 

@@ -190,7 +190,7 @@ finish drawing, the motto's Czech half has `lang="cs"`, the language chart adds 
 egg dialog takes focus and Escape returns it); external links (`rel`, icon, "(opens in a new tab)"); landmarks,
 heading order, no `aria-label` on role-less div/span; the project card's `pointermove` reads no layout; every
 reveal item reveals once and none sits in a CSS-animated ancestor; with reduced motion no running animation,
-no smooth scroll and no hover movement; the 404 page; the canonical and link-preview meta; the Czech page `/cs/` (same cards, case files, origins rows and log lines as the English page, `hreflang` both ways, axe, every case file opens, the script's Czech strings). Same Playwright and axe-core lookup as `a11y.mjs`. Exit code 1 on a failure.
+no smooth scroll and no hover movement; the 404 page; the canonical and link-preview meta; the Czech page `/cs/` (same cards, case files, origins rows and language chart as the English page, `hreflang` both ways, axe, every case file opens, the script's Czech strings). Same Playwright and axe-core lookup as `a11y.mjs`. Exit code 1 on a failure.
 
 ## `make-og.mjs` — main site link-preview image
 

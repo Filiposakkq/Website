@@ -287,7 +287,6 @@ async function scrollThrough(page) {
     templates: [...document.querySelectorAll('template[id^="file-"]')].map((t) => t.id).join(','),
     origins: [...document.querySelectorAll('.origin-to')].map((a) => a.getAttribute('href')).join(','),
     languages: [...document.querySelectorAll('.lang-chart li')].map((li) => li.querySelector('.lang-name').textContent + li.querySelector('.lang-share').textContent + li.querySelectorAll('.where-item').length).join(','),
-    updates: document.querySelectorAll('.updates-list li').length,
     h1: document.querySelectorAll('h1').length,
   });
   const en = await (async () => { const { page } = await open(); const s = await page.evaluate(shape); await page.close(); return s; })();
@@ -295,8 +294,8 @@ async function scrollThrough(page) {
   await page.goto(`${url}cs/`, { waitUntil: 'load' });
   await scrollThrough(page);
   const cs = await page.evaluate(shape);
-  const same = ['cards', 'files', 'templates', 'origins', 'languages', 'updates', 'h1'].filter((k) => en[k] !== cs[k]);
-  check('cs: same cards, case files, origins map, language chart and log entries as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
+  const same = ['cards', 'files', 'templates', 'origins', 'languages', 'h1'].filter((k) => en[k] !== cs[k]);
+  check('cs: same cards, case files, origins map and language chart as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
   const alt = (s) => s.alternates.en === 'https://filiposakkq.dev/' && s.alternates.cs === 'https://filiposakkq.dev/cs/' && s.alternates['x-default'] === 'https://filiposakkq.dev/';
   check('cs: lang="cs", own canonical, hreflang alternates on both pages, header links to the other language', cs.lang === 'cs' && cs.canonical === 'https://filiposakkq.dev/cs/' && alt(cs) && alt(en) && cs.switchTo === 'en' && en.switchTo === 'cs', JSON.stringify({ en, cs }));
   await axe(page, 'cs');
