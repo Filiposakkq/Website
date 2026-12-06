@@ -168,4 +168,4 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 ### Owner answers (2026-12-06)
 
 - Being-A-DIK-CZ and Lexo / Aside stay off the site. No CyberRoguelite screenshots exist; its CSS art stays.
-- The Continuity Bureau is discontinued: its card and case file are removed from both language pages (with its CSS: accent token, VHS art, `vhs-jitter`, `.redacted`); counts are now 05 projects. The case-file check expects 4 files. Still open: whether the *Person of Interest* "On the horizon" idea is still planned.
+- The Continuity Bureau is discontinued: its card and case file are removed from both language pages (with its CSS: accent token, VHS art, `vhs-jitter`, `.redacted`); counts are now 05 projects. The case-file check expects 4 files. The *Person of Interest* "On the horizon" card is removed too (owner: not planned), with its CSS and its entry in the reveal list.

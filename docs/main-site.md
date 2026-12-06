@@ -30,7 +30,7 @@ Three groups of chips (each chip fills the note under them): **Building with** H
 
 `<section class="updates">`: a few dated lines, newest first (`<time datetime="YYYY-MM">`). Keep it to about four lines; drop the oldest when adding one. The first four (2026-12-06) come from: the phase 5–9 merges (fsociety00, 2026-12-03), Crimson Divinity `build.txt` 0.10.15 (repo updated 2026-12-03), the CyberRoguelite README (three districts; repo updated 2026-11-16), Vektra release v0.4.0 (2026-11-03).
 
-The "On the horizon" card (a *Person of Interest*-inspired idea) is unchanged: the owner has to say whether it is still planned.
+The "On the horizon" card (a *Person of Interest*-inspired idea) was removed on 2026-12-06 (owner: no longer planned), with its CSS (`.next-project*`).
 
 ## Meta, link previews, 404
 
