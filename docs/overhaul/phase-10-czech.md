@@ -1,0 +1,107 @@
+# Phase 10 — Czech version of the game at `/cs/`
+
+Read [`README.md`](README.md) first. Added 2026-12-06 at the owner's request (not part of the original plan; the owner's decisions are in the decisions log of the master README).
+
+- **Branch:** `overhaul/phase-10-czech` (from `main` at `01655cf`), worktree `E:\Website\.claude\worktrees\phase-10-czech-03bf79`
+- **Depends on:** phases 1–9 and 4b merged (all are).
+- **Touches:** a new `sites/fsociety00/public/cs/index.html`, a new `js/i18n.js` and `js/i18n/cs.js`, every module that puts English text on the screen (`story-data/*`, `casefile.js`, `board-ui.js`, `board-commands.js`, `hacking-commands.js`, `level01.js`, `commands.js`, `system-commands.js`, `output.js`, `power-ui.js`, `endings.js`, `quickbar.js`, `source-viewer.js`, `skip-control.js`, `trace.js`, `topology.js`, `tty.js`, `story-choices.js`, `reveal.js`, `audio.js` only for the clip URL), the launch dialog of `index.html` (the EN/CZ link and hreflang), a few `styles.css` rules for the language link, `tools/smoke.mjs`, `tools/a11y.mjs`, `tools/validate-story.mjs`, `sites/main/public/cs/index.html` (the fsociety00 card link), docs.
+- **Not touched:** the developer console (`js/dev/*`, `developer-menu.js`) stays English (allowed by the task); the audio cues; the story's structure and timing.
+
+## Owner decisions (2026-12-06)
+
+1. The game gets its **own Czech page at `/cs/`** (`sites/fsociety00/public/cs/index.html`) with a small **EN/CZ link on the launch screen of both pages** and **hreflang** alternates. Reasons: the game deliberately saves nothing, so a switch would be forgotten on reload; a `/cs/` address can be shared; it matches the main site (`filiposakkq.dev/cs/`).
+2. **Terminal commands stay English** (`ls`, `cat`, `unlock`, `hint`, `scan`, `board`, …); **everything else the player reads becomes Czech**: story, help texts, case file, evidence, board UI, endings, messages, aria labels.
+3. Work it as a **phased plan** in its own session (this file).
+
+## Current state (verified 2026-12-06 at `01655cf`)
+
+- The game is one page (`sites/fsociety00/public/index.html`, `lang="en"`) and ES modules under `js/`. English text lives in about 25 files: story nodes in `js/story-data/*` (built with the constructors in `story-data/dsl.js`: `line`, `type`, `say`, `bar`, `parts`, …), data tables (`story-data/level01.js`, `hacking.js`, `system.js`, `evidence.js`, `endings.js`), and UI strings inline in code (`board-ui.js`, `casefile.js`, `power-ui.js`, `endings.js`, `commands.js`, `trace.js`, `quickbar.js`, `source-viewer.js`, `skip-control.js`, …).
+- Assets are mostly resolved against the module URL (`level01.js`: `new URL(file.path, import.meta.url)` for the page files and `elliot-echo.svg`). **Exception:** the voice clip URL `./audio/hello-friend-mr-robot.mp3` (`audio/patches.js`) is resolved against the page by `new Audio(url)`, so from `/cs/` it would 404.
+- The page files that `cat page/index.html` and `source index.html` read are fixed to `../index.html` from the module (always the English page).
+- The main site already has a Czech page (`sites/main/public/cs/index.html`): `lang="cs"`, hreflang `en`/`cs`/`x-default`, a small `.lang-switch` link in the header, and `script.js` picks strings with `strings[document.documentElement.lang] ?? strings.en`. Its fsociety00 card points to `https://fsociety.filiposakkq.dev/` with `hreflang="en"`.
+- The game has **no sitemap and no robots.txt** (nothing to update there).
+- The smoke test's static server maps `/` to `/index.html` but not `/cs/` to `/cs/index.html`.
+
+## Design
+
+### How the text is picked (decision, Claude, 2026-12-06)
+
+**One code base, one string table keyed by the English text** (gettext style), not keyed ids and not a second copy of the story:
+
+- `js/i18n.js` exports `LANG` (`'cs'` when `<html lang="cs">`, else `'en'`; read once at load), `t(english, vars?)` and `plural(n, forms)`. On the English page `t()` returns the English text (with `{name}` placeholders filled); on the Czech page it looks the text up in `js/i18n/cs.js`. The Czech table is loaded **only on the Czech page** (a dynamic `import()` with top-level `await`), so the English page downloads nothing new.
+- A missing entry on the Czech page shows the English text and logs `[i18n] missing cs: …` once (a console warning that the smoke test treats as a failure on `/cs/`).
+- The story constructors in `story-data/dsl.js` (`line`, `type`, `say`, `bar`, `parts`, `choice` labels) translate their **literal** text themselves, so the story files keep their English text inline and unchanged; text built at run time by a function calls `t()` with a template itself. System log constructors (`klog`, `svc`, `probe`, `memtest`, `cmd`) and a new `log()` (an untranslated `line`) never translate.
+- Data tables and UI code call `t()` explicitly.
+- Why: the English story stays readable where it is and its timing, cues and structure exist once; the owner proofreads the Czech as English → Czech pairs in one file; a changed English line makes its Czech entry missing, which `validate-story` reports (the check that every string has both languages).
+
+### What stays English (terms of art, decision, Claude, 2026-12-06; owner to confirm)
+
+- Commands and their arguments, `help` usage lines' command part, file names and paths, process names (`ghost.sh`), the prompt `guest@fsociety00:~$` and `board>`, hostnames, IPs, evidence codes (`e11`), record ids, the key.
+- The **voice handles** `<unknown>`, `<watcher>`, `<Mr. Robot>`, `<???>`: they are user names on the terminal and the commands use them (`trust`, `isolate watcher`, `watcher/session.log`); the identity reveal renames `unknown` on screen. Prose that talks *about* a voice is Czech ("nevěř mu").
+- The **boot log** (BIOS, GRUB, kernel log, systemd service lines, the login): real machines print it in English whatever the locale. The boot's story lines (the unlisted partition, the three warnings, "unauthorized access detected", the failed trace) are Czech.
+- **Page source**: `styles.css`, `js/source.js` (including the layer-3 console message) and the code comments are shared by both pages and stay English; the Czech page's own markup keeps the layer-1 `<meta>` and comment **byte-identical** to the English page. The `[!]` margin note of `cs/index.html` stays English too, like the other two notes (all three are quoted in Czech by their evidence records on the board).
+- `"hello, friend."` and `"bonsoir."`: the voice clip is English (and stays as it is), so its line on screen stays the words you hear.
+- Words a Czech player expects in English in a hacker/terminal setting: `GAME OVER`, `LEVEL 01`, `TRACE` in the HUD label, `OK`/`FAILED`, `ACCESS GRANTED`, `ROOT`, `PID`, `IDS`, `relay`, `log`. Each is listed in `cs.js` as identical, so the completeness check still sees it.
+
+### How the Czech reads (decision, Claude, 2026-12-06)
+
+- The voices **tykají** (informal "ty"), lowercase and short as in English (story bible section 5).
+- The **player's gender is unknown**: no past participles or adjectives about the player ("you were traced" → "našli tě", "you're on your own" → "teď jsi na to sám/sama" is avoided: "teď už ti nikdo nepomůže"). `validate-story` cannot check this; it is on the owner's proofreading list.
+- `<unknown>` / Mr. Robot and `<watcher>` are male (the English already says "he"); `<???>` never refers to itself by gender and says "we" for the agency.
+- Everything is **Claude's draft** for the owner to proofread (header of `cs.js`, the PR, the owner checklist).
+
+### `source index.html` on `/cs/` (decision, Claude, 2026-12-06)
+
+`cat page/index.html` and `source index.html` read **the page the player is on** (`/cs/index.html` on the Czech page), so the source matches what view-source shows. Its layer-1 `<meta>` and comment are the same bytes as on the English page, so the clue regex, the redaction regexes (`LEVEL01_SOURCE_FILES[...].redact`) and the margin note work unchanged. `styles.css` and `js/source.js` are the same files for both pages.
+
+### The Czech page
+
+- `cs/index.html`: `lang="cs"`, Czech title/description/OG text, hreflang `en` / `cs` / `x-default` (also added to the English page), the same body as the English page with Czech text, and every asset by an absolute path (`/styles.css`, `/favicon.svg`, `/js/story.js`).
+- The language link sits in the launch dialog only (the game saves nothing, a switch mid-run would restart it): `EN` on the Czech page, `CZ` on the English one, with `hreflang` and a screen-reader name in the other language (the main site's pattern). It is at least 44 px on touch and 11 px text.
+- The voice clip URL becomes absolute from the module (works from any path).
+
+## Sub-steps (checkpoint rows)
+
+1. **10.0 Plan** — this file, tracker and decision rows in the master README, the `CLAUDE.md` exception.
+2. **10.1 Plumbing** — `i18n.js`, an empty `cs.js`, the DSL translation, the asset and page-source URLs, `cs/index.html` (English text for now), the EN/CZ links and hreflang, the smoke server serves `/cs/`. English must be unchanged: `tools/transcript.mjs` before/after shows no difference; full smoke green.
+3. **10.2 UI chrome and launch screen** — `cs/index.html` in Czech, the power panel, shutdown overlay, skip control, case trigger, terminal labels and announcements, quick bar, source viewer, trust choice cards.
+4. **10.3 Boot and intro story** — the boot's story lines, the transmission, inbox, `<???>`'s briefing, the LEVEL 01 brief, the cut-off, the watcher, the trust choice and both routes.
+5. **10.4 Level 01 and help** — `story-data/level01.js`, `level01.js` messages, `help` summaries (`commands.js` and every registration), `system-commands.js` / `story-data/system.js`, hints, `trace`.
+6. **10.5 Case file, evidence, board** — `story-data/evidence.js`, `casefile.js`, `board-ui.js`, `board-commands.js`, `topology.js`.
+7. **10.6 Hacking commands** — `story-data/hacking.js`, `hacking-commands.js`.
+8. **10.7 Ghost, ending, endings, TRACED** — `story-data/ghost.js`, `ending.js`, `endings.js`, `traced.js`, `endings.js`, `reveal.js`, `ghost.js`.
+9. **10.8 Tests** — `validate-story`: every translatable string has a Czech entry, no stale entries, placeholders match, the third voice's Czech lines keep its rules, no key text in Czech. Smoke on `/cs/`: launch in Czech, both trust routes to victory, TRACED, LOCKED OUT, key layers and `unlock`, `source index.html`, no `[i18n]` warnings, no English leaks in the main routes (a word list), the language links. `a11y.mjs`: every screen of `/cs/` too.
+10. **10.9 Links and docs** — the main site's Czech fsociety00 card points to `/cs/`, docs (`docs/state/*`, `tools/README.md`, `README.md`, `CHANGELOG.md`, owner checklist, story bible note), PR (not merged).
+
+## Verification
+
+- `node tools/validate-story.mjs` (including the both-languages check), `node tools/smoke.mjs` (English scenarios unchanged plus the Czech ones), `node tools/a11y.mjs` (both pages), `bash tools/check-fonts.sh`, `node tools/check-animations.mjs`, `node tools/main-site.mjs`, CI on the PR.
+- `node tools/transcript.mjs` before and after: the English text of the four scripted playthroughs is unchanged.
+- Owner: proofread `js/i18n/cs.js` and `cs/index.html`; play `/cs/` on a phone (both routes, victory, TRACED); check that the Czech lines fit the screen on a 360 px phone.
+
+## Done when
+
+The Czech game at `/cs/` works end to end (both trust routes, victory, TRACED), the English game is unchanged, every check passes locally and in CI, the docs match, and the PR is open with the proofreading and phone-test list for the owner.
+
+## Checkpoint log
+
+Commit and push after **every row** (see "Checkpoints" in the master README). Status `todo` / `in progress` / `done` / `wip` / `skipped`.
+
+| Step | Status | Commit | Notes |
+|---|---|---|---|
+| 10.0 Plan | done | (this push) | phase file, tracker row, three decision rows, `CLAUDE.md` exception |
+| 10.1 Plumbing | todo | | |
+| 10.2 UI chrome and launch screen | todo | | |
+| 10.3 Boot and intro story | todo | | |
+| 10.4 Level 01 and help | todo | | |
+| 10.5 Case file, evidence, board | todo | | |
+| 10.6 Hacking commands | todo | | |
+| 10.7 Ghost, ending, endings, TRACED | todo | | |
+| 10.8 Tests | todo | | |
+| 10.9 Links and docs, PR | todo | | |
+
+## Implementation notes
+
+### Resume point (2026-12-06, after 10.0)
+
+- Branch `overhaul/phase-10-czech` pushed, worktree `E:\Website\.claude\worktrees\phase-10-czech-03bf79`. Only docs changed so far. Next: **10.1** (record an English transcript with `node tools/transcript.mjs --out=<scratch>/en-before` first, then build the plumbing and diff).
