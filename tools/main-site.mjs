@@ -165,14 +165,15 @@ async function scrollThrough(page) {
     broken: [...document.querySelectorAll('.origin-to')].map((a) => a.getAttribute('href')).filter((h) => !h?.startsWith('#') || !document.getElementById(h.slice(1))),
     wires: [...document.querySelectorAll('.origin-node')].map((n) => getComputedStyle(n, '::after')).filter((a) => a.display !== 'none' && !['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(a.transform)).length,
     motto: document.querySelector('.about-motto [lang="cs"]')?.textContent,
-    languages: document.querySelectorAll('.also-list .lang-list li').length,
+    languages: document.querySelectorAll('.lang-chart li').length,
     stat: document.querySelector('.project-count')?.textContent.match(/(\d+) LANGUAGES/)?.[1],
-    firstList: document.querySelector('.also-list .lang-list')?.children.length,
+    shareSum: [...document.querySelectorAll('.lang-share')].reduce((a, el) => a + parseInt(el.textContent, 10), 0),
+    bars: [...document.querySelectorAll('.lang-bar i')].filter((i) => !['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(i).transform)).length,
   }));
   check('about: every project in the origins map links to its card on the page', origins.rows === 5 && origins.broken.length === 0, JSON.stringify(origins));
   check('about: the origin wires finished drawing after the reveal', origins.wires === 0, JSON.stringify(origins));
   check('about: the Czech half of the motto is marked lang="cs"', origins.motto?.startsWith('Tvoř'), JSON.stringify(origins));
-  check('about: the language list is there and the projects stat counts its languages', origins.languages > 0 && Number(origins.stat) === origins.firstList, JSON.stringify(origins));
+  check('about: the language chart adds up to 100%, its bars finished growing, the projects stat counts its languages', origins.languages > 0 && origins.shareSum === 100 && origins.bars === 0 && Number(origins.stat) === origins.languages, JSON.stringify(origins));
 
   // External links.
   const external = await page.evaluate(() => [...document.querySelectorAll('a[target="_blank"]')].map((a) => ({
@@ -291,7 +292,7 @@ async function scrollThrough(page) {
     files: [...document.querySelectorAll('[data-file]')].map((b) => b.dataset.file).join(','),
     templates: [...document.querySelectorAll('template[id^="file-"]')].map((t) => t.id).join(','),
     origins: [...document.querySelectorAll('.origin-to')].map((a) => a.getAttribute('href')).join(','),
-    languages: [...document.querySelectorAll('.lang-list li')].map((li) => li.textContent).join(','),
+    languages: [...document.querySelectorAll('.lang-chart li')].map((li) => li.querySelector('.lang-name').textContent + li.querySelector('.lang-share').textContent + li.querySelectorAll('.where-item').length).join(','),
     updates: document.querySelectorAll('.updates-list li').length,
     h1: document.querySelectorAll('h1').length,
   });
@@ -301,7 +302,7 @@ async function scrollThrough(page) {
   await scrollThrough(page);
   const cs = await page.evaluate(shape);
   const same = ['cards', 'files', 'templates', 'origins', 'languages', 'updates', 'h1'].filter((k) => en[k] !== cs[k]);
-  check('cs: same cards, case files, origins map, language lists and log entries as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
+  check('cs: same cards, case files, origins map, language chart and log entries as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
   const alt = (s) => s.alternates.en === 'https://filiposakkq.dev/' && s.alternates.cs === 'https://filiposakkq.dev/cs/' && s.alternates['x-default'] === 'https://filiposakkq.dev/';
   check('cs: lang="cs", own canonical, hreflang alternates on both pages, header links to the other language', cs.lang === 'cs' && cs.canonical === 'https://filiposakkq.dev/cs/' && alt(cs) && alt(en) && cs.switchTo === 'en' && en.switchTo === 'cs', JSON.stringify({ en, cs }));
   await axe(page, 'cs');
