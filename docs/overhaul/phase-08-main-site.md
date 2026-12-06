@@ -80,8 +80,8 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 | Step | Status | Commit | Notes |
 |---|---|---|---|
 | 8.1 Verify and close items 16, 19, 23 | done | (this commit) | 16 and 19 closed (verified by `tools/main-site.mjs`); 23: no repeated declaration in force; one near-duplicate (`.about` `1fr` at 900px) goes in 8.6 |
-| 8.2 Colors to semantic tokens | todo | | |
-| 8.3 Contrast fixes | todo | | |
+| 8.2 Colors to semantic tokens | done | (8.2/8.3 commit) | all hex in `:root`; text tokens renamed by role, values unchanged; 5 new tokens for the loose hex |
+| 8.3 Contrast fixes | done | (8.2/8.3 commit) | `--text-dim` #657570 → #72837d (4.06 → 4.93); `--text-faint` decorative only |
 | 8.4 A11y pass + external-link indicators | todo | | |
 | 8.5 Performance + reveal transforms | todo | | |
 | 8.6 Redundant CSS cleanup | todo | | |
@@ -91,7 +91,7 @@ Commit and push after **every row** (see "Checkpoints" in the master README). Up
 
 _(Keep a **Resume point** block first. It is advisory and goes stale, so write it at the **start of every session** after re-deriving the state from the code, and again if you stop early: branch + head commit, `last green commit`, step in progress, anything broken or half-edited, failing tests, next command. Mark the previous block `(historical)`. Then append here)_
 
-### Resume point (2026-12-06, after 8.1)
+### Resume point (2026-12-06, after 8.1) (historical)
 
 - Branch `overhaul/phase-8-main-site` from `main` `0388bc9`, in the worktree `E:\Website\.claude\worktrees\phase-8` (the main checkout `E:\Website` is used by another chat on `timea-ch2`, which only touches `sites/main/public/timea/`; phase 8 does **not** touch `timea/`).
 - 8.1 done. Next: 8.2 (colors to tokens) and 8.3 (contrast). Check with `node tools/main-site.mjs` (see `tools/README.md`); env: `export PATH="/e/node:$PATH" PLAYWRIGHT_MODULE_PATH=/e/Vektra/node_modules`.
@@ -104,3 +104,14 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 - **19 closed.** `script.js` reads `getBoundingClientRect()` only on `pointerenter`, `resize` and `scroll`; 20 `pointermove` events made 0 layout reads and the writes are coalesced in one `requestAnimationFrame`. On touch-only devices the pointer events fire only during a touch, so nothing runs while idle.
 - **23 closed.** `.about-details` is declared at 900px (`1.1fr 0.9fr`), 780px (`1fr`), 760px (`gap: 23px`) and 560px (`gap: 16px`): each changes a value in force, none repeats it. Only near-duplicate found: `.about { grid-template-columns: 1fr }` at 900px when the base is already one column (`minmax(0, 1fr)`); removed in 8.6.
 - Baseline failures, each owned by a later row: axe `label-content-name-mismatch` on `.wordmark` and `.project-card` (8.4); Czech phrase without `lang` (8.4); the GitHub link has `rel="noreferrer"` only and says "opens in new tab" (8.4); reveal items inside the CSS-animated `.about`, and reveal items that also run their own `reveal-up` animation (8.5); reduced motion keeps `scroll-behavior: smooth`, delayed entry animations still run and hover still moves chips by 2px (8.5).
+
+### Resume point (2026-12-06, after 8.3)
+
+- Same branch and worktree. 8.1–8.3 done. Next: 8.4 (a11y: axe label-in-name on `.wordmark` and `.project-card`, `lang="cs"`, external link). `node tools/main-site.mjs` passes 21/30; the 9 failures belong to 8.4 and 8.5.
+
+### 8.2 colors to semantic tokens, 8.3 contrast (done)
+
+- `grep -noE '#[0-9a-fA-F]{3,6}' styles.css` finds hex only inside `:root` (the `theme-color` meta in `index.html` keeps its hex: HTML cannot read a CSS variable). `rgba()` values stay where they are tints of a token (`rgba(255, 70, 82, …)` is `--accent`); converting ~60 of them to `color-mix()` would double the lines for fallbacks with no visible gain.
+- Renamed by role, **values unchanged** (several were named for borders or surfaces but only ever color text): `--muted` → `--text-muted`, `--dim` → `--text-dim`, `--surface-light` → `--text-soft`, `--surface-mid` → `--text-body`, `--border-light` → `--text-quiet`, `--border-mid` → `--text-label`, `--text-muted-alt` → `--text-faint`. New: `--text-bright` (#fff), `--surface-raised` (#140b0f, dialog), `--accent-ember` (#45151b), `--warning` (#ffd28b), `--signal-gold` (#e8c67c). No two names share a value. Nothing outside `sites/main/public/styles.css` used the old names (`timea/` has its own styles).
+- Contrast, measured with `tools/contrast.mjs` on the page and on each card surface composited over it (detail block #240f14, selected chip #431018, active language card #260d12, hovered contact card #2f0e15, inspiration #170d11, project card #0f161b, dialog #140b0f): every text token is ≥ 4.5:1 on every surface **except** `--text-dim` (4.06 on the page, 3.27 on the chip) and `--text-faint` (3.03). `--text-dim` (footer text, nav count, project count) is now #72837d: 4.93 on the page, ≥ 4.56 on every card. `--text-faint` colors only the decorative `/` and `///` separators: exempt, left as is. `--accent-deep` (4.84) is used once, in the `aria-hidden` terminal picture on a darker fill. Large-text and focus-ring pairs: the accent (#ff4652) is 4.71–5.86 on every surface, above 3:1.
+- Visual change: only the dim gray text is a little lighter.
