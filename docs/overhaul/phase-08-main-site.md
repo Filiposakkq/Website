@@ -164,3 +164,8 @@ New dev tool `tools/main-site.mjs` (Playwright + axe-core, like `a11y.mjs`). Bas
 
 - New `sites/main/public/cs/index.html` (full translation, same structure), `hreflang` alternates on both pages, a CZ / EN link in the header, `/cs/` in `sitemap.xml`, `script.js` strings picked by `<html lang>`. Details and what stays English: `docs/main-site.md` "Czech version".
 - `node tools/main-site.mjs --shots=…` 49/49 (6 new checks for `/cs/` + 3 overflow widths); `check-fonts.sh --main` passes. Header with the language link fits at 360 px (checked by screenshot). The Czech text is unverified by a native speaker until the owner reads it.
+
+### Owner answers (2026-12-06)
+
+- Being-A-DIK-CZ and Lexo / Aside stay off the site. No CyberRoguelite screenshots exist; its CSS art stays.
+- The Continuity Bureau is discontinued: its card and case file are removed from both language pages (with its CSS: accent token, VHS art, `vhs-jitter`, `.redacted`); counts are now 05 projects. The case-file check expects 4 files. Still open: whether the *Person of Interest* "On the horizon" idea is still planned.

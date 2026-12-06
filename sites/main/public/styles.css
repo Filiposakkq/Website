@@ -40,7 +40,6 @@
   --accent-cyber-alt: #ffd23f;
   --accent-crimson: #e0233f;
   --accent-scar: #ff3d8c;
-  --accent-bureau: #b9c0b4;
 }
 
 * { box-sizing: border-box; }
@@ -836,7 +835,6 @@ h1 {
 .work-card[data-accent="cyber"] { --work-accent: var(--accent-cyber); }
 .work-card[data-accent="crimson"] { --work-accent: var(--accent-crimson); }
 .work-card[data-accent="scar"] { --work-accent: var(--accent-scar); }
-.work-card[data-accent="bureau"] { --work-accent: var(--accent-bureau); }
 .work-card::before, .work-card::after {
   position: absolute;
   z-index: -1;
@@ -922,28 +920,6 @@ h1 {
 .work-visual-scar { background: radial-gradient(circle at 50% 50%, rgba(255, 61, 140, 0.26), transparent 60%), rgba(0, 0, 0, 0.45); }
 .work-visual-scar img { top: 50%; left: 50%; width: 112px; height: 112px; transform: translate(-50%, -54%); }
 
-.work-visual-bureau {
-  background:
-    repeating-linear-gradient(90deg, rgba(185, 192, 180, 0.03) 0 1px, transparent 1px 3px),
-    linear-gradient(rgba(185, 192, 180, 0.13), rgba(185, 192, 180, 0.04));
-  font-family: var(--mono);
-}
-.vhs-rec, .vhs-time { position: absolute; z-index: 1; top: 12px; font-size: 0.6875rem; letter-spacing: 0.14em; }
-.vhs-rec { left: 12px; color: var(--accent); }
-.vhs-time { right: 12px; color: var(--accent-bureau); }
-.vhs-text {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 50%;
-  color: var(--accent-bureau);
-  font-size: 1.15rem;
-  letter-spacing: 0.32em;
-  white-space: nowrap;
-  transform: translate(-50%, -60%);
-  text-shadow: 2px 0 rgba(255, 70, 82, 0.45), -2px 0 rgba(80, 200, 255, 0.35);
-}
-
 /* "Open file" button: opens the project's case file (script.js). */
 .work-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
 .work-open {
@@ -967,7 +943,6 @@ h1 {
   .work-card:hover .work-visual-crimson img { transform: translate(-50%, -54%) scale(1.08); }
   .work-card:hover .work-visual-scar img { animation: scar-glitch 900ms steps(1) infinite; }
   .work-card:hover .neon-sign { animation: neon-flicker 2.4s steps(1) infinite; }
-  .work-card:hover .vhs-text { animation: vhs-jitter 1.6s steps(1) infinite; }
 }
 @keyframes scar-glitch {
   0%, 100% { transform: translate(-50%, -54%); }
@@ -982,13 +957,6 @@ h1 {
   10% { opacity: 1; }
   52% { opacity: 0.55; }
   54% { opacity: 1; }
-}
-@keyframes vhs-jitter {
-  0%, 100% { transform: translate(-50%, -60%); }
-  30% { transform: translate(-49%, -61%); }
-  33% { transform: translate(-50%, -60%); }
-  70% { transform: translate(-52%, -60%) skewX(-8deg); }
-  72% { transform: translate(-50%, -60%); }
 }
 
 /* Channel log: a few dated lines, newest first. */
@@ -1224,7 +1192,6 @@ h1 {
 .case-file[data-accent="cyber"] { --work-accent: var(--accent-cyber); }
 .case-file[data-accent="crimson"] { --work-accent: var(--accent-crimson); }
 .case-file[data-accent="scar"] { --work-accent: var(--accent-scar); }
-.case-file[data-accent="bureau"] { --work-accent: var(--accent-bureau); }
 .case-file {
   position: fixed;
   width: min(640px, calc(100% - 32px));
@@ -1279,7 +1246,6 @@ h1 {
 .case-file-intel dt { padding-top: 3px; color: var(--text-label); font: 0.6875rem/1.5 var(--mono); letter-spacing: 0.12em; }
 .case-file-intel dt::before { display: inline-block; width: 6px; height: 6px; margin-right: 8px; background: var(--work-accent, var(--accent)); content: ""; vertical-align: 1px; }
 .case-file-intel dd { margin: 0; color: var(--text-body); font-size: 0.93rem; line-height: 1.6; }
-.redacted { margin-right: 0.4em; color: var(--text-faint); letter-spacing: -0.05em; }
 .case-file-media { display: flex; gap: 14px; justify-content: center; margin-top: 24px; }
 .case-file-media img { display: block; width: min(46%, 220px); height: auto; border: 1px solid var(--border); border-radius: 12px; }
 .case-file-media-pixel img, .case-file-media-icon img { width: 128px; border-radius: 0; }

@@ -257,7 +257,7 @@ async function scrollThrough(page) {
     const after = await page.evaluate((index) => ({ open: document.getElementById('caseFile').open, back: document.activeElement === document.querySelectorAll('[data-file]')[index] }), i);
     if (!state.open || state.title !== state.cardTitle || !state.focusInside || state.ids !== 1 || after.open || !after.back) bad.push(JSON.stringify({ i, ...state, ...after }));
   }
-  check('case files: every OPEN FILE opens its own file, Escape closes it, focus returns', count === 5 && bad.length === 0, `${count} buttons ${bad.join(' | ')}`);
+  check('case files: every OPEN FILE opens its own file, Escape closes it, focus returns', count === 4 && bad.length === 0, `${count} buttons ${bad.join(' | ')}`);
   check('case files: no console errors', problems.length === 0, problems.join(' | '));
   await page.close();
 }
