@@ -3,10 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Filiposakkq: a gamer and builder making original stories and projects inspired by games and shows.">
+  <meta name="description" content="Filiposakkq: a developer and gamer building games, mods, tools and interactive stories, often inspired by the games and shows I love.">
   <meta name="theme-color" content="#10090c">
-  <title>Filiposakkq</title>
+  <title>Filiposakkq · games, mods and interactive stories</title>
+  <link rel="canonical" href="https://filiposakkq.dev/">
+  <link rel="alternate" hreflang="en" href="https://filiposakkq.dev/">
+  <link rel="alternate" hreflang="cs" href="https://filiposakkq.dev/cs/">
+  <link rel="alternate" hreflang="x-default" href="https://filiposakkq.dev/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Filiposakkq">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="cs_CZ">
+  <meta property="og:title" content="Filiposakkq · games, mods and interactive stories">
+  <meta property="og:description" content="A developer and gamer building games, mods, tools and interactive stories.">
+  <meta property="og:url" content="https://filiposakkq.dev/">
+  <meta property="og:image" content="https://filiposakkq.dev/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Filiposakkq. Games, mods and interactive stories, on a dark red grid.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,7 +33,9 @@
       <a class="wordmark" href="#top"><span aria-hidden="true">F<span class="period">.</span></span><span class="sr-only">Filiposakkq, back to top</span></a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="#about">ABOUT</a>
-        <a href="#projects">PROJECTS <span>01</span></a>
+        <a href="#projects">PROJECTS <span>05</span></a>
+        <a href="devlog/">DEVLOG</a>
+        <a class="lang-switch" href="cs/" hreflang="cs"><span aria-hidden="true">CZ</span><span class="sr-only" lang="cs">Česky</span></a>
         <span class="connection-state"><i aria-hidden="true"></i> INDEX ONLINE</span>
       </nav>
     </header>
@@ -61,6 +79,15 @@
                 <li><button class="tool-chip" type="button" data-tool-info="HTML // the structure behind a page" aria-pressed="false" aria-controls="toolkitNote">HTML</button></li>
                 <li><button class="tool-chip" type="button" data-tool-info="CSS // layouts, colors, and visual details" aria-pressed="false" aria-controls="toolkitNote">CSS</button></li>
                 <li><button class="tool-chip" type="button" data-tool-info="JavaScript // interactions that bring a page to life" aria-pressed="false" aria-controls="toolkitNote">JavaScript</button></li>
+                <li><button class="tool-chip" type="button" data-tool-info="TypeScript // what Vektra is built with" aria-pressed="false" aria-controls="toolkitNote">TypeScript</button></li>
+              </ul>
+            </div>
+            <div class="skill-group">
+              <span class="skill-label">GAMES &amp; MODS</span>
+              <ul class="skill-list">
+                <li><button class="tool-chip" type="button" data-tool-info="C# // Terraria mods with tModLoader" aria-pressed="false" aria-controls="toolkitNote">C#</button></li>
+                <li><button class="tool-chip" type="button" data-tool-info="GDScript // games in the Godot engine" aria-pressed="false" aria-controls="toolkitNote">GDScript</button></li>
+                <li><button class="tool-chip" type="button" data-tool-info="Redscript // Cyberpunk 2077 mods" aria-pressed="false" aria-controls="toolkitNote">Redscript</button></li>
               </ul>
             </div>
             <div class="skill-group">
@@ -92,12 +119,6 @@
             <p>I’m 80% games, movies, and shows. They inspire the starting point; the twist, characters, and story are mine.</p>
           </div>
         </section>
-        <div class="next-project">
-          <span class="next-project-mark" aria-hidden="true">+</span>
-          <span class="next-project-label">ON THE HORIZON</span>
-          <p>A future project inspired by <em>Person of Interest</em> is in the planning stage—an original story with my own take.</p>
-          <span class="next-project-state"><i aria-hidden="true"></i> EARLY IDEA</span>
-        </div>
         <section class="contact-links" aria-label="Find me online">
           <div class="contact-heading">
             <span class="contact-label">FIND ME ONLINE</span>
@@ -131,13 +152,13 @@
           <p class="section-kicker">CURRENT TRANSMISSIONS</p>
           <h2 id="projects-title">Selected work</h2>
         </div>
-        <span class="project-count">01 <i>/</i> 01</span>
+        <span class="project-count">05 PROJECTS <i>/</i> 07 LANGUAGES <i>/</i> 01 RELEASE</span>
       </div>
       <a class="project-card" href="https://fsociety.filiposakkq.dev/">
         <div class="project-copy">
           <span class="project-index"><i aria-hidden="true"></i> 01 <span aria-hidden="true">/</span> INTERACTIVE STORY</span>
           <span class="project-name">fsociety00<span class="project-period">.</span></span>
-          <span class="project-description">A playable story prototype. I plan to grow it into a longer story with more chapters, choices, and endings.</span>
+          <span class="project-description">A playable story prototype. Level 01 is live; Level 02 is in the works, on the way to a longer story with more chapters, choices, and endings.</span>
           <span class="project-tags"><i>STORY</i><i>PUZZLE</i><i>WEB</i></span>
           <span class="project-link">OPEN PROJECT <span aria-hidden="true">↗</span></span>
         </div>
@@ -147,6 +168,7 @@
             <p><span class="terminal-prompt">guest@fsociety00:~$</span> locate the signal</p>
             <p class="terminal-dim">[trace] connection is closing</p>
             <p class="terminal-success">&gt; there is still time<span class="terminal-cursor"></span></p>
+            <p class="terminal-teaser">[rx] level_02.enc <span class="teaser-bar"><span></span></span> 61%</p>
           </div>
           <div class="visual-footer"><span>INCOMING TRANSMISSION</span><span>00:02:00</span></div>
           <div class="visual-orbit visual-orbit-one"></div>
@@ -157,6 +179,84 @@
         <span class="card-corner card-corner-one" aria-hidden="true"></span>
         <span class="card-corner card-corner-two" aria-hidden="true"></span>
       </a>
+      <ul class="work-grid" aria-label="More projects">
+        <li class="work-card" data-accent="vektra">
+          <div class="work-visual work-visual-vektra" aria-hidden="true">
+            <img src="img/vektra-home.webp" alt="" width="300" height="600" loading="lazy" decoding="async">
+            <img src="img/vektra-analysis.webp" alt="" width="300" height="600" loading="lazy" decoding="async">
+            <span class="work-visual-label">ENGINE // STOCKFISH</span>
+          </div>
+          <span class="work-index">02 <span aria-hidden="true">/</span> TOOL</span>
+          <h3 id="work-vektra">Vektra</h3>
+          <p>Stockfish hints for Chess.com bot games and a move-by-move review of any finished game, as a Chrome extension and an Android app.</p>
+          <span class="work-meta"><i>TYPESCRIPT</i><i>ANDROID</i><i>CHROME</i></span>
+          <span class="work-foot">
+            <span class="work-state is-released"><i aria-hidden="true"></i> RELEASED · v0.4</span>
+            <span class="work-actions">
+              <button class="work-open" type="button" data-file="vektra" aria-describedby="work-vektra">OPEN FILE</button>
+              <a class="work-link" href="https://github.com/Filiposakkq/Vektra/releases/latest" target="_blank" rel="noopener noreferrer">DOWNLOAD <span aria-hidden="true">↗</span><span class="sr-only"> Vektra (opens in a new tab)</span></a>
+            </span>
+          </span>
+        </li>
+        <li class="work-card" data-accent="cyber">
+          <div class="work-visual work-visual-cyber" aria-hidden="true">
+            <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" focusable="false">
+              <path class="city-far" d="M0 150V96h22V70h18v26h14V58h26v38h12V80h20v16h16V44h22v52h10V74h24v22h18V62h16v34h22V88h14V52h24v44h12V76h20v20h16V66h18v30h20v54z"/>
+              <path class="city-near" d="M0 150v-30h30v-22h26v52h18v-40h34v40h14v-26h22v26h20v-48h28v48h16v-34h26v34h18v-22h30v22h20v-44h26v44h18v-28h24v28h12v-18h20v48z"/>
+            </svg>
+            <span class="neon-sign">NO HUMANITY LEFT</span>
+            <span class="work-visual-label">NIGHT CITY // GIG 01</span>
+          </div>
+          <span class="work-index">03 <span aria-hidden="true">/</span> GAME</span>
+          <h3 id="work-cyber">CyberRoguelite</h3>
+          <p>A top-down action roguelite fan game set in Night City. Pick a gig, chrome up, and try not to go cyberpsycho. Three districts so far, each with its own roof boss.</p>
+          <span class="work-meta"><i>GODOT</i><i>WINDOWS</i><i>ANDROID</i></span>
+          <span class="work-foot">
+            <span class="work-state is-building"><i aria-hidden="true"></i> IN DEVELOPMENT</span>
+            <span class="work-actions"><button class="work-open" type="button" data-file="cyber" aria-describedby="work-cyber">OPEN FILE</button></span>
+          </span>
+        </li>
+        <li class="work-card" data-accent="crimson">
+          <div class="work-visual work-visual-crimson" aria-hidden="true">
+            <img class="pixel-art" src="img/crimson-divinity.png" alt="" width="80" height="80" loading="lazy" decoding="async">
+            <span class="work-visual-label">POST-ENDGAME // CALAMITY</span>
+          </div>
+          <span class="work-index">04 <span aria-hidden="true">/</span> TERRARIA MOD</span>
+          <h3 id="work-crimson">Crimson Divinity</h3>
+          <p>A post-endgame addon for the Calamity mod: two new bosses after Supreme Calamitas, the arena where you fight them, and the gear they drop.</p>
+          <span class="work-meta"><i>C#</i><i>TMODLOADER</i></span>
+          <span class="work-foot">
+            <span class="work-state is-building"><i aria-hidden="true"></i> IN DEVELOPMENT · v0.10</span>
+            <span class="work-actions"><button class="work-open" type="button" data-file="crimson" aria-describedby="work-crimson">OPEN FILE</button></span>
+          </span>
+        </li>
+        <li class="work-card" data-accent="scar">
+          <div class="work-visual work-visual-scar" aria-hidden="true">
+            <img src="img/scar-eye.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+            <span class="work-visual-label">FERAL MK.0 // AWAKE</span>
+          </div>
+          <span class="work-index">05 <span aria-hidden="true">/</span> CYBERPUNK 2077 MOD</span>
+          <h3 id="work-scar">S.C.A.R. &amp; the FERAL Deck</h3>
+          <p>Something grew past the Blackwall, and now it lives in your cyberdeck: a rogue AI that hacks on its own and watches your back. Strong, not safe.</p>
+          <span class="work-meta"><i>REDSCRIPT</i><i>CYBERPUNK 2077</i></span>
+          <span class="work-foot">
+            <span class="work-state is-early"><i aria-hidden="true"></i> EARLY DEVELOPMENT</span>
+            <span class="work-actions"><button class="work-open" type="button" data-file="scar" aria-describedby="work-scar">OPEN FILE</button></span>
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="updates" aria-labelledby="updates-title">
+      <p class="section-kicker">CHANNEL LOG</p>
+      <h2 id="updates-title">Recent updates</h2>
+      <ol class="updates-list">
+        <li><time datetime="2026-12">2026.12</time><span><b>fsociety00</b> The big overhaul is done: new sounds, a live evidence board, phone controls and a TRACED game over.</span></li>
+        <li><time datetime="2026-12">2026.12</time><span><b>Crimson Divinity</b> Reached v0.10.</span></li>
+        <li><time datetime="2026-11">2026.11</time><span><b>CyberRoguelite</b> Three districts are playable, each with its own boss.</span></li>
+        <li><time datetime="2026-11">2026.11</time><span><b>Vektra</b> Version 0.4 released.</span></li>
+      </ol>
+      <a class="post-link" href="devlog/">READ THE DEVLOG <span aria-hidden="true">→</span></a>
     </section>
 
     <section class="site-note" aria-label="About this site">
@@ -179,6 +279,70 @@
     <p id="easterMessage">A little nod to <em>Mr. Robot</em>, fsociety, and stories that make you question the system. This one is yours to rewrite.</p>
     <span class="easter-signoff">fsociety00 <i>///</i> YOUR MOVE</span>
   </dialog>
+  <dialog class="case-file" id="caseFile" aria-labelledby="caseFileTitle">
+    <button class="case-file-close" type="button" aria-label="Close file">×</button>
+    <div class="case-file-body"></div>
+  </dialog>
+  <template id="file-vektra">
+    <p class="case-file-stamp">FILE 02 <i>//</i> TOOL <i>//</i> <b>RELEASED · v0.4.0</b></p>
+    <h2 id="caseFileTitle">Vektra</h2>
+    <p class="case-file-quote">Stockfish hints and game analysis for Chess.com, in your browser and on your phone.</p>
+    <dl class="case-file-intel">
+      <div><dt>HINTS</dt><dd>Arrows, scores and threats over your Chess.com games against bots. Never against people.</dd></div>
+      <div><dt>REVIEW</dt><dd>Every move rated, an accuracy score, a game rating and a win-chance graph for any finished game.</dd></div>
+      <div><dt>ENGINE</dt><dd>Stockfish at full strength, or held back to an Elo you choose.</dd></div>
+      <div><dt>PLATFORMS</dt><dd>A Chrome extension and an Android app (Android 8 or later).</dd></div>
+    </dl>
+    <div class="case-file-media">
+      <img src="img/vektra-home.webp" alt="Vektra's Android home screen with your last bot game ready to analyse" width="300" height="600" loading="lazy" decoding="async">
+      <img src="img/vektra-analysis.webp" alt="A game analysed in Vektra: accuracy, game rating and a win-chance graph" width="300" height="600" loading="lazy" decoding="async">
+    </div>
+    <p class="case-file-links"><a href="https://github.com/Filiposakkq/Vektra/releases/latest" target="_blank" rel="noopener noreferrer">DOWNLOAD THE LATEST RELEASE <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
+  </template>
+  <template id="file-cyber">
+    <p class="case-file-stamp">FILE 03 <i>//</i> GAME <i>//</i> <b>IN DEVELOPMENT</b></p>
+    <h2 id="caseFileTitle">CyberRoguelite</h2>
+    <p class="case-file-quote">One night in Night City. Too much chrome. Not enough humanity.</p>
+    <dl class="case-file-intel">
+      <div><dt>THE RUN</dt><dd>Pick a gig, choose your way in (front door, service entrance or fire escape), fight up through the streets and a megabuilding to a boss on the roof.</dd></div>
+      <div><dt>DISTRICTS</dt><dd>Watson and the Tyger Claws, The Glen and the Valentinos, Northside and the Maelstrom. Each one is harder.</dd></div>
+      <div><dt>PSYCHOSIS</dt><dd>Every piece of chrome makes you stronger and pushes you closer to cyberpsychosis.</dd></div>
+      <div><dt>HEAT</dt><dd>Play it loud and greedy and the NCPD shows up. Then MaxTac.</dd></div>
+      <div><dt>BUILT WITH</dt><dd>Godot, for Windows and Android. A free, non-commercial fan game.</dd></div>
+    </dl>
+    <p class="case-file-note">No public build yet.</p>
+  </template>
+  <template id="file-crimson">
+    <p class="case-file-stamp">FILE 04 <i>//</i> TERRARIA MOD <i>//</i> <b>IN DEVELOPMENT · v0.10</b></p>
+    <h2 id="caseFileTitle">Crimson Divinity</h2>
+    <p class="case-file-quote">A post-endgame addon for Calamity: what comes after Supreme Calamitas and the Exo Mechs.</p>
+    <dl class="case-file-intel">
+      <div><dt>THE SEVERED HERALD</dt><dd>The chained guardian, summoned with the Severed Sigil.</dd></div>
+      <div><dt>VRAKTHUL</dt><dd>Keeper of the End. Six arms, four wings, four forms and a final trial in the Last Threshold, an arena that breaks as the fight goes on.</dd></div>
+      <div><dt>ARSENAL</dt><dd>Four weapons with right-click specials, the Megagod armor, wings, a mount and a pet.</dd></div>
+      <div><dt>ALTAR OF ECHOES</dt><dd>After your first win, replay any boss phase. Chase personal bests and a flawless Echo Laurel.</dd></div>
+    </dl>
+    <div class="case-file-media case-file-media-pixel">
+      <img class="pixel-art" src="img/crimson-divinity.png" alt="Crimson Divinity's icon: a hooded, armored figure in pixel art" width="80" height="80" loading="lazy" decoding="async">
+    </div>
+    <p class="case-file-note">For tModLoader 1.4.4 with Calamity. No public build yet.</p>
+  </template>
+  <template id="file-scar">
+    <p class="case-file-stamp">FILE 05 <i>//</i> CYBERPUNK 2077 MOD <i>//</i> <b>EARLY DEVELOPMENT</b></p>
+    <h2 id="caseFileTitle">S.C.A.R. &amp; the FERAL Deck</h2>
+    <p class="case-file-quote">Something grew out past the Blackwall, and now it lives in your cyberdeck.</p>
+    <dl class="case-file-intel">
+      <div><dt>S.C.A.R.</dt><dd>Self-Compiled Autonomous Remnant: a rogue AI tied to the Blackwall.</dd></div>
+      <div><dt>FERAL MK.0</dt><dd>The cyberdeck it lives in. Its maker was erased.</dd></div>
+      <div><dt>AUTO-HACKS</dt><dd>In a fight it picks the biggest threat and hacks it by itself, from its own RAM, while you hack as usual.</dd></div>
+      <div><dt>GRAFT CHIP</dt><dd>No deck? A chip in your head runs it at half strength.</dd></div>
+      <div><dt>WARNING</dt><dd>It's strong. It is not safe.</dd></div>
+    </dl>
+    <div class="case-file-media case-file-media-icon">
+      <img src="img/scar-eye.webp" alt="The S.C.A.R. emblem: a pink eye split by a crack" width="256" height="256" loading="lazy" decoding="async">
+    </div>
+    <p class="case-file-note">For Cyberpunk 2077 2.x and Phantom Liberty. Not playable for most players yet.</p>
+  </template>
   <script src="script.js"></script>
 </body>
 </html>

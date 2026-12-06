@@ -1,11 +1,35 @@
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const currentInterest = document.querySelector("#currentInterest");
-const interests = [
-  "building little worlds with code",
-  "thinking up sci-fi stories",
-  "finding a new game to get lost in",
-  "learning how things work",
-];
+const strings = {
+  en: {
+    interests: [
+      "building little worlds with code",
+      "thinking up sci-fi stories",
+      "finding a new game to get lost in",
+      "learning how things work",
+    ],
+    copyUnavailable: "Copy isn’t available here—Discord handle: @filiposakkq",
+    copied: "Discord handle copied.",
+    copyFailed: "Could not copy—Discord handle: @filiposakkq",
+    copiedLabel: "COPIED ",
+    copyLabel: "COPY ",
+  },
+  cs: {
+    interests: [
+      "stavění malých světů z kódu",
+      "vymýšlení sci-fi příběhů",
+      "hledání nové hry, ve které se ztratím",
+      "zjišťování, jak věci fungují",
+    ],
+    copyUnavailable: "Kopírování tu nejde. Discord: @filiposakkq",
+    copied: "Jméno na Discordu je zkopírované.",
+    copyFailed: "Nepodařilo se zkopírovat. Discord: @filiposakkq",
+    copiedLabel: "ZKOPÍROVÁNO ",
+    copyLabel: "KOPÍROVAT ",
+  },
+};
+const text = strings[document.documentElement.lang] ?? strings.en;
+const interests = text.interests;
 const toolButtons = document.querySelectorAll("[data-tool-info]");
 const toolkitNote = document.querySelector("#toolkitNote");
 const languageButtons = document.querySelectorAll(".language-card");
@@ -105,7 +129,7 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
   }, { threshold: 0.12 });
 
   const revealItems = document.querySelectorAll(
-    ".about-heading, .about-bio, .about-details, .inspiration-card, .next-project, .contact-links, .section-heading, .project-card, .site-note",
+    ".about-heading, .about-bio, .about-details, .inspiration-card, .contact-links, .section-heading, .project-card, .work-grid, .updates, .site-note",
   );
   let revealsLeft = revealItems.length;
   document.documentElement.classList.add("js-enhanced");
@@ -115,7 +139,7 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
   }
 } else {
   document.querySelectorAll(
-    ".about-heading, .about-bio, .about-details, .inspiration-card, .next-project, .contact-links, .section-heading, .project-card, .site-note",
+    ".about-heading, .about-bio, .about-details, .inspiration-card, .contact-links, .section-heading, .project-card, .work-grid, .updates, .site-note",
   ).forEach((item) => item.classList.add("is-visible"));
 }
 
@@ -159,24 +183,24 @@ discordCopyButton?.addEventListener("click", async () => {
 
   try {
     if (!navigator.clipboard?.writeText) {
-      contactStatus.textContent = "Copy isn’t available here—Discord handle: @filiposakkq";
+      contactStatus.textContent = text.copyUnavailable;
       contactStatus.classList.add("is-error");
       return;
     }
 
     await navigator.clipboard.writeText(handle);
-    contactStatus.textContent = "Discord handle copied.";
+    contactStatus.textContent = text.copied;
     contactStatus.classList.remove("is-error");
     contactStatus.classList.add("is-success");
-    copyText.textContent = "COPIED ";
+    copyText.textContent = text.copiedLabel;
     window.setTimeout(() => {
       contactStatus.textContent = "";
       contactStatus.classList.remove("is-success");
       contactStatus.classList.remove("is-error");
-      copyText.textContent = "COPY ";
+      copyText.textContent = text.copyLabel;
     }, 2200);
   } catch (error) {
-    contactStatus.textContent = "Could not copy—Discord handle: @filiposakkq";
+    contactStatus.textContent = text.copyFailed;
     contactStatus.classList.remove("is-success");
     contactStatus.classList.add("is-error");
     console.error("Unable to copy Discord handle.", error);
@@ -223,4 +247,31 @@ document.querySelector(".wordmark")?.addEventListener("click", () => {
 easterClose?.addEventListener("click", () => easterEgg?.close());
 easterEgg?.addEventListener("click", (event) => {
   if (event.target === easterEgg) easterEgg.close();
+});
+
+// Case files: each OPEN FILE button fills the one <dialog> from its <template id="file-…"> and opens it.
+const caseFile = document.querySelector("#caseFile");
+const caseFileBody = caseFile?.querySelector(".case-file-body");
+let caseFileOpener = null;
+
+for (const button of document.querySelectorAll("[data-file]")) {
+  button.addEventListener("click", () => {
+    const template = document.getElementById(`file-${button.dataset.file}`);
+    if (!caseFile || !caseFileBody || !template || typeof caseFile.showModal !== "function") return;
+    caseFileBody.replaceChildren(template.content.cloneNode(true));
+    caseFile.dataset.accent = button.dataset.file;
+    caseFileOpener = button;
+    caseFile.showModal();
+    caseFile.scrollTop = 0;
+  });
+}
+caseFile?.querySelector(".case-file-close")?.addEventListener("click", () => caseFile.close());
+caseFile?.addEventListener("click", (event) => {
+  if (event.target === caseFile) caseFile.close();
+});
+caseFile?.addEventListener("close", () => {
+  // Browsers usually restore focus themselves; only step in when focus was lost (never steal it).
+  const active = document.activeElement;
+  if (!active || active === document.body || caseFile.contains(active)) caseFileOpener?.focus();
+  caseFileOpener = null;
 });

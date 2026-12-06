@@ -38,7 +38,7 @@ function find(name, extra) {
 const { chromium } = require(find('playwright', [process.env.PLAYWRIGHT_MODULE_PATH]));
 const axeSource = await readFile(find('axe-core/axe.min.js', [process.env.AXE_CORE_PATH, 'E:/node-tools/node_modules']), 'utf8');
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.txt': 'text/plain', '.xml': 'application/xml' };
 const server = http.createServer(async (req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
   const file = path.join(siteDir, path.normalize(p));
@@ -158,15 +158,16 @@ async function scrollThrough(page) {
   });
   check('keyboard: every link and button shows a focus outline', focusOutline.length === 0, focusOutline.join(', '));
 
-  const chip = page.locator('.tool-chip').nth(1);
-  await chip.focus(); await page.keyboard.press('Enter');
-  const chipState = await page.evaluate(() => [...document.querySelectorAll('.tool-chip')].map((b) => b.getAttribute('aria-pressed')).join(''));
-  check('item 16: Enter on a tool chip sets aria-pressed (only that one)', chipState === 'falsetruefalsefalsefalse', chipState);
-  await page.locator('.tool-chip').nth(3).focus(); await page.keyboard.press('Space');
-  const chipState2 = await page.evaluate(() => [...document.querySelectorAll('.tool-chip')].map((b) => b.getAttribute('aria-pressed')).join(''));
-  check('item 16: Space on another chip moves aria-pressed', chipState2 === 'falsefalsefalsetruefalse', chipState2);
+  const pressed = () => page.evaluate(() => [...document.querySelectorAll('.tool-chip')].map((b, i) => (b.getAttribute('aria-pressed') === 'true' ? i : -1)).filter((i) => i >= 0).join(','));
+  const lastChip = (await page.locator('.tool-chip').count()) - 1;
+  await page.locator('.tool-chip').nth(1).focus(); await page.keyboard.press('Enter');
+  const chipState = await pressed();
+  check('item 16: Enter on a tool chip sets aria-pressed (only that one)', chipState === '1', `pressed: ${chipState}`);
+  await page.locator('.tool-chip').nth(lastChip - 1).focus(); await page.keyboard.press('Space');
+  const chipState2 = await pressed();
+  check('item 16: Space on another chip moves aria-pressed', chipState2 === String(lastChip - 1), `pressed: ${chipState2}`);
   const note = await page.evaluate(() => { const n = document.getElementById('toolkitNote'); return { live: n?.getAttribute('aria-live'), text: n?.textContent }; });
-  check('item 16: aria-controls target is a polite live region with the tool text', note.live === 'polite' && note.text.startsWith('Python'), JSON.stringify(note));
+  check('item 16: aria-controls target is a polite live region with the tool text', note.live === 'polite' && note.text.length > 0 && note.text !== 'Pick a tool to peek inside my toolkit', JSON.stringify(note));
 
   await page.locator('.language-card').nth(1).focus(); await page.keyboard.press('Enter');
   await page.waitForTimeout(400);
@@ -235,6 +236,99 @@ async function scrollThrough(page) {
   await page.close();
 }
 
+// --- case files ------------------------------------------------------------------------------------------
+{
+  const { page, problems } = await open({ reducedMotion: 'reduce' });
+  const buttons = page.locator('[data-file]');
+  const count = await buttons.count();
+  const bad = [];
+  for (let i = 0; i < count; i += 1) {
+    const button = buttons.nth(i);
+    await button.focus(); await page.keyboard.press('Enter');
+    const state = await page.evaluate((index) => {
+      const d = document.getElementById('caseFile');
+      const card = document.querySelectorAll('[data-file]')[index].closest('.work-card');
+      return { open: d.open, title: document.getElementById('caseFileTitle')?.textContent, cardTitle: card.querySelector('h3').textContent, focusInside: d.contains(document.activeElement), ids: d.querySelectorAll('[id="caseFileTitle"]').length };
+    }, i);
+    if (i === 0) await axe(page, 'case file open');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('caseFile').open);
+    await page.waitForTimeout(50); // let the dialog's close event run before moving on
+    const after = await page.evaluate((index) => ({ open: document.getElementById('caseFile').open, back: document.activeElement === document.querySelectorAll('[data-file]')[index] }), i);
+    if (!state.open || state.title !== state.cardTitle || !state.focusInside || state.ids !== 1 || after.open || !after.back) bad.push(JSON.stringify({ i, ...state, ...after }));
+  }
+  check('case files: every OPEN FILE opens its own file, Escape closes it, focus returns', count === 4 && bad.length === 0, `${count} buttons ${bad.join(' | ')}`);
+  check('case files: no console errors', problems.length === 0, problems.join(' | '));
+  await page.close();
+}
+
+// --- 404 page and link-preview meta ------------------------------------------------------------------
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  const problems = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`${m.type()}: ${m.text()}`); });
+  page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()}`));
+  await page.goto(`${url}404.html`, { waitUntil: 'load' });
+  await page.waitForTimeout(1200);
+  const home = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, links: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')) }));
+  check('404: loads cleanly, has a heading and links home', problems.length === 0 && home.h1?.startsWith('Nothing') && home.links.includes('/'), JSON.stringify(home) + problems.join(' | '));
+  await axe(page, '404');
+  problems.length = 0;
+  await page.goto(`${url}devlog/`, { waitUntil: 'load' });
+  await page.waitForTimeout(1200);
+  const devlog = await page.evaluate(() => ({ posts: document.querySelectorAll('article.post').length, h1: document.querySelectorAll('h1').length, current: document.querySelector('[aria-current="page"]')?.getAttribute('href') }));
+  check('devlog: loads cleanly, one h1, posts, marks its nav link current', problems.length === 0 && devlog.posts > 0 && devlog.h1 === 1 && devlog.current === '/devlog/', JSON.stringify(devlog) + problems.join(' | '));
+  await axe(page, 'devlog');
+  await page.goto(url, { waitUntil: 'load' });
+  const meta = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]')]
+    .map((m) => [m.getAttribute('property') ?? m.getAttribute('name') ?? m.rel, m.content ?? m.href])));
+  const image = await page.request.get(`${url}og.png`);
+  check('meta: canonical, og:title/description/image (absolute) and the image exists', meta.canonical === 'https://filiposakkq.dev/' && meta['og:title'] && meta['og:description'] && /^https:\/\/filiposakkq\.dev\/og\.png$/.test(meta['og:image']) && meta['twitter:card'] === 'summary_large_image' && image.ok(), JSON.stringify(meta));
+  await page.close();
+}
+
+// --- Czech page (/cs/): same structure as the English one, hreflang both ways, script speaks Czech ------
+{
+  const shape = () => ({
+    lang: document.documentElement.lang,
+    canonical: document.querySelector('link[rel="canonical"]')?.href,
+    alternates: Object.fromEntries([...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [l.hreflang, l.href])),
+    switchTo: document.querySelector('.lang-switch')?.getAttribute('hreflang'),
+    cards: document.querySelectorAll('.work-card').length,
+    files: [...document.querySelectorAll('[data-file]')].map((b) => b.dataset.file).join(','),
+    templates: [...document.querySelectorAll('template[id^="file-"]')].map((t) => t.id).join(','),
+    chips: document.querySelectorAll('.tool-chip').length,
+    updates: document.querySelectorAll('.updates-list li').length,
+    h1: document.querySelectorAll('h1').length,
+  });
+  const en = await (async () => { const { page } = await open(); const s = await page.evaluate(shape); await page.close(); return s; })();
+  const { page, problems } = await open({ permissions: ['clipboard-read', 'clipboard-write'] });
+  await page.goto(`${url}cs/`, { waitUntil: 'load' });
+  await scrollThrough(page);
+  const cs = await page.evaluate(shape);
+  const same = ['cards', 'files', 'templates', 'chips', 'updates', 'h1'].filter((k) => en[k] !== cs[k]);
+  check('cs: same cards, case files, chips and log entries as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
+  const alt = (s) => s.alternates.en === 'https://filiposakkq.dev/' && s.alternates.cs === 'https://filiposakkq.dev/cs/' && s.alternates['x-default'] === 'https://filiposakkq.dev/';
+  check('cs: lang="cs", own canonical, hreflang alternates on both pages, header links to the other language', cs.lang === 'cs' && cs.canonical === 'https://filiposakkq.dev/cs/' && alt(cs) && alt(en) && cs.switchTo === 'en' && en.switchTo === 'cs', JSON.stringify({ en, cs }));
+  await axe(page, 'cs');
+  let bad = [];
+  for (const button of await page.$$('[data-file]')) {
+    await button.click();
+    const title = await page.evaluate(() => (document.querySelector('#caseFile').open ? document.querySelector('#caseFileTitle')?.textContent : null));
+    if (!title) bad.push(await button.getAttribute('data-file'));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#caseFile').open);
+    await page.waitForTimeout(50);
+  }
+  check('cs: every case file opens', bad.length === 0, bad.join(', '));
+  await page.click('.contact-card-copy-button');
+  await page.waitForTimeout(200);
+  const status = await page.evaluate(() => ({ status: document.querySelector('#contactStatus')?.textContent, label: document.querySelector('.copy-text')?.textContent }));
+  check('cs: the script uses Czech strings (copy status and label)', status.status === 'Jméno na Discordu je zkopírované.' && status.label === 'ZKOPÍROVÁNO ', JSON.stringify(status));
+  check('cs: no console errors or failed requests', problems.length === 0, problems.join(' | '));
+  await page.close();
+}
+
 // --- 6: screenshots ------------------------------------------------------------------------------------
 const shots = option('shots');
 if (shots) {
@@ -246,6 +340,15 @@ if (shots) {
     await page.screenshot({ path: path.join(shots, `main-${width}.png`), fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`layout ${width}px: no horizontal overflow`, overflow <= 0, `${overflow}px`);
+    await page.close();
+  }
+  for (const width of [360, 390, 1280]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    await page.goto(`${url}cs/`, { waitUntil: 'load' });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(shots, `main-cs-${width}.png`), fullPage: true });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(`layout cs ${width}px: no horizontal overflow`, overflow <= 0, `${overflow}px`);
     await page.close();
   }
 }
