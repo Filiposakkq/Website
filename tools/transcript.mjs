@@ -4,6 +4,7 @@
 //
 //   node tools/transcript.mjs --out=<dir> [--site=<dir>]      # write <dir>/<scenario>.txt
 //   node tools/transcript.mjs --diff=<dirA>,<dirB>             # show lines that differ between two recordings
+//   node tools/transcript.mjs --out=<dir> --lang=cs            # the same runs on the Czech page /cs/ (phase 10)
 //
 // `--site` defaults to sites/fsociety00/public. Random parts (relay IPs, latencies, redaction blocks, kernel
 // timestamps, memory counters) are normalized so that two runs of the same build produce identical files.
@@ -13,7 +14,7 @@ import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -41,6 +42,11 @@ if (option('diff')) {
 
 const siteDir = path.resolve(option('site') ?? path.join(root, 'sites/fsociety00/public'));
 const outDir = path.resolve(option('out') ?? 'transcripts');
+// --lang=cs plays the Czech page. The scenarios wait for English marker lines; on /cs/ they wait for the Czech text
+// of the same line, looked up in the game's own table, and every `[i18n] missing` warning counts as a problem.
+const lang = option('lang') ?? 'en';
+const CS = lang === 'cs' ? (await import(pathToFileURL(path.join(siteDir, 'js/i18n/cs.js')).href)).CS : {};
+const L = (text) => (typeof CS[text] === 'string' ? CS[text] : text);
 
 function loadPlaywright() {
   const bases = [process.env.PLAYWRIGHT_MODULE_PATH, process.cwd(), '/opt/npm-tools/node_modules', '/opt/node-tools/node_modules'];
@@ -69,7 +75,7 @@ function startServer() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const waitOutput = (page, text, timeout = 60000) => page.waitForFunction(
-  (needle) => document.getElementById('output').textContent.includes(needle), text, { timeout });
+  (needle) => document.getElementById('output').textContent.includes(needle), L(text), { timeout });
 
 async function sendCommand(page, text) {
   const input = page.locator('.tty-input');
@@ -135,7 +141,7 @@ async function captureWhen(page, marker) {
       if (window.__rows || !output.textContent.includes(needle)) return;
       window.__rows = [...output.children].map((el) => el.textContent.replace(/\u00a0/g, ' ').trimEnd());
     }).observe(output, { childList: true, subtree: true, characterData: true });
-  }, marker);
+  }, L(marker));
   await page.click('#initialize');
   await page.waitForFunction(() => window.__rows, null, { timeout: 90000 });
   return page.evaluate(() => window.__rows);
@@ -190,14 +196,16 @@ await Promise.all(Object.entries(scenarios).map(async ([name, run]) => {
   page.setDefaultTimeout(45000);
   const problems = [];
   page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-  page.on('console', (msg) => { if (msg.type() === 'error' && !/hello friend voice clip/i.test(msg.text())) problems.push(`console.error: ${msg.text()}`); });
+  page.on('console', (msg) => { if (msg.type() === 'error' && !/hello friend voice clip/i.test(msg.text())) problems.push(`console.error: ${msg.text()}`);
+    if (msg.text().startsWith('[i18n]')) problems.push(msg.text()); });
   try {
-    await page.goto(server.url);
+    await page.goto(lang === 'cs' ? `${server.url}cs/` : server.url);
     const captured = await run(page); // a scenario may return rows it captured itself
     await sleep(500);
     const text = captured ? `${captured.map(normalize).join('\n')}\n` : await dump(page);
     await writeFile(path.join(outDir, `${name}.txt`), text);
     console.log(`ok    ${name}${problems.length ? `  (${problems.length} problem(s): ${problems[0]})` : ''}`);
+    problems.slice(1).forEach((problem) => console.log(`        ${problem}`));
   } catch (error) {
     failed++;
     console.log(`FAIL  ${name}: ${error.message.split('\n')[0]}`);

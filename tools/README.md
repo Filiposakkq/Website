@@ -78,9 +78,10 @@ checks that every `discover('<id>')` call, every `caseFile('discover', '<id>')` 
 ## `transcript.mjs` — playthrough text recorder and differ (phase 3)
 
 ```sh
-node tools/transcript.mjs --out=/tmp/before                  # record 4 scripted playthroughs (reduced motion, ~1 min)
+node tools/transcript.mjs --out=/tmp/before                  # record 6 scripted playthroughs (reduced motion, ~1 min)
 node tools/transcript.mjs --site=<copy-of-public> --out=/tmp/after
 node tools/transcript.mjs --diff=/tmp/before,/tmp/after      # lines present in only one of the two recordings
+node tools/transcript.mjs --out=/tmp/cs --lang=cs            # the same runs on the Czech page /cs/ (phase 10)
 ```
 
 Plays both trust routes to victory (every shell command, the ghost prompt), the `abort` ending and the lock-out in
@@ -89,6 +90,10 @@ kernel timestamps, memory counter), so two recordings of the same build are iden
 every story line that was not changed on purpose is still there. `--diff` compares sets of lines, not their order,
 and exits 1 when anything differs. To record the baseline of an older commit, check it out into a scratch directory and
 pass its `sites/fsociety00/public` as `--site`. It judges text only, not looks or sound.
+
+`--lang=cs` (phase 10) opens `/cs/` instead: the scenarios wait for the Czech text of their marker lines (looked up in
+`js/i18n/cs.js`) and print every `[i18n] missing cs: …` warning of the run as a problem, which makes it the quickest way
+to find untranslated text.
 
 ## `audio-lint.mjs` — audio engine lint (phase 2)
 

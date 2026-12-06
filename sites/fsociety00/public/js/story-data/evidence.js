@@ -34,17 +34,25 @@
 // toward the three page layers, never replace them.
 
 import { CASE } from './constants.js';
+import { t } from '../i18n.js';
+
+// Language (phase 10): the dossier text (group, title, source, summary, detail) and the route labels are translated
+// once here (../i18n/cs/board.js); ids, codes, types and files stay English (code and players type them).
+const localize = (records) => records.map((item) => ({
+  ...item,
+  ...Object.fromEntries(['group', 'title', 'source', 'summary', 'detail'].map((field) => [field, t(item[field])])),
+}));
 
 export const EVIDENCE_TYPES = ['INTERCEPT', 'ARTIFACT', 'SIGNAL', 'INTEL', 'COMPROMISED'];
 export const EVIDENCE_STATES = ['hidden', 'locked', 'unlocked', 'decrypted', 'compromised'];
 export const EVIDENCE_FOUND = ['cat', 'story', 'echo', 'scan', 'intercept', 'connect'];
 
 export const ROUTE_LABELS = {
-  unknown: 'UNKNOWN // BACKCHANNEL',
-  watcher: 'WATCHER // SESSION OPERATOR',
+  unknown: t('UNKNOWN // BACKCHANNEL'),
+  watcher: t('WATCHER // SESSION OPERATOR'),
 };
 
-export const EVIDENCE = [
+export const EVIDENCE = localize([
   // ---- the original nine (text unchanged since phase 1; migrated to the schema)
   {
     id: 'lock-header',
@@ -375,7 +383,7 @@ export const EVIDENCE = [
     links: ['page-script', 'erased-list'],
     found: 'cat',
   },
-];
+]);
 
 /** The ids of the records the first version of the board knew (used by the temporary compatibility view in 4.1). */
 export const ORIGINAL_IDS = EVIDENCE.slice(0, 9).map((item) => item.id);

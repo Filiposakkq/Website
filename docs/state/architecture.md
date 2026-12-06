@@ -22,6 +22,7 @@ Valid on `main` at `9cde29f` (phase 9; phases 5, 6, 7 and 9 were merged on 2026-
 | `rain.js` | `createRain(canvas)` returns `{ setOpacity, setIntensity, pause, resume, destroy }`; pauses when hidden or at opacity 0 (phase 5.6); reacts live to reduced motion and `quiet-motion`; draws every other column under `body.perf-lite`; `setIntensity` follows the trace (phase 5.4, `story.js createTrace`) |
 | `perf.js` | Phase 5.6 adaptive quality: `startPerfMonitor({ allowOverride })` sets `body.perf-lite` on weak devices (≤ 4 cores, ≤ 4 GB, or touch + short side under 500 px) or after two 2 s windows averaging over 28 ms per frame (sampled every ~10 s); one-way. `?perf=full|lite` forces it on developer hosts only (localhost and `*.workers.dev` previews since phase 7.6, never production). `looksWeak` / `sustainedSlow` are pure and checked by `tools/perf.mjs` |
 | `source.js` | Third layer of the Level 01 key (console message). Do not touch lightly |
+| `i18n.js` | Phase 10 (branch `overhaul/phase-10-czech`, not on `main` yet): `LANG` (`cs` when `<html lang="cs">`, i.e. on `/cs/`; in Node `FSOC_LANG`, else `en`), `t(english, vars)`, `tn(n, one, other, vars)` (three Czech plural forms), `tx` (the DSL's literal translation), `usedKeys()`. The table `i18n/cs.js` (parts in `i18n/cs/*.js`, keyed by the English text) is imported only on the Czech page; a missing entry shows the English text and warns `[i18n] missing cs: …` once. Story constructors in `story-data/dsl.js` translate their literal text; `log()` and the boot log constructors never do; UI code calls `t()`. See `docs/overhaul/phase-10-czech.md` |
 
 ## Rules every new code must follow
 
@@ -33,7 +34,8 @@ Valid on `main` at `9cde29f` (phase 9; phases 5, 6, 7 and 9 were merged on 2026-
 6. **Rain:** `createRain` is created once from `story.js`; there is no `window.setRain`.
 7. **Dialogs** are native `<dialog>` with `showModal()`; scope `display:flex` rules to `[open]`.
 8. **Fixed-position overlays must not live inside `.screen`.** An animated `filter`/`transform` on `.screen` makes it the containing block, so "fixed" text lands in the middle of the whole scrolled log, not the window (the "hello, friend." bug). Put them in a layer appended to `body` (see `say(..., { floating: true })`).
-9. **Do not break** (see `CLAUDE.md`): the three-layer Level 01 key and `unlock`, audio only after the launch click, reduced motion and `quiet-motion`, dev panel only on localhost and preview (today: localhost only; preview comes with phase 7.6), no real IP/location, 11px minimum, only transform/opacity animations, Worker names in `wrangler.jsonc`.
+9. **Visible text goes through `t()`** (phase 10): a new UI string or story line needs its Czech entry in `js/i18n/cs/*.js`; commands, file names and machine output stay English (`log()` for an untranslated story line).
+10. **Do not break** (see `CLAUDE.md`): the three-layer Level 01 key and `unlock`, audio only after the launch click, reduced motion and `quiet-motion`, dev panel only on localhost and preview (today: localhost only; preview comes with phase 7.6), no real IP/location, 11px minimum, only transform/opacity animations, Worker names in `wrangler.jsonc`.
 
 ## Known issues
 

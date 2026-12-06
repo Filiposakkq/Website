@@ -1482,6 +1482,7 @@ body.quiet-motion .case-panel.is-opening, body.quiet-motion .case-panel.is-openi
   letter-spacing: 0.04em;
   cursor: pointer;
 }
+:lang(cs) .case-tab { letter-spacing: 0; } /* ODPOSLECH, TRASOVÁNÍ: as long as INTERCEPT, keep a margin on phones */
 .case-tab.is-active { border-color: #8bffa1; color: #eafff0; background: #0b2412; }
 .case-grid {
   display: grid;
@@ -1585,6 +1586,8 @@ body.quiet-motion .case-panel.is-opening, body.quiet-motion .case-panel.is-openi
   overflow: auto;
   overscroll-behavior: contain;
 }
+/* The Czech state words are longer (NEPOZOROVÁNO, DEŠIFROVÁNO): a wider first column on /cs/ (phase 10). */
+:lang(cs) .case-row { grid-template-columns: 100px 32px minmax(0, 1fr); }
 .case-row {
   display: grid;
   grid-template-columns: 84px 32px minmax(0, 1fr);
@@ -1768,6 +1771,7 @@ body.quiet-motion .case-panel.is-opening, body.quiet-motion .case-panel.is-openi
   .case-footer-note { display: none; }
   .case-network { min-height: 240px; }
   .case-row { grid-template-columns: 76px 28px minmax(0, 1fr); }
+  :lang(cs) .case-row { grid-template-columns: 96px 28px minmax(0, 1fr); }
 }
 }
 

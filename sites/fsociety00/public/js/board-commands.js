@@ -12,6 +12,7 @@
 // `decrypt` loses nothing: the output is there when the board is opened again.
 
 import { createRegistry } from './commands.js';
+import { t } from './i18n.js';
 import { registerHackingCommands } from './hacking-commands.js';
 import {
   BOARD_PROMPT, BOARD_USE_SHELL, BOARD_SHELL_WORDS, BOARD_HELP_HINT, BOARD_MYSTERY,
@@ -19,7 +20,8 @@ import {
 
 const MAX_LINES = 300;
 const MAX_HISTORY = 50;
-const STATE_WORD = { unlocked: 'read', decrypted: 'decrypted', locked: 'locked', compromised: 'lost' };
+const STATE_WORD = Object.fromEntries(Object.entries({ unlocked: 'read', decrypted: 'decrypted', locked: 'locked', compromised: 'lost' })
+  .map(([state, word]) => [state, t(word)]));
 
 /**
  * @param {{ caseFile: object, audio: object, session: object, motionReduced: () => boolean, getTrace: () => (object|null) }} deps
@@ -80,7 +82,7 @@ export function createBoardCommands({
       audio.play('file-read');
       const known = caseFile.getView().items.filter((item) => item.state !== 'hidden' && item.state !== 'sealed');
       if (!known.length) {
-        line('no records yet.', 'dim');
+        line(t('no records yet.'), 'dim');
         return;
       }
       known.forEach((item) => line(`${item.code.padEnd(4)} ${(STATE_WORD[item.state] ?? item.state).padEnd(10)} ${item.title}`, 'dim'));
@@ -92,18 +94,18 @@ export function createBoardCommands({
     run(args) {
       if (!args[0]) {
         audio.play('file-read');
-        line('usage: open <id|code>', 'dim');
+        line(t('usage: {usage}', { usage: 'open <id|code>' }), 'dim');
         return;
       }
       const item = caseFile.find(args[0]);
       if (!item) {
         audio.play('cmd-fail');
-        line(`open: ${args[0]}: no such node`, 'warn');
+        line(t('open: {node}: no such node', { node: args[0] }), 'warn');
         return;
       }
       caseFile.select(item.id);
       const shown = caseFile.getView().items.find((entry) => entry.id === item.id);
-      line(`selected ${item.code}  ${shown?.title ?? ''}`.trimEnd(), 'ok');
+      line(t('selected {code}  {title}', { code: item.code, title: shown?.title ?? '' }).trimEnd(), 'ok');
     },
   });
 
@@ -127,7 +129,7 @@ export function createBoardCommands({
     lastSaid = index;
     resting = BOARD_MYSTERY.rest;
     audio.play('key-tick-mystery');
-    line(`<???> ${pool[index]}`, 'mystery');
+    line(`<???> ${t(pool[index])}`, 'mystery');
   }
 
   /** Runs one typed line. Resolves when it has finished; an abort of the session is swallowed here. */
@@ -142,14 +144,14 @@ export function createBoardCommands({
       const word = text.split(/\s+/)[0].toLowerCase();
       if (!registry.find(word) && BOARD_SHELL_WORDS.includes(word)) {
         audio.play('cmd-fail');
-        line(BOARD_USE_SHELL, 'dim');
+        line(t(BOARD_USE_SHELL), 'dim');
       } else {
         await registry.dispatch(text, {}, line);
       }
     } catch (error) {
       if (error?.name !== 'AbortError') {
         console.error('A board command failed.', error);
-        line('that command failed.', 'warn');
+        line(t('that command failed.'), 'warn');
       }
     } finally {
       running = false;
@@ -173,7 +175,7 @@ export function createBoardCommands({
     introduce() {
       if (introduced) return;
       introduced = true;
-      line(BOARD_HELP_HINT, 'dim');
+      line(t(BOARD_HELP_HINT), 'dim');
     },
     /** A new run: the log, the history and the reminder start over. */
     reset() {

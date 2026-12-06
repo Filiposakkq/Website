@@ -28,7 +28,7 @@ Read [`README.md`](README.md) first. Added 2026-12-06 at the owner's request (no
 
 **One code base, one string table keyed by the English text** (gettext style), not keyed ids and not a second copy of the story:
 
-- `js/i18n.js` exports `LANG` (`'cs'` when `<html lang="cs">`, else `'en'`; read once at load), `t(english, vars?)` and `plural(n, forms)`. On the English page `t()` returns the English text (with `{name}` placeholders filled); on the Czech page it looks the text up in `js/i18n/cs.js`. The Czech table is loaded **only on the Czech page** (a dynamic `import()` with top-level `await`), so the English page downloads nothing new.
+- `js/i18n.js` exports `LANG` (`'cs'` when `<html lang="cs">`, else `'en'`; read once at load), `t(english, vars?)` and `tn(n, one, other, vars?)` (Czech has three plural forms: the entry for the key `one|other` is an array of three). On the English page `t()` returns the English text (with `{name}` placeholders filled); on the Czech page it looks the text up in `js/i18n/cs.js`. The Czech table is loaded **only on the Czech page** (a dynamic `import()` with top-level `await`), so the English page downloads nothing new.
 - A missing entry on the Czech page shows the English text and logs `[i18n] missing cs: …` once (a console warning that the smoke test treats as a failure on `/cs/`).
 - The story constructors in `story-data/dsl.js` (`line`, `type`, `say`, `bar`, `parts`, `choice` labels) translate their **literal** text themselves, so the story files keep their English text inline and unchanged; text built at run time by a function calls `t()` with a template itself. System log constructors (`klog`, `svc`, `probe`, `memtest`, `cmd`) and a new `log()` (an untranslated `line`) never translate.
 - Data tables and UI code call `t()` explicitly.
@@ -41,7 +41,8 @@ Read [`README.md`](README.md) first. Added 2026-12-06 at the owner's request (no
 - The **boot log** (BIOS, GRUB, kernel log, systemd service lines, the login): real machines print it in English whatever the locale. The boot's story lines (the unlisted partition, the three warnings, "unauthorized access detected", the failed trace) are Czech.
 - **Page source**: `styles.css`, `js/source.js` (including the layer-3 console message) and the code comments are shared by both pages and stay English; the Czech page's own markup keeps the layer-1 `<meta>` and comment **byte-identical** to the English page. The `[!]` margin note of `cs/index.html` stays English too, like the other two notes (all three are quoted in Czech by their evidence records on the board).
 - `"hello, friend."` and `"bonsoir."`: the voice clip is English (and stays as it is), so its line on screen stays the words you hear.
-- Words a Czech player expects in English in a hacker/terminal setting: `GAME OVER`, `LEVEL 01`, `TRACE` in the HUD label, `OK`/`FAILED`, `ACCESS GRANTED`, `ROOT`, `PID`, `IDS`, `relay`, `log`. Each is listed in `cs.js` as identical, so the completeness check still sees it.
+- Words a Czech player expects in English in a hacker/terminal setting: `GAME OVER`, `LEVEL 01`, `OK`/`FAILED`, `ACCESS GRANTED`, `ROOT`, `PID`, `IDS`, the `[ALERT]` tag. Each is listed in `cs.js` as identical, so the completeness check still sees it. (Changed in 10.2: the HUD's `TRACE` label is Czech after all, `TRASOVÁNÍ ZA 04:49`, so it reads as one phrase with the clock.)
+- Terms used throughout: trace = trasování, relay = relé, case file = spis, evidence board = nástěnka (důkazů), record = záznam, guest (session) = (relace) hosta, `[REDACTED]` = `[UTAJENO]` where it is prose (redaction inside machine output and page source stays as it is).
 
 ### How the Czech reads (decision, Claude, 2026-12-06)
 
@@ -91,10 +92,10 @@ Commit and push after **every row** (see "Checkpoints" in the master README). St
 |---|---|---|---|
 | 10.0 Plan | done | (this push) | phase file, tracker row, three decision rows, `CLAUDE.md` exception |
 | 10.1 Plumbing | done | 67826ff | i18n.js, cs.js + parts, DSL translates, boot log via `log()`, clip URL and `page/index.html` fixed, `cs/index.html`, EN/CZ links + hreflang, tool servers serve `/cs/`. English transcript of the six scripted runs identical to `main` (transcript.mjs, the earlier goto timeout was a one-off); full smoke 56/56 on 67826ff (**last green commit: 67826ff**); transcript.mjs board wait fixed (`.case-dialog[open]`) |
-| 10.2 UI chrome and launch screen | done | (this push) | power panel, skip control (whole phrases), HUD labels, terminal and quick-bar labels, source viewer (`tn` plurals), say announcements, trust-choice errors; `cs/ui.js` |
-| 10.3 Boot and intro story | done | (this push) | `cs/story.js`; two run-time lines became templates (`[ALERT] {ip} flagged`, `ETA RESET: {clock}`); checked in Chromium up to the trust choice |
-| 10.4 Level 01 and help | done | (this push) | `cs/level.js`; help summaries translate in `commands.js helpLines` (`summaryVars` for the hint cost); system output stays English |
-| 10.5 Case file, evidence, board | todo | | |
+| 10.2 UI chrome and launch screen | done | 31200e9 | power panel, skip control (whole phrases), HUD labels, terminal and quick-bar labels, source viewer (`tn` plurals), say announcements, trust-choice errors; `cs/ui.js` |
+| 10.3 Boot and intro story | done | 31200e9 | `cs/story.js`; two run-time lines became templates (`[ALERT] {ip} flagged`, `ETA RESET: {clock}`); checked in Chromium up to the trust choice |
+| 10.4 Level 01 and help | done | 31200e9 | `cs/level.js`; help summaries translate in `commands.js helpLines` (`summaryVars` for the hint cost); system output stays English |
+| 10.5 Case file, evidence, board | done | (this push) | `cs/board.js`: board panels, states, tabs, timeline, assessment texts, the 22 evidence records (margin notes quoted in English with a Czech gloss), board commands and `<???>`'s board lines, trace meter. Czech state column and tabs get a little more room (`:lang(cs)` rules in `styles.css`). `transcript.mjs --lang=cs` plays the six scripted runs on `/cs/` (Czech marker lines from the table, `[i18n]` warnings reported): all six finish; the only missing entries left are 10.6/10.7 text. English transcript still identical to `main` |
 | 10.6 Hacking commands | todo | | |
 | 10.7 Ghost, ending, endings, TRACED | todo | | |
 | 10.8 Tests | todo | | |
@@ -102,7 +103,11 @@ Commit and push after **every row** (see "Checkpoints" in the master README). St
 
 ## Implementation notes
 
-### Resume point (2026-12-06, 10.1 wip)
+### Resume point (2026-12-06, after 10.5)
+
+- 10.1–10.5 done and pushed. **Next: 10.6** (`story-data/hacking.js` MESSAGES, pass titles and row words, `TOPOLOGY_NODES` labels ≤ 8 characters; `hacking-commands.js` inline lines such as `new nodes: {n}`, `read with: …`, `captured: …`, `decrypting …`; the hacking command summaries `map the network` …), then **10.7** (ghost, ending, endings, TRACED, reveal: run `node tools/transcript.mjs --out=<dir> --lang=cs` and translate every `[i18n] missing cs` it prints; the ghost session table and `erased.list   ghost.sh` should become `log()`; "hello, friend." and "bonsoir." are identity entries). Helpers used so far live in the session scratchpad only (key scan: static `t('…')`/`tn(` literals vs the table; duplicate keys across parts): 10.8 moves both into `validate-story`.
+
+### Resume point (2026-12-06, 10.1 wip) (historical)
 
 - 10.1 plumbing is written and pushed as wip (see the Checkpoint log row). The Czech page boots in Chromium and only warns `[i18n] missing cs` (expected: the tables are empty). **First thing next:** find why `node tools/transcript.mjs --out=<dir>` now times out on `page.goto` for the English page (validate-story passes; suspects: the server line changed in `transcript.mjs`, or the voice clip URL in `audio.js`), then diff against an English recording of `main` (the tool's board wait was fixed to `.case-dialog[open]` in this push), run the full smoke, mark 10.1 done. Then 10.2–10.7 fill `js/i18n/cs/*.js`. Machine-output lines such as `erased.list   ghost.sh` and the ghost session table should use `log()` (untranslated).
 
