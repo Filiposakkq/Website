@@ -638,6 +638,12 @@ if (story) {
   const trigger = {
     hidden: true, offsetWidth: 0, classList: { add() {}, remove() {} }, querySelector: () => ({ textContent: '' }), setAttribute() {}, addEventListener() {},
   };
+  // Since phase 9 the case file also marks <body> (`case-available`) when the board unlocks. A stand-in body
+  // is enough here; it stays for the later sections, which build case files too.
+  const bodyClasses = new Set();
+  globalThis.document ??= {
+    body: { classList: { toggle: (name, on) => (on ? bodyClasses.add(name) : bodyClasses.delete(name)), contains: (name) => bodyClasses.has(name) } },
+  };
   const make = (route) => {
     const file = createCaseFile({ trigger, getTraceLeft: () => secs, audio: { play: (cue) => cues.push(cue) } });
     file.start(route);
@@ -652,6 +658,7 @@ if (story) {
     const file = make('unknown');
     expect(file.discover('lock-header') === true && file.discover('lock-header') === false, 'discover returns true once, then false');
     expect(trigger.hidden === false, 'the first evidence reveals the CASE FILE trigger');
+    expect(bodyClasses.has('case-available'), 'the first evidence marks the page body case-available');
     expect(file.discover('watcher-log') === false, 'the other route\'s record cannot be discovered');
     expect(file.discover('net-beacon') === false && file.discover('srv-ledger') === false, 'a plain discover cannot open intercept or scan records');
     expect(file.snapshot().discoveries.join() === 'lock-header' && cues.join() === 'evidence-unlock', 'a discovery is readable and plays evidence-unlock once');
