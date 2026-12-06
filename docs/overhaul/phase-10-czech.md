@@ -78,8 +78,8 @@ Read [`README.md`](README.md) first. Added 2026-12-06 at the owner's request (no
 ## Verification
 
 - `node tools/validate-story.mjs` (including the both-languages check), `node tools/smoke.mjs` (English scenarios unchanged plus the Czech ones), `node tools/a11y.mjs` (both pages), `bash tools/check-fonts.sh`, `node tools/check-animations.mjs`, `node tools/main-site.mjs`, CI on the PR.
-- `node tools/transcript.mjs` before and after: the English text of the four scripted playthroughs is unchanged.
-- Owner: proofread `js/i18n/cs.js` and `cs/index.html`; play `/cs/` on a phone (both routes, victory, TRACED); check that the Czech lines fit the screen on a 360 px phone.
+- `node tools/transcript.mjs` before and after: the English text of the six scripted playthroughs is unchanged.
+- Owner: proofread `js/i18n/cs/*.js` and `cs/index.html`; play `/cs/` on a phone (both routes, victory, TRACED); check that the Czech lines fit the screen on a 360 px phone.
 
 ## Done when
 
@@ -97,15 +97,18 @@ Commit and push after **every row** (see "Checkpoints" in the master README). St
 | 10.3 Boot and intro story | done | 31200e9 | `cs/story.js`; two run-time lines became templates (`[ALERT] {ip} flagged`, `ETA RESET: {clock}`); checked in Chromium up to the trust choice |
 | 10.4 Level 01 and help | done | 31200e9 | `cs/level.js`; help summaries translate in `commands.js helpLines` (`summaryVars` for the hint cost); system output stays English |
 | 10.5 Case file, evidence, board | done | 9f460fd | `cs/board.js`: board panels, states, tabs, timeline, assessment texts, the 22 evidence records (margin notes quoted in English with a Czech gloss), board commands and `<???>`'s board lines, trace meter. Czech state column and tabs get a little more room (`:lang(cs)` rules in `styles.css`). `transcript.mjs --lang=cs` plays the six scripted runs on `/cs/` (Czech marker lines from the table, `[i18n]` warnings reported): all six finish; the only missing entries left are 10.6/10.7 text. English transcript still identical to `main` |
-| 10.6 Hacking commands | done | (this push) | `cs/hacking.js`: help summaries, scan titles and table words, intercept titles, every message, result lines (`nové uzly: 2`, `[důkaz] e12 …`), trace-path labels (`ty`, `relé 1`, `cíl`, `[UTAJENO]`). Packet rows, dumped files and decrypted frames stay English (raw machine output) |
-| 10.7 Ghost, ending, endings, TRACED | done | (this push) | `cs/endings.js`: <???>'s return, sdb9 opening, the ghost script and panel, the first voice and assessments, the reveal, the secure line, shutdown, game-over panels and stats, the takeover, TRACED. The erased list and the ghost session table are `log()` (file content). A game-over title is one two-line key (`'SESSION
-COMPROMISED'` → `RELACE / NARUŠENA`) so the words agree. `transcript.mjs --lang=cs`: all six runs finish with **no** `[i18n] missing` warning, and what stays English in them is machine output, commands, the boot log and the two clip lines. English transcript identical to `main` |
-| 10.8 Tests | todo | | |
+| 10.6 Hacking commands | done | eff2d15 | `cs/hacking.js`: help summaries, scan titles and table words, intercept titles, every message, result lines (`nové uzly: 2`, `[důkaz] e12 …`), trace-path labels (`ty`, `relé 1`, `cíl`, `[UTAJENO]`). Packet rows, dumped files and decrypted frames stay English (raw machine output) |
+| 10.7 Ghost, ending, endings, TRACED | done | acfbac1 | `cs/endings.js`: <???>'s return, sdb9 opening, the ghost script and panel, the first voice and assessments, the reveal, the secure line, shutdown, game-over panels and stats, the takeover, TRACED. The erased list and the ghost session table are `log()` (file content). A game-over title is one two-line key (`'SESSION\nCOMPROMISED'` → `RELACE / NARUŠENA`) so the words agree. `transcript.mjs --lang=cs`: all six runs finish with **no** `[i18n] missing` warning, and what stays English in them is machine output, commands, the boot log and the two clip lines. English transcript identical to `main` |
+| 10.8 Tests | done | (this push) | `validate-story` "Czech text" section: every static `t('…')`/`tn(` key, both ternary branches, `usedKeys()` of the story data and the data tables read through `t` (hacking messages, scan and intercept words, board strings, topology labels, ghost panel, game-over texts, assessments, timeline kinds) has a Czech entry; no key in two parts; no stale entry; placeholders match; plurals have three forms; two-line keys stay two lines; Czech `<???>` lines lowercase, keyless and nameless; documentation-range addresses only; `cs/index.html` (lang, identical `sdb9` lines, hreflang both ways, launch links, absolute assets). `smoke`: the helpers look up the Czech text of their English marker lines (`L()`), and 5 `czech …` scenarios: launch screen and links, key layers + `source index.html` + board + `unknown` victory, phone reduced `watcher` victory, hints + lock-out panel, trace expiry → TRACED panel; full run 61/61. `a11y`: the same screens on `/cs/`, clean at 1280x800 and 390x844 (found the Czech name of the map's FIT button: fixed, `Celá mapa`) |
 | 10.9 Links and docs, PR | todo | | |
 
 ## Implementation notes
 
-### Resume point (2026-12-06, after 10.7)
+### Resume point (2026-12-06, after 10.8)
+
+- 10.1–10.8 done and pushed (last green commit: the 10.8 push, smoke 61/61). **Next: 10.9**: the main site's Czech fsociety00 card already points to `https://fsociety.filiposakkq.dev/cs/` in the working tree with a `main-site.mjs` check (run `node tools/main-site.mjs`), then CHANGELOG, README, owner checklist (Czech proofreading and phone test), story bible note, tracker row, and the PR to `main` (not merged).
+
+### Resume point (2026-12-06, after 10.7) (historical)
 
 - 10.1–10.7 done and pushed: every text of the game has a Czech entry (the transcript tool finds none missing). **Next: 10.8 tests**: `validate-story` (every static `t('…')` / `tn(` key and every DSL-recorded key has a Czech entry, no stale or duplicate keys across `i18n/cs/*.js`, placeholders match, plural arrays have three forms, Czech third-voice lines lowercase and keyless, Czech page redaction and layer-1 lines byte-identical), `smoke` (Czech scenarios on `/cs/`: launch + language links, both trust routes to victory, TRACED, lock-out, key layers and `unlock`, `source index.html` reads `/cs/index.html`, no `[i18n]` warnings), `a11y` (`/cs/` screens). Then **10.9** (main-site link, docs, PR).
 

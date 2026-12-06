@@ -18,10 +18,10 @@ export default {
   INTERCEPT: 'ODPOSLECH',
   COMPROMISED: 'NARUŠENO',
   EVIDENCE: 'DŮKAZY',
-  'EVIDENCE LIST': 'SEZNAM DŮKAZŮ',
+  'EVIDENCE LIST': 'DŮKAZY (SEZNAM)', // tab names contain the visible tab word (accessible name rule)
   MAP: 'MAPA',
   'NETWORK MAP': 'MAPA SÍTĚ',
-  'PACKET INTERCEPT LOG': 'ZÁZNAM ODPOSLECHU PAKETŮ',
+  'PACKET INTERCEPT LOG': 'ODPOSLECH PAKETŮ (ZÁZNAM)',
   TRACE: 'TRASOVÁNÍ',
   'TRACE STATUS': 'STAV TRASOVÁNÍ',
   COMMANDS: 'PŘÍKAZY',
@@ -69,7 +69,7 @@ export default {
   'Zoom out': 'Oddálit',
   'Zoom in': 'Přiblížit',
   FIT: 'CELÁ',
-  'Fit the whole map': 'Zobrazit celou mapu',
+  'Fit the whole map': 'Celá mapa', // the accessible name must contain the visible word (CELÁ)
   'CONNECT MODE // select a node or row to link with {code}': 'REŽIM SPOJENÍ // vyber uzel nebo řádek ke spojení s {code}',
   'Drag to pan, wheel or pinch to zoom. Select a node to inspect it.': 'Tažením posuneš, kolečkem nebo sevřením prstů přiblížíš. Výběrem uzel prohlédneš.',
   'Evidence map. Arrow keys pan, plus and minus zoom, Home fits the map. The nodes are buttons.':

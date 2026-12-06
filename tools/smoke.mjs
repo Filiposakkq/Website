@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // SMOKE_SITE_DIR lets a run use a snapshot copy, so editing the sources during a long run is safe.
@@ -67,6 +67,23 @@ function startServer() {
 
 // ------------------------------------------------------------------- helpers
 
+// Phase 10: the Czech page. A scenario with `path: 'cs/'` opens /cs/; the helpers below then wait for the Czech text
+// of the same English marker lines (looked up in the game's own table), so one helper serves both pages. On /cs/ an
+// `[i18n] missing cs` console warning fails the scenario like any other warning.
+const { CS } = await import(pathToFileURL(path.join(siteDir, 'js/i18n/cs.js')).href);
+const isCzech = (page) => new URL(page.url()).pathname.startsWith('/cs/');
+/** The text the page shows for an English line: `*** reason ***` and `<voice> line` are translated inside. */
+function L(page, text, vars) {
+  if (!isCzech(page)) return vars ? text.replace(/\{(\w+)\}/g, (m, name) => String(vars[name] ?? m)) : text;
+  const banner = /^\*\*\* (.+) \*\*\*$/.exec(text);
+  if (banner) return `*** ${L(page, banner[1])} ***`;
+  const voice = /^(<[^>]+> )(.+)$/.exec(text);
+  if (voice) return voice[1] + L(page, voice[2]);
+  const czech = typeof CS[text] === 'string' ? CS[text] : text;
+  return vars ? czech.replace(/\{(\w+)\}/g, (m, name) => String(vars[name] ?? m)) : czech;
+}
+const SIGNAL_ENDS = '// you are a ghost. this is where the signal ends.';
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Headless Chromium builds may lack the codec for the voice clip: not a game bug.
@@ -96,7 +113,7 @@ function watch(page, problems, allow = []) {
 }
 
 const waitOutput = (page, text, timeout = 90000) => page.waitForFunction(
-  (needle) => document.getElementById('output').textContent.includes(needle), text, { timeout },
+  (needle) => document.getElementById('output').textContent.includes(needle), L(page, text), { timeout },
 );
 
 // "Shown" works for both the hidden-attribute panels and native <dialog> elements.
@@ -182,30 +199,32 @@ async function winGame(page) {
   const ghost = page.locator('button.choice:not(.locked)');
   await ghost.waitFor({ timeout: 90000 });
   await ghost.click();
-  await waitOutput(page, 'this is where the signal ends.', 240000);
+  await waitOutput(page, SIGNAL_ENDS, 240000);
   // The third voice came back once when sdb9 opened, in order, on the open line (phase 4b).
-  const back = await page.evaluate(() => {
+  const back = await page.evaluate((needles) => {
     const texts = [...document.getElementById('output').children].map((row) => row.textContent.trim());
-    const at = (needle) => texts.findIndex((text) => text.includes(needle));
-    return [at('close it.'), at('<???> read it before you run it.'), at('this channel is not on my list.'), at('<???> it is not on any list.'), at('that was not me.'), at('this is where the signal ends.')];
-  });
+    return needles.map((needle) => texts.findIndex((text) => text.includes(needle)));
+  }, ['close it.', '<???> read it before you run it.', 'this channel is not on my list.', '<???> it is not on any list.', 'that was not me.', SIGNAL_ENDS]
+    .map((text) => L(page, text)));
   if (back.some((index) => index < 0) || back.some((index, i) => i > 0 && index <= back[i - 1])) throw new Error(`the third voice should return in order when sdb9 opens: ${JSON.stringify(back)}`);
   // The watcher's last retry is met by a blue secure line and the third voice (phase 4b).
-  const finale = await page.evaluate(() => {
+  const finale = await page.evaluate((needles) => {
     const rows = [...document.getElementById('output').children];
     const texts = rows.map((row) => row.textContent.trim());
     const at = (needle) => texts.findIndex((text) => text.includes(needle));
     const blue = (needle) => { const row = rows[at(needle)]; return row ? getComputedStyle(row).color : ''; };
     return {
-      order: [at('=== LEVEL 01 COMPLETE ==='), at('retry attempt detected'), at('let me back in'), at('establishing secure line'), at('secure line established'), at('reconnect: BLOCKED'), at('i did not do that.'), at('<???> that door is closed.'), at('<???> sleep. we will call when it is time.'), at('this is where the signal ends.')],
-      colors: [blue('establishing secure line'), blue('secure line established'), blue('reconnect: BLOCKED')],
+      order: needles.map(at),
+      colors: [blue(needles[3]), blue(needles[4]), blue(needles[5])],
     };
-  });
+  }, ['=== LEVEL 01 COMPLETE ===', '[ALERT] watcher connection: retry attempt detected', 'let me back in. he is not what-', 'establishing secure line',
+    'secure line established // agency channel', '[watcher] reconnect: BLOCKED // peer sealed', 'i did not do that.', '<???> that door is closed.',
+    '<???> sleep. we will call when it is time.', SIGNAL_ENDS].map((text) => L(page, text)));
   if (finale.order.some((index) => index < 0) || finale.order.some((index, i) => i > 0 && index <= finale.order[i - 1])) throw new Error(`the level should end with the watcher's retry, the secure line and <???>, in order: ${JSON.stringify(finale.order)}`);
   if (finale.colors.some((color) => color !== 'rgb(77, 166, 255)')) throw new Error(`the secure line bar and its lines should be blue: ${JSON.stringify(finale.colors)}`);
   // The ghost script closed the trace request (phase 3.5): the HUD says so and the clock is stopped.
   const closed = await page.evaluate(() => document.querySelector('#hud .lbl')?.textContent);
-  if (closed !== 'TRACE CLOSED') throw new Error(`after ghost.sh the HUD should read TRACE CLOSED, reads ${closed}`);
+  if (closed !== L(page, 'TRACE CLOSED')) throw new Error(`after ghost.sh the HUD should read TRACE CLOSED, reads ${closed}`);
   // Victory is an exit path too: the logo's ambient jitter and every other timer must be gone.
   await sleep(500);
   const pending = await page.evaluate(async () => (await import('/js/session.js')).currentSession().pending());
@@ -215,7 +234,7 @@ async function winGame(page) {
 async function loseByLockout(page) {
   for (let left = 2; left >= 0; left--) {
     await sendCommand(page, 'unlock wrong-key-000');
-    await waitOutput(page, `attempts left: ${left}`);
+    await waitOutput(page, L(page, 'unlock: invalid key. attempts left: {n}', { n: left }));
   }
   await waitOutput(page, '*** LOCKED OUT ***');
   await waitShown(page, '#powerPanel', 60000);
@@ -232,8 +251,8 @@ async function spendHints(page) {
   // so wait for the full hint text before sending the next one.
   // (Two hints only: the third one reveals the console part and has its own scenario.)
   const hints = [
-    'markup, styles, and script.',
-    'then read each listed file.',
+    'three parts. inspect the page layers: markup, styles, and script.',
+    'on desktop try ctrl+u or dev tools. on mobile use `source map` here, then read each listed file.',
   ];
   for (const tail of hints) {
     await sendCommand(page, 'hint');
@@ -1911,6 +1930,125 @@ scenarios.push({
   },
 });
 
+// ------------------------------------------------------------- the Czech page (phase 10)
+// /cs/ runs the same code with the Czech table: the launch screen and the links between the two pages, both trust
+// routes to the end, the lock-out and TRACED, the three key layers and "source index.html" reading /cs/index.html.
+// Any untranslated text the run reaches fails it (the "[i18n] missing cs" warning).
+const CZECH_REDUCED = { ...DESKTOP, reducedMotion: 'reduce' };
+const CZECH_PHONE = { ...MOBILE, reducedMotion: 'reduce' };
+const recordConsole = ({ page }) => { page.logs = []; page.on('console', (msg) => page.logs.push(msg.text())); };
+
+scenarios.push({
+  name: 'czech: launch screen in Czech, EN/CZ links and hreflang on both pages',
+  contextOptions: CZECH_REDUCED,
+  path: 'cs/',
+  async run({ page }) {
+    const read = () => page.evaluate(() => ({
+      lang: document.documentElement.lang,
+      path: location.pathname,
+      link: document.querySelector('.launch-lang')?.getAttribute('href'),
+      linkLang: document.querySelector('.launch-lang')?.getAttribute('hreflang'),
+      box: (({ width, height }) => [width, height])(document.querySelector('.launch-lang').getBoundingClientRect()),
+      alternates: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => l.hreflang).sort().join(','),
+      button: document.getElementById('initialize').textContent.trim(),
+    }));
+    await waitShown(page, '#launch');
+    const cs = await read();
+    if (cs.lang !== 'cs' || cs.link !== '/' || cs.linkLang !== 'en') throw new Error(`Czech launch screen: ${JSON.stringify(cs)}`);
+    if (cs.alternates !== 'cs,en,x-default') throw new Error(`Czech hreflang: ${cs.alternates}`);
+    if (cs.box[0] < 44 || cs.box[1] < 44) throw new Error(`the EN link is smaller than 44 px: ${cs.box}`);
+    await page.click('.launch-lang');
+    await page.waitForFunction(() => location.pathname === '/' && document.documentElement.lang === 'en');
+    await waitShown(page, '#launch');
+    const en = await read();
+    if (en.link !== '/cs/' || en.linkLang !== 'cs' || en.alternates !== 'cs,en,x-default') throw new Error(`English launch screen: ${JSON.stringify(en)}`);
+    if (en.button === cs.button) throw new Error(`the launch button should differ between the pages: "${cs.button}"`);
+    await page.click('.launch-lang');
+    await page.waitForFunction(() => location.pathname === '/cs/' && document.documentElement.lang === 'cs');
+  },
+});
+
+scenarios.push({
+  name: 'czech reduced: key layers, source index.html, board, then trust unknown -> victory',
+  contextOptions: CZECH_REDUCED,
+  path: 'cs/',
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    // the three layers of the Level 01 key are where they are on the English page
+    const layers = await page.evaluate(() => ({
+      one: document.querySelector('meta[name="sdb9-part-one"]')?.content ?? '',
+      two: getComputedStyle(document.documentElement).getPropertyValue('--sdb9-part-two').trim(),
+    }));
+    if (!layers.one || !layers.two) throw new Error(`key layers 1 and 2 missing on /cs/: ${JSON.stringify(layers)}`);
+    // help is Czech, the commands are not
+    await sendCommand(page, 'help');
+    await waitOutput(page, 'commands:');
+    // the page source shown is the Czech page itself, still redacted
+    await sendCommand(page, 'source index.html');
+    await page.waitForSelector('.source-viewer .source-body[role="region"]');
+    const viewer = await page.evaluate(() => document.querySelector('.source-viewer').textContent);
+    if (!viewer.includes('<html lang="cs"')) throw new Error('source index.html on /cs/ should show /cs/index.html');
+    if (viewer.includes('content="ghost"') || !viewer.includes('█')) throw new Error('the Czech page source leaked a key value');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.source-viewer'));
+    // the board speaks Czech
+    await sendCommand(page, 'board');
+    await page.waitForSelector('.case-dialog[open]');
+    const board = await page.evaluate(() => document.querySelector('.case-dialog').textContent);
+    if (!board.includes(CS['CASE FILE // INTELLIGENCE DASHBOARD']) || board.includes('INTELLIGENCE DASHBOARD')) throw new Error('the board should be in Czech');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.case-dialog[open]', { state: 'detached' });
+    await waitShown(page, '#promptLine');
+    await winGame(page);
+  },
+});
+
+scenarios.push({
+  name: 'czech phone reduced: trust watcher (typed) -> victory',
+  contextOptions: CZECH_PHONE,
+  path: 'cs/',
+  async run({ page }) {
+    await playToShell(page, { who: 'watcher', how: 'type', reduced: true });
+    await winGame(page);
+  },
+});
+
+scenarios.push({
+  name: 'czech reduced: three hints whisper key layer 3 to the console, then lock-out -> Czech game-over panel',
+  contextOptions: CZECH_REDUCED,
+  path: 'cs/',
+  beforeLoad: recordConsole,
+  async run({ page }) {
+    await playToShell(page, { who: 'watcher', how: 'click', reduced: true });
+    await spendHints(page);
+    await sendCommand(page, 'hint');
+    await waitOutput(page, 'the markup comment, a CSS custom property, and the JavaScript console each hold one part.', 30000);
+    if (!page.logs.some((text) => text.includes('[sdb9] key :: layer 3/3'))) throw new Error('the layer 3 console message did not appear on /cs/');
+    await loseByLockout(page);
+    const panel = await page.evaluate(() => ({
+      title: document.getElementById('powerTitle').textContent,
+      stats: document.getElementById('powerStats').textContent,
+    }));
+    const [first, second] = CS['LOCKED\nOUT'].split('\n');
+    if (panel.title !== first + second || !panel.stats.includes(CS['TRUSTED WATCHER'])) throw new Error(`panel: ${JSON.stringify(panel)}`);
+  },
+});
+
+scenarios.push({
+  name: 'czech reduced: trace expiry -> TRACED in Czech',
+  contextOptions: CZECH_REDUCED,
+  path: 'cs/',
+  async run({ page }) {
+    await playToShell(page, { who: 'unknown', how: 'click', reduced: true });
+    await spendHints(page);
+    await waitOutput(page, '*** TRACE COMPLETE ***', 150000);
+    await waitOutput(page, 'CONNECTION SEVERED BY REMOTE HOST.', 60000);
+    await waitShown(page, '#powerPanel', 30000);
+    const title = await page.evaluate(() => document.getElementById('powerTitle').textContent);
+    if (title !== CS['YOU WERE\nTRACED'].replace('\n', '')) throw new Error(`TRACED panel title: ${title}`);
+  },
+});
+
 // --------------------------------------------------------------------- runner
 
 // Phase 9.5: --viewport=WxH runs the phone scenarios (viewport under 600 px wide) at that size, e.g. 360x740; the
@@ -1937,7 +2075,7 @@ async function runScenario(browser, server, scenario) {
   try {
     if (!scenario.shippedWindow) await serveTestWindow(page);
     if (scenario.beforeLoad) await scenario.beforeLoad({ page, context });
-    await page.goto(server.url);
+    await page.goto(`${server.url}${scenario.path ?? ''}`);
     await scenario.run({ page, context, server });
     await sleep(300);
   } catch (error) {
