@@ -1,4 +1,5 @@
 import { createQuickBar } from './quickbar.js';
+import { t } from './i18n.js';
 
 const INTERACTIVE = 'button, a, input, textarea, select, summary, [contenteditable], [tabindex]';
 
@@ -53,7 +54,7 @@ export function createTerminal({ out, promptLine, scroll, onKeyPress = () => {},
     input.setAttribute('autocorrect', 'off');
     input.spellcheck = false;
     input.enterKeyHint = 'go';
-    input.setAttribute('aria-label', 'terminal');
+    input.setAttribute('aria-label', t('terminal'));
     promptLine.appendChild(input);
 
     input.addEventListener('input', () => {

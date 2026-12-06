@@ -6,6 +6,7 @@
 
 import { renderChoices } from './choices.js';
 import { GHOST_PANEL, GHOST_PROMPT } from './story-data/ghost.js';
+import { t } from './i18n.js';
 
 /** @param {import('./context.js').GameContext} ctx */
 export function createGhost(ctx) {
@@ -40,7 +41,7 @@ export function createGhost(ctx) {
         closePrompt();
         choices.lock();
         await cmd(GHOST_PROMPT.button, 40);
-        caseFile.decide('ghost-run', ...GHOST_PROMPT.decisions.tapped);
+        caseFile.decide('ghost-run', ...GHOST_PROMPT.decisions.tapped.map((text) => t(text)));
         ok = true;
       } else if (raw === null) {
         break;
@@ -49,17 +50,17 @@ export function createGhost(ctx) {
         if (GHOST_PROMPT.runs.includes(typed)) {
           closePrompt();
           choices.lock();
-          caseFile.decide('ghost-run', ...GHOST_PROMPT.decisions.typed);
+          caseFile.decide('ghost-run', ...GHOST_PROMPT.decisions.typed.map((text) => t(text)));
           ok = true;
         } else if (typed === 'ls') {
           line(GHOST_PROMPT.listing);
         } else if (GHOST_PROMPT.catCommands.includes(typed)) {
           caseFile.inspectGhostScript();
           GHOST_PROMPT.script.forEach((text, index) => line(text, index < 2 ? 'dim' : ''));
-          line(GHOST_PROMPT.inspected, 'ok');
+          line(t(GHOST_PROMPT.inspected), 'ok');
         } else if (typed) {
-          line(`command not found: ${raw.trim()}`, 'warn');
-          line(GHOST_PROMPT.hint, 'dim');
+          line(t('command not found: {command}', { command: raw.trim() }), 'warn');
+          line(t(GHOST_PROMPT.hint), 'dim');
         }
       }
     }
@@ -93,15 +94,15 @@ export function createGhost(ctx) {
     const list = element('div', 'ghost-steps');
     stepRows = steps.map((text, index) => {
       const row = element('div', 'ghost-step');
-      const state = element('span', 'ghost-step-state', 'WAIT');
-      row.append(element('span', 'ghost-step-number', `0${index + 1}`), element('span', 'ghost-step-name', text), state);
+      const state = element('span', 'ghost-step-state', t('WAIT'));
+      row.append(element('span', 'ghost-step-number', `0${index + 1}`), element('span', 'ghost-step-name', t(text)), state);
       list.appendChild(row);
       return { row, state };
     });
     const progress = element('div', 'ghost-progress');
     progress.appendChild(document.createElement('span'));
-    panel.append(element('div', 'ghost-label', GHOST_PANEL.label), element('div', 'ghost-title', GHOST_PANEL.title),
-      element('div', 'ghost-subtitle', GHOST_PANEL.subtitle), list, progress);
+    panel.append(element('div', 'ghost-label', t(GHOST_PANEL.label)), element('div', 'ghost-title', GHOST_PANEL.title),
+      element('div', 'ghost-subtitle', t(GHOST_PANEL.subtitle)), list, progress);
     sequence.appendChild(panel);
     document.body.appendChild(sequence);
     lastAudioStep = -1;
@@ -117,7 +118,7 @@ export function createGhost(ctx) {
     stepRows.forEach(({ row, state }, index) => {
       const status = index < active ? 'DONE' : index === active ? 'ACTIVE' : 'WAIT';
       row.dataset.state = status.toLowerCase();
-      state.textContent = status;
+      state.textContent = t(status);
     });
     sequence.style.setProperty('--ghost-progress', String(active / steps.length));
   }

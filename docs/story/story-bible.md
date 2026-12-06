@@ -65,7 +65,7 @@ The other route's evidence appears as "SEALED // OTHER BRANCH".
 
 - Lowercase, short lines, no exclamation marks, calm menace; typos and cut-offs are a device ("the key to open it is-").
 - unknown is warm but evasive; the watcher is cold and procedural; `<???>` is flat, brief and commanding; system messages are terse and technical (`[ALERT] ...`, `*** ... ***`).
-- Everything is English. Names of real people, real IPs and real places are never used.
+- Everything is English, except the Czech page `/cs/` (phase 10): the same story, translated through `js/i18n/cs.js`; commands, machine output, voice handles and the lines `I can see you.`, `hello, friend.` and `bonsoir.` stay English there. The third voice's Czech lines keep its rules (lowercase, no key text, no names; checked by `validate-story`). Names of real people, real IPs and real places are never used.
 
 ## 6. Loose ends and contradictions in the current code
 

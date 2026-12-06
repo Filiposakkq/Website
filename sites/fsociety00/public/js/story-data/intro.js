@@ -7,6 +7,7 @@
 
 import { rand } from '../util.js';
 import { TRACE } from './constants.js';
+import { t } from '../i18n.js';
 import {
   line, blank, type, say, typing, cmd, svc, bar, wait, sfx, scene, gfx, flash, burst, corrupt, blackout, rain, logo,
   wipe, trace, caseFile, run, parts,
@@ -190,7 +191,7 @@ const cutOff = [
   wait(1200),
   line('[ALERT] IDS: unexpected outbound session observed', 'warn'),
   wait(500),
-  line(() => `[ALERT] 203.0.113.${rand(1, 254)} flagged`, 'warn'),
+  line(() => t('[ALERT] {ip} flagged', { ip: `203.0.113.${rand(1, 254)}` }), 'warn'),
   wait(500),
   line('[ALERT] trace rate doubled', 'warn'),
   trace('boost'),

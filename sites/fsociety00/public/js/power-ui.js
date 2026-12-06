@@ -2,6 +2,7 @@
 // starting the story in a fresh state.
 
 import { openModal, closeModal } from './modals.js';
+import { t } from './i18n.js';
 
 /**
  * @param {object} deps
@@ -23,8 +24,8 @@ export function createPowerUi({ beginSession, startStory, screen, out, line, wai
 
   const REBOOT_STAGES = [
     'DISPLAY RAILS ONLINE', 'FRAME BUFFER SYNCHRONIZED', 'LOCAL CONSOLE MOUNTED', 'GUEST SESSION READY', 'LINK STABLE',
-  ];
-  const LAUNCH_STAGES = ['NEGOTIATING DISPLAY MODE', 'VERIFYING LOCAL CONSOLE', 'OPENING GUEST SESSION'];
+  ].map((stage) => t(stage));
+  const LAUNCH_STAGES = ['NEGOTIATING DISPLAY MODE', 'VERIFYING LOCAL CONSOLE', 'OPENING GUEST SESSION'].map((stage) => t(stage));
 
   async function launchStory() {
     if (initialize.disabled) return;
@@ -47,7 +48,7 @@ export function createPowerUi({ beginSession, startStory, screen, out, line, wai
     closeModal(launch);
     launch.classList.remove('initializing', 'departing');
     initialize.disabled = false;
-    initializeLabel.textContent = '[ INITIALIZE SYSTEM ]';
+    initializeLabel.textContent = t('[ INITIALIZE SYSTEM ]');
     launchStatus.textContent = '';
     screen.classList.add('boot-entry');
     void startStory();
@@ -65,11 +66,11 @@ export function createPowerUi({ beginSession, startStory, screen, out, line, wai
     screen.classList.remove('shutdown', 'intrusion');
     screen.style.opacity = '1';
     out.replaceChildren();
-    label.textContent = 'FSOCIETY00 // EMERGENCY SHUTDOWN'; // a game over may have changed it (endings.js showAftermath)
+    label.textContent = t('FSOCIETY00 // EMERGENCY SHUTDOWN'); // a game over may have changed it (endings.js showAftermath)
     byId('powerStats').hidden = true; // the last run's stats do not belong to the reboot
-    title.innerHTML = 'RESTORING<br>CONSOLE';
-    status.innerHTML = 'LOCAL DISPLAY <span>///</span> LINK INITIALIZATION';
-    restart.textContent = '[ REINITIALIZING... ]';
+    title.innerHTML = t('RESTORING<br>CONSOLE');
+    status.innerHTML = t('LOCAL DISPLAY <span>///</span> LINK INITIALIZATION');
+    restart.textContent = t('[ REINITIALIZING... ]');
     for (const stage of REBOOT_STAGES) {
       bootLog.textContent = stage;
       await wait(680);
@@ -78,10 +79,10 @@ export function createPowerUi({ beginSession, startStory, screen, out, line, wai
     panel.classList.remove('rebooting');
     closeModal(panel);
     screen.classList.add('recovering');
-    title.innerHTML = 'SESSION<br>TERMINATED';
-    status.innerHTML = 'REMOTE SESSION CLOSED <span>///</span> LOCAL DISPLAY OFFLINE';
-    bootLog.textContent = 'AWAITING LOCAL INPUT';
-    restart.textContent = '[ REBOOT SYSTEM ]';
+    title.innerHTML = t('SESSION<br>TERMINATED');
+    status.innerHTML = t('REMOTE SESSION CLOSED <span>///</span> LOCAL DISPLAY OFFLINE');
+    bootLog.textContent = t('AWAITING LOCAL INPUT');
+    restart.textContent = t('[ REBOOT SYSTEM ]');
     restart.disabled = false;
     document.body.classList.remove('powering-down');
     setRain(0, true);
@@ -89,7 +90,7 @@ export function createPowerUi({ beginSession, startStory, screen, out, line, wai
     byId('hud')?.remove();
     byId('traceVignette')?.remove();
     caseFile.start();
-    line('LOCAL CONSOLE RESTORED', 'dim');
+    line(t('LOCAL CONSOLE RESTORED'), 'dim');
     audio.setScene('boot');
     void startStory();
     await wait(1900);

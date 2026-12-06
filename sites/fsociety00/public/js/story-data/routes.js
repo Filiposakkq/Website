@@ -5,6 +5,7 @@
 
 import { TRACE } from './constants.js';
 import { formatClock } from '../util.js';
+import { t } from '../i18n.js';
 import {
   line, blank, say, typing, wait, sfx, gfx, burst, trace, caseFile, label, goto, choice, run, parts,
 } from './dsl.js';
@@ -72,7 +73,7 @@ const traceReset = [
   trace('slow'),
   trace('mode', { mode: 'lethal' }),
   trace('set', { secs: TRACE.afterTrust }),
-  line(() => `ETA RESET: ${formatClock(TRACE.afterTrust)}`, 'dim'),
+  line(() => t('ETA RESET: {clock}', { clock: formatClock(TRACE.afterTrust) }), 'dim'),
   wait(900),
   typing(1500),
   say('unknown', 'five minutes. no extensions.', { cls: 'warn', speed: 70 }),

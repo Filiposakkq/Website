@@ -6,8 +6,12 @@
 // addresses are shown (story-data/hacking.js); nothing here reads or shows a real IP, location or identity.
 
 import { CASE } from './story-data/constants.js';
-import { TOPOLOGY_NODES } from './story-data/hacking.js';
+import { TOPOLOGY_NODES as NODES } from './story-data/hacking.js';
 import { pad2 } from './util.js';
+import { t, tx } from './i18n.js';
+
+// The labels (you, relay 1, target) and `[REDACTED]` in the page's language; addresses stay as they are.
+const TOPOLOGY_NODES = NODES.map((node) => ({ label: t(node.label), address: tx(node.address) }));
 
 const BAR_WIDTH = 16;
 
@@ -39,9 +43,9 @@ const rowText = (node, index, reached) => `[${index === 0 || index <= reached ? 
 export function topologyLines(secsLeft) {
   const state = topologyState(secsLeft);
   return [
-    `trace ${bar(state.progress)} ${state.percent}%`,
+    t('trace {bar} {percent}%', { bar: bar(state.progress), percent: state.percent }),
     ...TOPOLOGY_NODES.map((node, index) => rowText(node, index, state.reached)),
-    `hops remaining: ${state.hopsLeft}`,
+    t('hops remaining: {n}', { n: state.hopsLeft }),
   ];
 }
 
@@ -80,7 +84,7 @@ export function createTopologyView(container) {
           row.classList.toggle('is-reached', index === 0);
           mark.textContent = index === 0 ? '[x]' : '[ ]';
         }
-        meter.textContent = 'trace: not counting yet';
+        meter.textContent = t('trace: not counting yet');
         return null;
       }
       const state = topologyState(secsLeft);
@@ -92,7 +96,7 @@ export function createTopologyView(container) {
         row.classList.toggle('is-reached', reached);
         mark.textContent = reached ? '[x]' : '[ ]';
       }
-      meter.textContent = `trace ${bar(state.progress)} ${pad2(state.percent)}%  hops remaining: ${state.hopsLeft}`;
+      meter.textContent = `${t('trace {bar} {percent}%', { bar: bar(state.progress), percent: pad2(state.percent) })}  ${t('hops remaining: {n}', { n: state.hopsLeft })}`;
       return state;
     },
   };

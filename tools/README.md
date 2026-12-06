@@ -51,6 +51,13 @@ Notes:
 - Audio cannot be heard in headless runs. The smoke only checks that nothing throws, that no `AudioContext` exists before the launch click, and that a reboot leaves no source node running (a test-only probe installed with `addInitScript`; the game exposes no global). Levels and tails are in `audio-lint.mjs`.
 - **Trace window in tests (phase 4b.0b).** The shipped window after the trust choice is 300 s (`TRACE.afterTrust`). The timing scenarios (trace expiry, lost evidence, hints) would need minutes of real time at 300 s, so the runner serves the page a `story-data/constants.js` whose `afterTrust` is `TEST_WINDOW` (120 s) through a Playwright route; every other number follows from it (map, loss thresholds as a share of the window, `ETA RESET`). The shipped code has no test hook. A scenario with `shippedWindow: true` is served the real file (`reduced: the shipped trace window ... is five minutes`). If you rename or reformat the `afterTrust:` line the runner stops at startup instead of silently testing the wrong window.
 - A full run takes a few minutes because the story runs in real time (scenarios run in parallel).
+- **The Czech page (phase 10).** Scenarios whose name starts with `czech` open `/cs/` (a scenario's `path: 'cs/'`): the
+  launch screen and the EN/CZ links and `hreflang` on both pages, key layers 1 and 2 and `source index.html` showing
+  `/cs/index.html` (still redacted), the board in Czech, both trust routes to the end (desktop and phone), three hints
+  whispering layer 3 to the console, the lock-out and TRACED with their Czech panels. The helpers take the English
+  marker lines and, on `/cs/`, wait for their Czech text from `js/i18n/cs.js` (`L()` in the script), so the English
+  scenarios check exactly what they checked before. Any `[i18n] missing cs` warning fails a Czech scenario, like any
+  other console warning. `node tools/smoke.mjs --only=czech` runs just these (about a minute).
 
 ## `validate-story.mjs` — story data and engine check (phase 3)
 
@@ -75,12 +82,21 @@ text that prints a key layer), proves with 17 mutations of the real data that ea
 checks that every `discover('<id>')` call, every `caseFile('discover', '<id>')` story node and every id in
 `story-data/level01.js` names an existing record that a plain `discover` may reach.
 
+Phase 10 added a **Czech text** section: no key is in two parts of `js/i18n/cs/*.js`; every text the game asks for has a
+Czech entry (string literals given to `t()` / `tn()` and both branches of `t(a ? 'x' : 'y')`, every key looked up while
+the validator ran the story and the case file, and the story data the endings, the ghost script and the hacking commands
+translate when they show it); no entry is left over (its key no longer appears in the code); placeholders match; counted
+phrases have three forms; the third voice's Czech lines keep its rules; Czech text uses documentation-range addresses
+only; and `cs/index.html` is `lang="cs"`, has the `hreflang` links, links the English page, loads assets by absolute
+paths and has the same `sdb9` lines (key layer 1, margin note) byte for byte as the English page.
+
 ## `transcript.mjs` — playthrough text recorder and differ (phase 3)
 
 ```sh
-node tools/transcript.mjs --out=/tmp/before                  # record 4 scripted playthroughs (reduced motion, ~1 min)
+node tools/transcript.mjs --out=/tmp/before                  # record 6 scripted playthroughs (reduced motion, ~1 min)
 node tools/transcript.mjs --site=<copy-of-public> --out=/tmp/after
 node tools/transcript.mjs --diff=/tmp/before,/tmp/after      # lines present in only one of the two recordings
+node tools/transcript.mjs --out=/tmp/cs --lang=cs            # the same runs on the Czech page /cs/ (phase 10)
 ```
 
 Plays both trust routes to victory (every shell command, the ghost prompt), the `abort` ending and the lock-out in
@@ -89,6 +105,10 @@ kernel timestamps, memory counter), so two recordings of the same build are iden
 every story line that was not changed on purpose is still there. `--diff` compares sets of lines, not their order,
 and exits 1 when anything differs. To record the baseline of an older commit, check it out into a scratch directory and
 pass its `sites/fsociety00/public` as `--site`. It judges text only, not looks or sound.
+
+`--lang=cs` (phase 10) opens `/cs/` instead: the scenarios wait for the Czech text of their marker lines (looked up in
+`js/i18n/cs.js`) and print every `[i18n] missing cs: …` warning of the run as a problem, which makes it the quickest way
+to find untranslated text.
 
 ## `audio-lint.mjs` — audio engine lint (phase 2)
 
@@ -148,7 +168,8 @@ node tools/a11y.mjs --json               # machine-readable
 ```
 
 Plays through the launch dialog, boot, trust choice, Level 01 shell, case board, source viewer, developer console and
-the game-over panel (a 20 s trace window is served to the page) and runs axe-core's WCAG 2.1 A/AA rules on each.
+the game-over panel (a 20 s trace window is served to the page) and runs axe-core's WCAG 2.1 A/AA rules on each, then
+does the same on the Czech page `/cs/` (screens named `cs: ...`, phase 10).
 axe-core is a dev-only download, looked up in `$AXE_CORE_PATH`, `E:\node-tools\node_modules`, the working directory
 and the npm global root. Status (2026-11-30): 11 findings, listed with their fixes in the phase 9 file's resume point.
 It judges markup, not experience: a screen-reader run by a person is still needed.

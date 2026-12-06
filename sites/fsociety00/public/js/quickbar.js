@@ -4,6 +4,8 @@
 // arguments opens a second row (files, evidence ids); `unlock` only fills the prompt: the key must be typed.
 // Created by tty.js, which shows it with a pending readCommand and hides it when that settles.
 
+import { t } from './i18n.js';
+
 /**
  * @param {{ run: (text: string) => void, fill: (text: string) => void, step: (direction: number) => void,
  *   enter: () => void, onKeyboard: () => void }} actions  step/enter: the history chips; onKeyboard: the keyboard
@@ -15,7 +17,7 @@ export function createQuickBar({ run, fill, step, enter, onKeyboard }) {
   bar.id = 'quickbar';
   bar.className = 'quickbar';
   bar.setAttribute('role', 'toolbar');
-  bar.setAttribute('aria-label', 'Quick commands');
+  bar.setAttribute('aria-label', t('Quick commands'));
   bar.hidden = true;
   document.body.appendChild(bar);
 
@@ -40,7 +42,7 @@ export function createQuickBar({ run, fill, step, enter, onKeyboard }) {
 
   // History first (phones have no arrow keys): ↑ ↓ recall a command into the prompt, ⏎ runs what is there.
   function historyChips() {
-    return [['↑', 'Previous command', () => step(-1)], ['↓', 'Next command', () => step(1)], ['⏎', 'Run the prompt', enter]]
+    return [['↑', t('Previous command'), () => step(-1)], ['↓', t('Next command'), () => step(1)], ['⏎', t('Run the prompt'), enter]]
       .map(([label, name, onPick]) => {
         const button = chip(label, onPick);
         button.setAttribute('aria-label', name);
@@ -77,7 +79,7 @@ export function createQuickBar({ run, fill, step, enter, onKeyboard }) {
   function args(entry) {
     const values = entry.args();
     if (!values.length) { run(entry.text); return; } // nothing to pick: the command explains its usage
-    render([chip('◂ back', top), ...values.map((value) => chip(value, () => run(`${entry.text} ${value}`)))]);
+    render([chip(t('◂ back'), top), ...values.map((value) => chip(value, () => run(`${entry.text} ${value}`)))]);
   }
 
   // Arrow keys move along the toolbar (one tab stop), Home/End jump to the ends.

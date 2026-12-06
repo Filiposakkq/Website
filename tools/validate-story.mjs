@@ -1288,5 +1288,113 @@ console.log('\ndeveloper hosts');
   for (const host of denied) expect(!isDeveloperHost(host), `denied: ${host === '' ? '(empty)' : String(host)}`);
 }
 
+// ---- the Czech page (phase 10): every text the game shows has a Czech entry, and the entries are sound
+console.log('\nCzech text (phase 10)');
+{
+  const { usedKeys } = await load('i18n.js');
+  const { PARTS, CS } = await load('i18n/cs.js');
+  const site = path.join(root, 'sites/fsociety00/public');
+  const sources = [];
+  const walk = async (dir) => {
+    const { readdir } = await import('node:fs/promises');
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) { if (!['i18n', 'dev'].includes(entry.name)) await walk(full); } else if (entry.name.endsWith('.js') && entry.name !== 'i18n.js') sources.push([entry.name, await readFile(full, 'utf8')]);
+    }
+  };
+  await walk(path.join(site, 'js'));
+
+  // 1. No key is in two parts of the table (a second entry would silently win).
+  const owner = new Map();
+  const doubled = [];
+  for (const [part, table] of Object.entries(PARTS)) for (const key of Object.keys(table)) { if (owner.has(key)) doubled.push(`${key} (${owner.get(key)}, ${part})`); else owner.set(key, part); }
+  expect(!doubled.length, `no key is in two parts of i18n/cs/*.js${doubled.length ? `: ${doubled.slice(0, 5).join('; ')}` : ''}`);
+
+  // 2. Every text the game asks for has an entry. The keys: string literals given to t() / tn() in the code (also both
+  //    branches of `t(a ? 'x' : 'y')`), every key looked up while this validator ran the story and the case file, and the
+  //    story data the endings, the ghost script and the hacking commands translate when they show it.
+  const STR = String.raw`'((?:[^'\\]|\\.)*)'`;
+  const unquote = (text) => text.replace(/\\'/g, "'").replace(/\\n/g, '\n').replace(/\\\\/g, '\\');
+  const required = new Map(); // key -> where
+  const need = (key, where) => { if (typeof key === 'string' && /[A-Za-z]/.test(key) && !required.has(key)) required.set(key, where); };
+  for (const [name, source] of sources) {
+    for (const m of source.matchAll(new RegExp(String.raw`\b(?:t|translate)\(\s*` + STR, 'g'))) need(unquote(m[1]), name);
+    for (const m of source.matchAll(new RegExp(String.raw`\btn\([^,]+,\s*` + STR + String.raw`\s*,\s*` + STR, 'g'))) need(`${unquote(m[1])}|${unquote(m[2])}`, name);
+    for (const m of source.matchAll(/\bt\(([^()]*?\?[^()]*?)\)/g)) for (const b of m[1].matchAll(new RegExp(String.raw`[?:]\s*` + STR, 'g'))) need(unquote(b[1]), name);
+  }
+  usedKeys().forEach((key) => need(key, 'looked up during this run'));
+  const hacking = await load('story-data/hacking.js');
+  const { GHOST_PANEL, GHOST_PROMPT } = await load('story-data/ghost.js');
+  const { GAME_OVER, TAKEOVER } = await load('story-data/endings.js');
+  const { TRACED } = await load('story-data/traced.js');
+  const { ASSESSMENTS } = await load('story-data/ending.js');
+  const data = [
+    ...Object.values(hacking.MESSAGES), ...hacking.SCAN_IDLE, hacking.BOARD_USE_SHELL, hacking.BOARD_HELP_HINT, ...hacking.BOARD_MYSTERY.lines,
+    ...hacking.SCAN_PASSES.flatMap((pass) => [pass.title, ...pass.rows.map((row) => row.text ?? row)]),
+    ...hacking.INTERCEPT_PASSES.map((pass) => pass.title), hacking.INTERCEPT_IDLE.title, hacking.INTERCEPT_IDLE.nothing,
+    ...hacking.TOPOLOGY_NODES.flatMap((node) => [node.label, node.address]),
+    GHOST_PANEL.label, GHOST_PANEL.subtitle, ...GHOST_PANEL.steps, 'WAIT', 'ACTIVE', 'DONE', GHOST_PROMPT.inspected, GHOST_PROMPT.hint,
+    ...Object.values(GHOST_PROMPT.decisions).flat(),
+    GAME_OVER.closed.statusLine, GAME_OVER.closed.kicker, ...GAME_OVER.closed.title, ...GAME_OVER.closed.phases.flat(), GAME_OVER.powerDownLine,
+    ...Object.values(GAME_OVER.panels).flatMap((panel) => [panel.label, panel.title.join('\n'), panel.status]),
+    TAKEOVER.kicker, ...TAKEOVER.title, ...TAKEOVER.stages, ...TAKEOVER.afterLines,
+    TRACED.reason, TRACED.inputLocked, TRACED.aftermath.label, TRACED.aftermath.title.join('\n'), TRACED.aftermath.status,
+    ...Object.values(ASSESSMENTS).map(([text]) => text), 'LOCKED OUT', 'SESSION COMPROMISED', 'DEVELOPER SHUTDOWN TEST',
+  ];
+  data.forEach((key) => need(key, 'story data'));
+  // The timeline shows each event's kind in capitals (board-ui.js: `t(entry.kind.toUpperCase())`).
+  const caseSource = sources.find(([name]) => name === 'casefile.js')[1];
+  [...caseSource.matchAll(/recordEvent\('([a-z]+)'/g)].forEach((m) => need(m[1].toUpperCase(), 'timeline kind'));
+  const missing = [...required].filter(([key]) => CS[key] === undefined);
+  expect(!missing.length, `every text the game shows has a Czech entry (${required.size} keys)${missing.length ? `; missing: ${missing.slice(0, 6).map(([k, w]) => `${JSON.stringify(k)} (${w})`).join(', ')}${missing.length > 6 ? ' ...' : ''}` : ''}`);
+
+  // 3. No entry is left over: its key is a text the code still contains (a changed English line leaves its old entry
+  //    behind) or one of the keys above.
+  // (Searched as quoted text in the code; a regex over all literals would trip on apostrophes in comments.)
+  const code = sources.map(([, source]) => source).join('\n');
+  const escaped = (text) => text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+  const quoted = (text) => code.includes(`'${escaped(text)}'`) || code.includes(`"${text}"`) || code.includes(`\`${text}\``);
+  const known2 = (key) => required.has(key) || quoted(key) || (key.includes('|') && key.split('|').every(quoted))
+    || (key.includes('\n') && key.split('\n').every(quoted));
+  const stale = Object.keys(CS).filter((key) => !known2(key));
+  expect(!stale.length, `no Czech entry is left over (${Object.keys(CS).length} entries)${stale.length ? `; stale: ${stale.slice(0, 6).map((k) => JSON.stringify(k)).join(', ')}` : ''}`);
+
+  // 4. Placeholders match and counted phrases have the three Czech forms.
+  const holes = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+  const badHoles = Object.entries(CS).filter(([key, value]) => (Array.isArray(value) ? value : [value]).some((form) => holes(form) !== holes(key.includes('|') ? key.split('|')[1] : key)));
+  expect(!badHoles.length, `every entry keeps the placeholders of its key${badHoles.length ? `: ${badHoles.slice(0, 4).map(([k]) => JSON.stringify(k)).join(', ')}` : ''}`);
+  const plural = Object.entries(CS).filter(([key]) => key.includes('|'));
+  expect(plural.every(([, value]) => Array.isArray(value) && value.length === 3 && value.every((form) => typeof form === 'string' && form)), `counted phrases have three Czech forms (${plural.length})`);
+  expect(Object.entries(CS).every(([key, value]) => key.includes('|') || (typeof value === 'string' && value.length > 0)), 'every other entry is one non-empty string');
+  expect(Object.entries(CS).every(([key, value]) => !key.includes('\n') || String(value).split('\n').length === key.split('\n').length), 'two-line titles stay two lines');
+
+  // 5. The third voice in Czech keeps its rules: lowercase, no exclamation marks, nothing about the key or a name.
+  if (story) {
+    const everyNode = (nodes) => nodes.flatMap((node) => [node, ...everyNode(node.then ?? []), ...everyNode(node.else ?? [])]);
+    const said = story.segments.flatMap((segment) => everyNode(segment.nodes)).filter((node) => node.type === 'say' && node.who === 'mystery').map((node) => node.text);
+    const czech = [...said, ...hacking.BOARD_MYSTERY.lines].map((text) => CS[text]).filter((text) => typeof text === 'string');
+    expect(czech.length === said.length + hacking.BOARD_MYSTERY.lines.length, `every line of the third voice has a Czech entry (${czech.length})`);
+    expect(czech.every((text) => text === text.toLocaleLowerCase('cs') && !text.includes('!')), 'its Czech lines are lowercase without exclamation marks');
+    expect(!czech.some((text) => /sdb9-part|--sdb9|ghost|shell|1337|robot|elliot|unknown|watcher/i.test(text)), 'its Czech lines touch neither the key nor a name');
+  }
+
+  // 6. Nothing in Czech prints an address outside the documentation ranges (no real IP, location or identity).
+  const addresses = Object.values(CS).flat().flatMap((text) => [...String(text).matchAll(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g)].map((m) => m[0]));
+  expect(addresses.every((ip) => /^(192\.0\.2|198\.51\.100|203\.0\.113|10\.0\.2)\./.test(ip)), `Czech text uses documentation-range addresses only (${addresses.length})`);
+
+  // 7. The Czech page: lang, links between the two pages, the same Level 01 layer 1 and margin note bytes as the English page.
+  const en = await readFile(path.join(site, 'index.html'), 'utf8');
+  const cs = await readFile(path.join(site, 'cs/index.html'), 'utf8');
+  expect(/<html lang="cs"/.test(cs) && /<html lang="en"/.test(en), 'cs/index.html is <html lang="cs">, index.html stays "en"');
+  const layer = (html) => html.split(/\r?\n/).filter((row) => /sdb9/i.test(row)).map((row) => row.trim());
+  expect(layer(cs).length >= 2 && layer(cs).join('\n') === layer(en).join('\n'), `the sdb9 lines (layer 1 meta and comment, margin note) are byte-identical on both pages (${layer(en).length})`);
+  for (const html of [en, cs]) {
+    expect(/<link rel="alternate" hreflang="en" href="https:\/\/fsociety\.filiposakkq\.dev\/">/.test(html) && /<link rel="alternate" hreflang="cs" href="https:\/\/fsociety\.filiposakkq\.dev\/cs\/">/.test(html)
+      && /hreflang="x-default"/.test(html), `${html === cs ? 'cs/index.html' : 'index.html'}: hreflang en, cs and x-default`);
+  }
+  expect(/class="launch-lang" href="\/cs\/" hreflang="cs"/.test(en) && /class="launch-lang" href="\/" hreflang="en"/.test(cs), 'each launch screen links the other language');
+  expect(![...cs.matchAll(/(?:src|href)="([^"]+)"/g)].some((m) => !/^(\/|https:|#|data:)/.test(m[1])), 'cs/index.html loads every asset by an absolute path');
+}
+
 console.log(failures ? `\n${failures} problem(s)` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

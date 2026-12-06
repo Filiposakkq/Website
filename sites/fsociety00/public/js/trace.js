@@ -1,4 +1,5 @@
 import { formatClock } from './util.js';
+import { t } from './i18n.js';
 
 /** What the countdown may do right now (the story data sets it per scene, see story-data/constants.js TRACE). */
 export const TRACE_MODES = ['running', 'frozen', 'lethal'];
@@ -30,7 +31,7 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
   const el = document.createElement('div');
   el.id = 'hud';
   el.className = 'center';
-  el.innerHTML = '<span class="lbl">TRACE ETA</span><span class="num"></span>';
+  el.innerHTML = `<span class="lbl">${t('TRACE ETA')}</span><span class="num"></span>`;
   document.body.appendChild(el);
   // The red screen-edge vignette (phase 5.4): its own fixed element that mirrors the HUD's look. (A `body:has(#hud…)`
   // rule made every HUD tick restyle the whole page.) It lives and dies with the HUD.
@@ -62,7 +63,7 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
   const render = () => {
     num.textContent = formatClock(secs);
     el.classList.toggle('hot', secs < 60 && !pending());
-    label.textContent = pending() ? 'TRACE PENDING' : mode === 'frozen' ? 'TRACE HELD' : 'TRACE ETA';
+    label.textContent = t(pending() ? 'TRACE PENDING' : mode === 'frozen' ? 'TRACE HELD' : 'TRACE ETA');
     setLook(look());
   };
 
@@ -93,7 +94,7 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
         ended = true;
         el.classList.add('expired');
         setLook('expired');
-        label.textContent = 'TRACE COMPLETE';
+        label.textContent = t('TRACE COMPLETE');
         stop(); // no more ticks after expiry
         if (api.onEnd) api.onEnd();
         if (api.onTick) api.onTick(0); // the one final tick
@@ -157,7 +158,7 @@ export function startTrace(secs = 480, { session, onSecond = null, mode: initial
       stop();
       retired = true;
       mode = 'frozen';
-      label.textContent = 'TRACE CLOSED';
+      label.textContent = t('TRACE CLOSED');
       num.textContent = '--:--';
       el.classList.remove('hot');
       el.classList.add('dead');

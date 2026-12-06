@@ -44,7 +44,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 function startServer() {
   const server = http.createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    const file = path.join(siteDir, path.normalize(pathname === '/' ? '/index.html' : pathname).replace(/^([/\\])+/, ''));
+    const file = path.join(siteDir, path.normalize(pathname.endsWith('/') ? `${pathname}index.html` : pathname).replace(/^([/\\])+/, ''));
     if (!file.startsWith(siteDir)) { res.writeHead(403).end(); return; }
     try {
       const body = await readFile(file);

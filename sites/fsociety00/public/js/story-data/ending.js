@@ -5,8 +5,9 @@
 // The reveal gives a name and no backstory on purpose (docs/story/story-bible.md section 6).
 
 import { rand } from '../util.js';
+import { t } from '../i18n.js';
 import {
-  line, blank, say, typing, cmd, bar, burst, wait, sfx, scene, gfx, rain, caseFile, screenClass, run, label,
+  line, log, blank, say, typing, cmd, bar, burst, wait, sfx, scene, gfx, rain, caseFile, screenClass, run, label,
 } from './dsl.js';
 
 /**
@@ -34,20 +35,22 @@ export const ASSESSMENTS = {
 // `outcome` is set by the run node just before; a dry run (the validator) never executes it.
 const assessment = (state) => ASSESSMENTS[state.outcome] ?? ASSESSMENTS['unverified-handoff'];
 
+// The erased list is the content of a file: it stays English on the Czech page (`log`, not `line`).
+
 const REDACTED_ROWS = 9;
 const redact = () => '█'.repeat(rand(5, 11));
 
 const erasedList = [
   cmd('cat /mnt/sdb9/erased.list'),
   ...Array.from({ length: REDACTED_ROWS }, (_, index) => [
-    line(() => `${String(index + 1).padStart(4, '0')}  ${redact()}  ERASED`, 'dim'),
+    log(() => `${String(index + 1).padStart(4, '0')}  ${redact()}  ERASED`, 'dim'),
     wait(110),
   ]).flat(),
   line('  ...', 'dim'),
   wait(500),
-  line('4096  ████████  ERASED', 'dim'),
+  log('4096  ████████  ERASED', 'dim'),
   wait(900),
-  line('4097  ████████     PENDING', 'warn pending-record', { ref: 'record' }),
+  log('4097  ████████     PENDING', 'warn pending-record', { ref: 'record' }),
   gfx('invert'),
   wait(1600),
   blank(),
@@ -75,7 +78,7 @@ const firstVoice = [
   wait(900),
   say('unknown', 'ghost.sh took you off it. for now.', { speed: 55 }),
   wait(1500),
-  say('unknown', (state, host) => (state.trusted === 'unknown'
+  say('unknown', (state, host) => t(state.trusted === 'unknown'
     ? 'you chose the voice that warned you about the abort command.'
     : (host.caseFile.snapshot().watcherIsolated
       ? 'you read the log. you cut my connection before the cleanup.'
@@ -86,7 +89,7 @@ const firstVoice = [
     host.caseFile.setOutcome(outcome);
     flow.set({ outcome });
   }, 'record how the player got here'),
-  say('unknown', (state) => assessment(state)[0], { cls: (state) => assessment(state)[1], speed: 52 }),
+  say('unknown', (state) => t(assessment(state)[0]), { cls: (state) => assessment(state)[1], speed: 52 }),
   wait(1100),
 ];
 

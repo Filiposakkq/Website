@@ -18,10 +18,14 @@
 import { formatClock, pad2 } from './util.js';
 import { createTopologyView } from './topology.js';
 import { BOARD_PROMPT } from './story-data/hacking.js';
+import { t } from './i18n.js';
 
-const STATE_LABEL = {
+// Language (phase 10): every visible word goes through `t()`. Record types (INTERCEPT, ...) stay English in the data
+// (code compares them) and are translated where they are shown; codes, files and commands stay English.
+
+const STATE_LABEL = Object.fromEntries(Object.entries({
   hidden: 'UNOBSERVED', sealed: 'SEALED', locked: 'LOCKED', unlocked: 'READ', decrypted: 'DECRYPTED', compromised: 'LOST',
-};
+}).map(([state, label]) => [state, t(label)]));
 const READABLE = ['unlocked', 'decrypted'];
 const ANNOUNCED = ['evidence', 'intel', 'alert', 'scan', 'intercept', 'outcome'];
 const WORLD = { width: 720, height: 440 };
@@ -43,12 +47,12 @@ const button = (className, text, label) => {
 };
 /** A record the player can see something about (not an unobserved placeholder, not a sealed stub of the other branch). */
 const isKnown = (item) => item.state !== 'hidden' && item.state !== 'sealed';
-const clock = (secs) => (secs === null || !Number.isFinite(secs) ? 'NOT TRACKED' : formatClock(secs));
+const clock = (secs) => (secs === null || !Number.isFinite(secs) ? t('NOT TRACKED') : formatClock(secs));
 /** The trace clock as the board may show it: a countdown only while the trace is lethal; otherwise it says what it is. */
 const traceText = (view) => {
-  if (view.outcome) return view.outcome === 'trace-complete' ? 'COMPLETE' : 'CLOSED';
-  if (view.traceState === 'none') return 'NO TRACE YET';
-  if (view.traceState === 'pending') return 'TRACE PENDING';
+  if (view.outcome) return t(view.outcome === 'trace-complete' ? 'COMPLETE' : 'CLOSED');
+  if (view.traceState === 'none') return t('NO TRACE YET');
+  if (view.traceState === 'pending') return t('TRACE PENDING');
   return clock(view.traceLeft);
 };
 
@@ -79,7 +83,7 @@ export function createBoardUI({
     ['intercept', 'INTERCEPT', 'PACKET INTERCEPT LOG'],
     ['trace', 'TRACE', 'TRACE STATUS'],
     ['commands', 'COMMANDS', 'BOARD COMMANDS'],
-  ];
+  ].map(([id, label, full]) => [id, t(label), t(full)]);
 
   const play = (cue) => audio?.play(cue);
   const byId = (id) => view.items.find((item) => item.id === id) ?? null;
@@ -109,7 +113,7 @@ export function createBoardUI({
 
   function renderList() {
     const { body, heading } = refs.panes.evidence;
-    heading.textContent = `EVIDENCE LIST ${pad2(view.readable)} / ${pad2(view.total)}`;
+    heading.textContent = t('EVIDENCE LIST {read} / {total}', { read: pad2(view.readable), total: pad2(view.total) });
     const list = el('ul', 'case-list');
     // Known records first, the unobserved placeholders last.
     const ordered = [...view.items].sort((a, b) => (!isKnown(a)) - (!isKnown(b)));
@@ -122,10 +126,10 @@ export function createBoardUI({
       if (item.id === ui.selected) entry.setAttribute('aria-current', 'true');
       const known = isKnown(item);
       entry.append(
-        el('span', 'case-row-state', item.atRisk ? 'AT RISK' : STATE_LABEL[item.state]),
+        el('span', 'case-row-state', item.atRisk ? t('AT RISK') : STATE_LABEL[item.state]),
         el('span', 'case-row-code', known ? item.code : '--'),
-        el('span', 'case-row-title', known && item.title ? item.title : item.state === 'sealed' ? 'SEALED // OTHER BRANCH' : 'UNOBSERVED SIGNAL'),
-        el('span', 'case-row-type', known ? item.type : '')
+        el('span', 'case-row-title', known && item.title ? item.title : t(item.state === 'sealed' ? 'SEALED // OTHER BRANCH' : 'UNOBSERVED SIGNAL')),
+        el('span', 'case-row-type', known ? t(item.type) : '')
       );
       entry.addEventListener('click', () => {
         if (ui.connectFrom && ui.connectFrom !== item.id) tryConnect(ui.connectFrom, item.id);
@@ -137,7 +141,7 @@ export function createBoardUI({
     const detail = el('article', 'case-detail');
     detail.setAttribute('aria-live', 'off');
     detail.tabIndex = 0; // it scrolls on its own
-    detail.setAttribute('aria-label', 'Selected record');
+    detail.setAttribute('aria-label', t('Selected record'));
     refs.detail = detail;
     body.replaceChildren(list, detail);
     renderDetail();
@@ -147,50 +151,50 @@ export function createBoardUI({
     const detail = refs.detail;
     const item = byId(ui.selected);
     if (!item) {
-      detail.replaceChildren(el('p', 'case-empty', 'Select a node or a row to inspect it.'));
+      detail.replaceChildren(el('p', 'case-empty', t('Select a node or a row to inspect it.')));
       return;
     }
     const known = isKnown(item);
     detail.className = `case-detail is-${item.state}`;
     const top = el('div', 'case-detail-top');
-    top.append(el('span', 'case-tag', known ? `${item.type} // ${item.group}` : item.state === 'sealed' ? 'SEALED // OTHER BRANCH' : 'UNOBSERVED'), el('span', 'case-tag case-tag-state', item.atRisk ? 'AT RISK' : STATE_LABEL[item.state]));
-    const parts = [top, el('h4', '', known && item.title ? item.title : item.state === 'sealed' ? 'Sealed signal' : 'Signal not yet observed')];
+    top.append(el('span', 'case-tag', known ? `${t(item.type)} // ${item.group}` : t(item.state === 'sealed' ? 'SEALED // OTHER BRANCH' : 'UNOBSERVED')), el('span', 'case-tag case-tag-state', item.atRisk ? t('AT RISK') : STATE_LABEL[item.state]));
+    const parts = [top, el('h4', '', known && item.title ? item.title : t(item.state === 'sealed' ? 'Sealed signal' : 'Signal not yet observed'))];
 
     if (item.state === 'compromised') {
-      parts.push(el('p', 'case-warn', 'DATA CORRUPTED // lost to the trace'));
+      parts.push(el('p', 'case-warn', t('DATA CORRUPTED // lost to the trace')));
       const lost = el('div', 'case-lost');
       lost.setAttribute('aria-hidden', 'true');
       lost.append(el('p', 'case-copy', item.summary), el('p', 'case-copy', item.detail));
-      parts.push(lost, el('p', 'sr-only', 'This record was overwritten by the trace and cannot be read.'));
+      parts.push(lost, el('p', 'sr-only', t('This record was overwritten by the trace and cannot be read.')));
     } else if (READABLE.includes(item.state)) {
       parts.push(
-        el('p', 'case-source', `PROVENANCE // ${item.source}`),
+        el('p', 'case-source', t('PROVENANCE // {source}', { source: item.source })),
         el('p', 'case-copy', item.detail),
         el('p', 'case-summary', item.summary)
       );
     } else if (item.state === 'locked') {
       const how = item.encrypted
-        ? `Encrypted. Open it in the terminal: decrypt ${item.code} (${item.decryptSeconds} s).`
-        : `Sealed. Read it in the terminal: dump ${item.file}`;
+        ? t('Encrypted. Open it in the terminal: decrypt {code} ({secs} s).', { code: item.code, secs: item.decryptSeconds })
+        : t('Sealed. Read it in the terminal: dump {file}', { file: item.file });
       parts.push(el('p', 'case-copy', how));
-      if (item.decrypting) parts.push(el('p', 'case-note', 'DECRYPT RUNNING // watch the terminal'));
-      if (item.atRisk) parts.push(el('p', 'case-warn', 'The trace is about to overwrite this record. Open it now.'));
+      if (item.decrypting) parts.push(el('p', 'case-note', t('DECRYPT RUNNING // watch the terminal')));
+      if (item.atRisk) parts.push(el('p', 'case-warn', t('The trace is about to overwrite this record. Open it now.')));
     } else if (item.state === 'sealed') {
-      parts.push(el('p', 'case-copy', 'This signal belongs to the branch you did not take. It stays sealed on this run: its source answers only to the operator you did not trust.'));
+      parts.push(el('p', 'case-copy', t('This signal belongs to the branch you did not take. It stays sealed on this run: its source answers only to the operator you did not trust.')));
     } else {
-      parts.push(el('p', 'case-copy', 'This record is still outside the evidence chain. Find and inspect its source in the terminal.'));
-      parts.push(el('p', 'case-summary', 'No conclusion drawn. Missing artifacts remain unknown, not false.'));
+      parts.push(el('p', 'case-copy', t('This record is still outside the evidence chain. Find and inspect its source in the terminal.')));
+      parts.push(el('p', 'case-summary', t('No conclusion drawn. Missing artifacts remain unknown, not false.')));
     }
 
-    if (ui.connectFrom === item.id) parts.push(el('p', 'case-note', 'CONNECT MODE // select a second row or node'));
+    if (ui.connectFrom === item.id) parts.push(el('p', 'case-note', t('CONNECT MODE // select a second row or node')));
     if (READABLE.includes(item.state) && item.type !== 'INTEL') {
       const active = ui.connectFrom === item.id;
-      const action = button(`case-action${active ? ' is-active' : ''}`, active ? 'CANCEL CONNECT' : 'CONNECT TO ...');
+      const action = button(`case-action${active ? ' is-active' : ''}`, t(active ? 'CANCEL CONNECT' : 'CONNECT TO ...'));
       action.dataset.focusKey = 'connect-toggle';
       action.setAttribute('aria-pressed', String(active));
       action.addEventListener('click', () => {
         ui.connectFrom = active ? '' : item.id;
-        announce(active ? 'Connect cancelled.' : `Connect mode. Select a second row or node to connect with ${item.code}.`);
+        announce(active ? t('Connect cancelled.') : t('Connect mode. Select a second row or node to connect with {code}.', { code: item.code }));
         renderMap();
         renderDetail();
       });
@@ -204,18 +208,18 @@ export function createBoardUI({
   function renderMap() {
     const { body } = refs.panes.map;
     const controls = el('div', 'case-map-controls');
-    const zoomOut = button('case-map-control', '−', 'Zoom out');
-    const zoomIn = button('case-map-control', '+', 'Zoom in');
-    const fit = button('case-map-control case-map-fit', 'FIT', 'Fit the whole map');
+    const zoomOut = button('case-map-control', '−', t('Zoom out'));
+    const zoomIn = button('case-map-control', '+', t('Zoom in'));
+    const fit = button('case-map-control case-map-fit', t('FIT'), t('Fit the whole map'));
     controls.append(zoomOut, zoomIn, fit);
     const banner = el('p', `case-connect-banner${ui.connectFrom ? '' : ' is-idle'}`);
     const from = ui.connectFrom ? byId(ui.connectFrom) : null;
-    banner.textContent = from ? `CONNECT MODE // select a node or row to link with ${from.code}` : 'Drag to pan, wheel or pinch to zoom. Select a node to inspect it.';
+    banner.textContent = from ? t('CONNECT MODE // select a node or row to link with {code}', { code: from.code }) : t('Drag to pan, wheel or pinch to zoom. Select a node to inspect it.');
 
     const network = el('div', 'case-network');
     network.tabIndex = 0;
     network.setAttribute('role', 'group');
-    network.setAttribute('aria-label', 'Evidence map. Arrow keys pan, plus and minus zoom, Home fits the map. The nodes are buttons.');
+    network.setAttribute('aria-label', t('Evidence map. Arrow keys pan, plus and minus zoom, Home fits the map. The nodes are buttons.'));
     const world = el('div', 'case-map-world');
     world.style.width = `${WORLD.width}px`;
     world.style.height = `${WORLD.height}px`;
@@ -252,13 +256,13 @@ export function createBoardUI({
       node.style.top = `${item.y}%`;
       const visible = [
         el('span', 'case-node-code', known ? item.code : '--'),
-        el('span', 'case-node-title', known && item.title ? item.title : item.state === 'sealed' ? 'SEALED' : 'UNOBSERVED'),
-        el('span', 'case-node-state', item.atRisk ? 'AT RISK' : STATE_LABEL[item.state])
+        el('span', 'case-node-title', known && item.title ? item.title : t(item.state === 'sealed' ? 'SEALED' : 'UNOBSERVED')),
+        el('span', 'case-node-state', item.atRisk ? t('AT RISK') : STATE_LABEL[item.state])
       ];
       // The name starts with the visible text (label in name), then says what a tap does.
-      const action = ui.connectFrom && ui.connectFrom !== item.id ? 'connect' : 'inspect';
-      const what = known ? '' : item.state === 'sealed' ? ' Sealed signal of the other branch.' : ' Unobserved signal.';
-      node.setAttribute('aria-label', `${visible.map((span) => span.textContent).filter((text) => text !== '--').join(' ')}.${what} Select to ${action}.`);
+      const action = t(ui.connectFrom && ui.connectFrom !== item.id ? 'Select to connect.' : 'Select to inspect.');
+      const what = known ? '' : ` ${t(item.state === 'sealed' ? 'Sealed signal of the other branch.' : 'Unobserved signal.')}`;
+      node.setAttribute('aria-label', `${visible.map((span) => span.textContent).filter((text) => text !== '--').join(' ')}.${what} ${action}`);
       node.append(...visible.flatMap((span, i) => (i ? [' ', span] : [span]))); // spaces: a grid hides them, the name keeps them
       node.addEventListener('click', () => {
         if (ui.connectFrom && ui.connectFrom !== item.id) tryConnect(ui.connectFrom, item.id);
@@ -399,7 +403,7 @@ export function createBoardUI({
     const { body } = refs.panes.intercept;
     const log = el('div', 'case-log');
     if (!view.packets.length) {
-      log.append(el('p', 'case-empty', 'No capture yet. Run intercept in the terminal.'));
+      log.append(el('p', 'case-empty', t('No capture yet. Run intercept in the terminal.')));
     }
     view.packets.forEach((pass, index) => {
       const block = el('div', 'case-log-block');
@@ -413,7 +417,7 @@ export function createBoardUI({
     if (captured.length) {
       const list = el('ul', 'case-captured');
       captured.forEach((item) => list.append(el('li', '', `${item.code}  ${item.title}  [${STATE_LABEL[item.state]}]`)));
-      log.append(el('p', 'case-log-title', 'CAPTURED'), list);
+      log.append(el('p', 'case-log-title', t('CAPTURED')), list);
     }
     body.replaceChildren(log);
   }
@@ -423,28 +427,28 @@ export function createBoardUI({
     const status = el('div', 'case-trace-status');
     refs.traceTime = el('strong', 'case-trace-time');
     status.append(
-      el('span', 'case-tag', 'TRACE'),
+      el('span', 'case-tag', t('TRACE')),
       refs.traceTime,
-      el('span', 'case-tag', 'SOURCE [REDACTED]')
+      el('span', 'case-tag', t('SOURCE [REDACTED]'))
     );
     const map = el('div', 'case-topology');
     map.setAttribute('role', 'group');
-    map.setAttribute('aria-label', 'Trace path');
+    map.setAttribute('aria-label', t('Trace path'));
     topology = createTopologyView(map);
     const current = view.conclusion;
     const assessment = el('article', `case-conclusion ${current.tone}`);
-    assessment.append(el('span', 'case-tag', 'CURRENT ASSESSMENT'), el('h4', '', current.title), el('p', 'case-copy', current.text));
+    assessment.append(el('span', 'case-tag', t('CURRENT ASSESSMENT')), el('h4', '', current.title), el('p', 'case-copy', current.text));
     const timeline = el('ol', 'case-timeline');
     const entries = [...view.events].reverse();
-    if (!entries.length) timeline.append(el('li', 'case-empty', 'No decisions recorded yet.'));
+    if (!entries.length) timeline.append(el('li', 'case-empty', t('No decisions recorded yet.')));
     entries.forEach((entry, index) => {
       const row = el('li', `case-event ${entry.kind}`);
       row.dataset.revealIndex = String(index);
       row.style.setProperty('--i', String(Math.min(index, 12)));
-      row.append(el('time', '', `T+${clock(entry.at)}`), el('span', 'case-event-type', entry.kind.toUpperCase()), el('strong', '', entry.title), el('span', 'case-event-detail', entry.detail));
+      row.append(el('time', '', `T+${clock(entry.at)}`), el('span', 'case-event-type', t(entry.kind.toUpperCase())), el('strong', '', entry.title), el('span', 'case-event-detail', entry.detail));
       timeline.append(row);
     });
-    body.replaceChildren(status, map, assessment, el('h4', 'case-subheading', 'TIMELINE'), timeline);
+    body.replaceChildren(status, map, assessment, el('h4', 'case-subheading', t('TIMELINE')), timeline);
     refreshLive();
   }
 
@@ -454,13 +458,13 @@ export function createBoardUI({
     const left = view.traceLeft;
     refs.traceTime.textContent = traceText(view);
     topology.update(view.traceState === 'lethal' && Number.isFinite(left) ? left : null);
-    refs.age.textContent = `SESSION AGE ${clock(view.elapsed)}`;
+    refs.age.textContent = t('SESSION AGE {clock}', { clock: clock(view.elapsed) });
   }
 
   function renderHeaderStatus() {
     refs.status.textContent = view.outcome
-      ? `CASE CLOSED // ${view.outcomeLabel}`
-      : `LIVE // ${view.routeLabel || 'NO ROUTE YET'} // ${view.hintsUsed} HINTS // ${view.failedUnlocks} REJECTS`;
+      ? t('CASE CLOSED // {outcome}', { outcome: view.outcomeLabel })
+      : t('LIVE // {route} // {hints} HINTS // {rejects} REJECTS', { route: view.routeLabel || t('NO ROUTE YET'), hints: view.hintsUsed, rejects: view.failedUnlocks });
   }
 
   // ---- the command line ------------------------------------------------------------------------------------------------
@@ -479,7 +483,7 @@ export function createBoardUI({
     const log = el('div', 'case-cmd-log');
     log.setAttribute('role', 'log');
     log.setAttribute('aria-live', 'polite');
-    log.setAttribute('aria-label', 'Board command output');
+    log.setAttribute('aria-label', t('Board command output'));
     log.tabIndex = 0;
     // A little terminal: the output above and the prompt as its last line, on one black screen. A click anywhere on it
     // puts the cursor in the prompt.
@@ -494,7 +498,7 @@ export function createBoardUI({
     input.autocapitalize = 'off';
     input.spellcheck = false;
     input.enterKeyHint = 'send';
-    input.setAttribute('aria-label', 'Board command line. Type help for the list.');
+    input.setAttribute('aria-label', t('Board command line. Type help for the list.'));
     form.append(label, input);
     const term = el('div', 'case-term');
     term.append(log, form);
@@ -520,7 +524,7 @@ export function createBoardUI({
       input.readOnly = busy;
       input.classList.toggle('is-busy', busy);
       input.setAttribute('aria-busy', String(busy));
-      input.placeholder = busy ? 'running ...' : '';
+      input.placeholder = busy ? t('running ...') : '';
       if (!busy && refs.dialog.open && document.activeElement === document.body) input.focus();
     };
     unsubscribeCommands = commands.subscribe((kind, entry) => {
@@ -571,7 +575,7 @@ export function createBoardUI({
     renderDetail();
     const item = byId(id);
     refs.reveal?.(item);
-    announce(item && isKnown(item) ? `${item.code} ${item.title}, ${STATE_LABEL[item.state].toLowerCase()}.` : item?.state === 'sealed' ? 'Sealed signal of the other branch.' : 'Unobserved signal.');
+    announce(item && isKnown(item) ? `${item.code} ${item.title}, ${STATE_LABEL[item.state].toLowerCase()}.` : t(item?.state === 'sealed' ? 'Sealed signal of the other branch.' : 'Unobserved signal.'));
   }
 
   function tryConnect(idA, idB) {
@@ -581,16 +585,16 @@ export function createBoardUI({
     ui.connectFrom = '';
     if (result.ok) {
       ui.selected = result.intel.id;
-      announce(`Connected ${a.code} and ${b.code}. Intel: ${result.intel.title}.`);
+      announce(t('Connected {a} and {b}. Intel: {title}.', { a: a.code, b: b.code, title: result.intel.title }));
     } else if (result.reason === 'none') {
-      announce(`No relation between ${a.code} and ${b.code}.${result.cost ? ` Trace minus ${result.cost} seconds.` : ''}`);
+      announce(t('No relation between {a} and {b}.', { a: a.code, b: b.code }) + (result.cost ? ` ${t('Trace minus {secs} seconds.', { secs: result.cost })}` : ''));
     } else if (result.reason === 'already') {
-      announce(`${a.code} and ${b.code} are already linked.`);
+      announce(t('{a} and {b} are already linked.', { a: a.code, b: b.code }));
     } else if (result.reason === 'locked') {
-      announce(`${result.item.code} is not readable yet.`);
+      announce(t('{code} is not readable yet.', { code: result.item.code }));
     } else if (result.reason === 'compromised') {
-      announce(`${result.item.code} is lost.`);
-    } else announce('Those two nodes cannot be connected.');
+      announce(t('{code} is lost.', { code: result.item.code }));
+    } else announce(t('Those two nodes cannot be connected.'));
     // The case file notified 'data' while connecting (a success), but the mode must end in every case.
     refresh();
   }
@@ -679,12 +683,12 @@ export function createBoardUI({
     const panel = el('div', 'case-panel is-opening');
     const header = el('header', 'case-header');
     const heading = el('div', 'case-heading');
-    const title = el('h2', '', 'CASE FILE // INTELLIGENCE DASHBOARD');
+    const title = el('h2', '', t('CASE FILE // INTELLIGENCE DASHBOARD'));
     title.id = 'caseTitle';
     const status = el('p', 'case-status');
-    const owner = el('p', 'case-owner', 'PROPERTY OF THE AGENCY // RESTRICTED // ACCESS LOGGED');
+    const owner = el('p', 'case-owner', t('PROPERTY OF THE AGENCY // RESTRICTED // ACCESS LOGGED'));
     heading.append(title, owner, status);
-    const close = button('case-close', 'CLOSE', 'Close the evidence board');
+    const close = button('case-close', t('CLOSE'), t('Close the evidence board'));
     close.addEventListener('click', () => api.close());
     header.append(heading, close);
 
@@ -694,7 +698,7 @@ export function createBoardUI({
 
     const tablist = el('div', 'case-tabs');
     tablist.setAttribute('role', 'tablist');
-    tablist.setAttribute('aria-label', 'Evidence board panels');
+    tablist.setAttribute('aria-label', t('Evidence board panels'));
     const tabButtons = {};
     tabs.forEach(([id, label, full]) => {
       const tab = button('case-tab', label);
@@ -725,7 +729,7 @@ export function createBoardUI({
 
     const footer = el('footer', 'case-footer');
     const age = el('span');
-    footer.append(age, el('span', 'case-footer-note', 'EVIDENCE IS NOT IDENTITY // VERIFY EVERY CHANNEL'), el('span', '', 'ESC TO RETURN'));
+    footer.append(age, el('span', 'case-footer-note', t('EVIDENCE IS NOT IDENTITY // VERIFY EVERY CHANNEL')), el('span', '', t('ESC TO RETURN')));
     panel.append(header, live, tablist, grid, footer);
     dialog.append(panel);
 

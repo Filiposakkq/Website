@@ -288,6 +288,7 @@ async function scrollThrough(page) {
     origins: [...document.querySelectorAll('.origin-to')].map((a) => a.getAttribute('href')).join(','),
     languages: [...document.querySelectorAll('.lang-chart li')].map((li) => li.querySelector('.lang-name').textContent + li.querySelector('.lang-share').textContent + li.querySelectorAll('.where-item').length).join(','),
     h1: document.querySelectorAll('h1').length,
+    game: [document.getElementById('project-fsociety00')?.getAttribute('href'), document.getElementById('project-fsociety00')?.getAttribute('hreflang')].join(' '),
   });
   const en = await (async () => { const { page } = await open(); const s = await page.evaluate(shape); await page.close(); return s; })();
   const { page, problems } = await open({ permissions: ['clipboard-read', 'clipboard-write'] });
@@ -298,6 +299,8 @@ async function scrollThrough(page) {
   check('cs: same cards, case files, origins map and language chart as the English page', same.length === 0, same.map((k) => `${k}: en ${en[k]} / cs ${cs[k]}`).join(' | '));
   const alt = (s) => s.alternates.en === 'https://filiposakkq.dev/' && s.alternates.cs === 'https://filiposakkq.dev/cs/' && s.alternates['x-default'] === 'https://filiposakkq.dev/';
   check('cs: lang="cs", own canonical, hreflang alternates on both pages, header links to the other language', cs.lang === 'cs' && cs.canonical === 'https://filiposakkq.dev/cs/' && alt(cs) && alt(en) && cs.switchTo === 'en' && en.switchTo === 'cs', JSON.stringify({ en, cs }));
+  // the game has a Czech page too (fsociety00 phase 10): each page's card opens the game in its own language
+  check('cs: the fsociety00 card opens the Czech game, the English card the English one', cs.game === 'https://fsociety.filiposakkq.dev/cs/ cs' && en.game === 'https://fsociety.filiposakkq.dev/ ', `en: ${en.game} / cs: ${cs.game}`);
   await axe(page, 'cs');
   let bad = [];
   for (const button of await page.$$('[data-file]')) {

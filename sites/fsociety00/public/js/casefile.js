@@ -3,6 +3,7 @@ import { EVIDENCE as RECORDS, ORIGINAL_IDS, ROUTE_LABELS } from './story-data/ev
 import { CASE } from './story-data/constants.js';
 import { INTERCEPT_PASSES } from './story-data/hacking.js';
 import { createBoardUI } from './board-ui.js';
+import { t, tn } from './i18n.js';
 
 // The case file: the evidence state machine and the board that shows it.
 //
@@ -22,7 +23,8 @@ import { createBoardUI } from './board-ui.js';
 // the data (`getView()`), tells it when something changed (`subscribe`) and takes its actions (`connect`).
 const READABLE = ['unlocked', 'decrypted'];
 
-const OUTCOME_LABELS = {
+// Shown on the board and in the timeline; translated once (phase 10). Code compares the keys, never the labels.
+const OUTCOME_LABELS = Object.fromEntries(Object.entries({
   'verified-handoff': 'VERIFIED HANDOFF',
   'unverified-handoff': 'UNVERIFIED HANDOFF',
   'contained-exit': 'CONTAINED EXIT',
@@ -30,7 +32,7 @@ const OUTCOME_LABELS = {
   'session-compromised': 'SESSION COMPROMISED',
   'locked-out': 'LOCKED OUT',
   'trace-complete': 'TRACE COMPLETE',
-};
+}).map(([outcome, label]) => [outcome, t(label)]));
 
 // The trace decides what the evidence work costs (phase 4b.3). `getTraceMode()` is 'lethal' | 'running' | 'frozen' | null
 // (null: no trace yet). Evidence is lost and wrong connects are charged ONLY while the trace is lethal: before that the
@@ -93,7 +95,7 @@ export function createCaseFile({
     trigger.hidden = !state.boardUnlocked;
     document.body.classList.toggle('case-available', state.boardUnlocked); // the screen keeps text clear of the tab
     trigger.querySelector('.case-count').textContent = pad2(state.discoveries.size);
-    trigger.setAttribute('aria-label', `CASE FILE ${pad2(state.discoveries.size)}: open the evidence board, ${state.discoveries.size} evidence items`); // starts with the visible text (label in name)
+    trigger.setAttribute('aria-label', tn(state.discoveries.size, 'CASE FILE {count}: open the evidence board, {n} evidence item', 'CASE FILE {count}: open the evidence board, {n} evidence items', { count: pad2(state.discoveries.size) })); // starts with the visible text (label in name)
   }
 
   function start(route = 'main') {
@@ -118,7 +120,7 @@ export function createCaseFile({
     state.ghostScriptInspected = false;
     state.relayVerified = false;
     state.watcherIsolated = false;
-    recordEvent('system', 'CASE OPENED', 'Local guest session initialized.');
+    recordEvent('system', t('CASE OPENED'), t('Local guest session initialized.'));
     updateTrigger();
   }
 
@@ -145,7 +147,7 @@ export function createCaseFile({
     if (state.boardUnlocked) return false;
     state.boardUnlocked = true;
     revealTrigger();
-    recordEvent('system', 'CASE FILE AVAILABLE', 'The board can be opened from the corner of the screen.');
+    recordEvent('system', t('CASE FILE AVAILABLE'), t('The board can be opened from the corner of the screen.'));
     return true;
   }
 
@@ -156,7 +158,7 @@ export function createCaseFile({
     if (stateOf(id) !== 'hidden') return false;
     setState(item, 'unlocked');
     play('evidence-unlock');
-    recordEvent('evidence', `EVIDENCE ADDED // ${item.title}`, detail || item.source);
+    recordEvent('evidence', t('EVIDENCE ADDED // {title}', { title: item.title }), detail || item.source);
     return true;
   }
 
@@ -170,9 +172,9 @@ export function createCaseFile({
     const found = RECORDS.filter((item) => item.found === 'scan' && item.tier <= tier && inRoute(item)
       && stateOf(item.id) === 'hidden' && (item.requires ?? []).every(isReadable));
     found.forEach((item) => setState(item, 'locked'));
-    recordEvent('scan', `SCAN ${tier} COMPLETE`, found.length
-      ? `${found.length} new node${found.length === 1 ? '' : 's'}: ${found.map((item) => item.code).join(', ')}`
-      : 'No new nodes on this segment.');
+    recordEvent('scan', t('SCAN {tier} COMPLETE', { tier }), found.length
+      ? tn(found.length, '{n} new node: {codes}', '{n} new nodes: {codes}', { codes: found.map((item) => item.code).join(', ') })
+      : t('No new nodes on this segment.'));
     return { tier, found };
   }
 
@@ -184,9 +186,9 @@ export function createCaseFile({
       && stateOf(item.id) === 'hidden' && (item.requires ?? []).every(isReadable));
     found.forEach((item) => setState(item, item.encrypted ? 'locked' : 'unlocked'));
     if (found.some((item) => !item.encrypted)) play('evidence-unlock');
-    recordEvent('intercept', `CAPTURE ${tier} COMPLETE`, found.length
-      ? `${found.length} item${found.length === 1 ? '' : 's'}: ${found.map((item) => item.code).join(', ')}`
-      : 'No packets of interest.');
+    recordEvent('intercept', t('CAPTURE {tier} COMPLETE', { tier }), found.length
+      ? tn(found.length, '{n} item: {codes}', '{n} items: {codes}', { codes: found.map((item) => item.code).join(', ') })
+      : t('No packets of interest.'));
     return { tier, found };
   }
 
@@ -202,7 +204,7 @@ export function createCaseFile({
     if (item.encrypted) return { ok: false, reason: 'encrypted', item };
     setState(item, 'unlocked');
     play('evidence-unlock');
-    recordEvent('evidence', `EVIDENCE ADDED // ${item.title}`, `dump ${item.file}`);
+    recordEvent('evidence', t('EVIDENCE ADDED // {title}', { title: item.title }), `dump ${item.file}`);
     return { ok: true, item };
   }
 
@@ -238,7 +240,7 @@ export function createCaseFile({
     if (!item.encrypted || current !== 'locked') return { ok: false, reason: 'not-encrypted', item };
     if (state.job) return { ok: false, reason: 'busy', item: recordOf(state.job.id) };
     state.job = { id: item.id, seconds: item.decryptSeconds, lost: false };
-    recordEvent('action', `DECRYPT STARTED // ${item.title}`, `${item.code} // ${item.decryptSeconds} s`);
+    recordEvent('action', t('DECRYPT STARTED // {title}', { title: item.title }), `${item.code} // ${item.decryptSeconds} s`);
     return { ok: true, item, seconds: item.decryptSeconds };
   }
 
@@ -254,7 +256,7 @@ export function createCaseFile({
     if (job.lost || stateOf(job.id) !== 'locked') return null;
     setState(item, 'decrypted');
     play('evidence-decrypt');
-    recordEvent('evidence', `EVIDENCE DECRYPTED // ${item.title}`, item.source);
+    recordEvent('evidence', t('EVIDENCE DECRYPTED // {title}', { title: item.title }), item.source);
     return item;
   }
 
@@ -263,7 +265,7 @@ export function createCaseFile({
     if (!state.job) return;
     const item = recordOf(state.job.id);
     state.job = null;
-    recordEvent('action', `DECRYPT STOPPED // ${item.title}`, 'The job did not finish.');
+    recordEvent('action', t('DECRYPT STOPPED // {title}', { title: item.title }), t('The job did not finish.'));
   }
 
   /**
@@ -287,7 +289,7 @@ export function createCaseFile({
     state.connected.add([a.id, b.id].sort().join('|'));
     setState(intel, 'unlocked');
     play('relay-connect');
-    recordEvent('intel', `INTEL // ${intel.title}`, `${a.code} + ${b.code}`);
+    recordEvent('intel', t('INTEL // {title}', { title: intel.title }), `${a.code} + ${b.code}`);
     return { ok: true, intel, a, b };
   }
 
@@ -309,7 +311,7 @@ export function createCaseFile({
         detail: scrambleText(item.detail, { intensity: 0.4 }),
       });
       if (state.job?.id === item.id) state.job.lost = true;
-      recordEvent('alert', `EVIDENCE LOST // ${state.scrambled.get(item.id).title}`, 'The trace overwrote it before it could be read.');
+      recordEvent('alert', t('EVIDENCE LOST // {title}', { title: state.scrambled.get(item.id).title }), t('The trace overwrote it before it could be read.'));
     }
     if (lost.length) play('breach-alert');
     return lost;
@@ -363,42 +365,42 @@ export function createCaseFile({
   function chooseTrust(route) {
     if (!ROUTE_LABELS[route]) return;
     state.route = route;
-    decide('trust', `TRUST // ${route.toUpperCase()}`, ROUTE_LABELS[route]);
-    recordEvent('route', 'BRANCH ACCESS GRANTED', route === 'unknown'
+    decide('trust', t('TRUST // {route}', { route: route.toUpperCase() }), ROUTE_LABELS[route]);
+    recordEvent('route', t('BRANCH ACCESS GRANTED'), t(route === 'unknown'
       ? 'A backchannel note is available under inbox/.'
-      : 'The watcher session record is available under watcher/.');
+      : 'The watcher session record is available under watcher/.'));
   }
 
   function markHint() {
     state.hintsUsed++;
-    decide('hint', `HINT REQUESTED // ${state.hintsUsed}`, 'A trace penalty was accepted in exchange for guidance.');
+    decide('hint', t('HINT REQUESTED // {n}', { n: state.hintsUsed }), t('A trace penalty was accepted in exchange for guidance.'));
   }
 
   function markFailedUnlock() {
     state.failedUnlocks++;
-    recordEvent('action', `KEY REJECTED // ATTEMPT ${state.failedUnlocks}`, 'The partition did not accept this key.');
+    recordEvent('action', t('KEY REJECTED // ATTEMPT {n}', { n: state.failedUnlocks }), t('The partition did not accept this key.'));
   }
 
   function inspectGhostScript() {
     state.ghostScriptInspected = true;
-    decide('script-inspected', 'PAYLOAD INSPECTED', 'ghost.sh was read before execution.');
+    decide('script-inspected', t('PAYLOAD INSPECTED'), t('ghost.sh was read before execution.'));
     discover('ghost-script');
   }
 
   function verifyRelay() {
     state.relayVerified = true;
-    decide('relay-verified', 'RELAY VERIFIED', 'The unknown channel’s warning was checked against the guest-session route.');
+    decide('relay-verified', t('RELAY VERIFIED'), t('The unknown channel’s warning was checked against the guest-session route.'));
   }
 
   function isolateWatcher() {
     state.watcherIsolated = true;
-    decide('watcher-isolated', 'PTS/1 ISOLATED', 'The watcher channel was quarantined before cleanup.');
+    decide('watcher-isolated', t('PTS/1 ISOLATED'), t('The watcher channel was quarantined before cleanup.'));
   }
 
   function setOutcome(outcome) {
     if (!OUTCOME_LABELS[outcome]) return;
     state.outcome = outcome;
-    recordEvent('outcome', `CASE CONCLUSION // ${OUTCOME_LABELS[outcome]}`, conclusion().text);
+    recordEvent('outcome', t('CASE CONCLUSION // {outcome}', { outcome: OUTCOME_LABELS[outcome] }), conclusion().text);
   }
 
   function setFailureOutcome(reason) {
@@ -408,63 +410,63 @@ export function createCaseFile({
           : '';
     if (!outcome) return;
     state.outcome = outcome;
-    recordEvent('outcome', `CASE CONCLUSION // ${OUTCOME_LABELS[outcome]}`, reason);
+    recordEvent('outcome', t('CASE CONCLUSION // {outcome}', { outcome: OUTCOME_LABELS[outcome] }), t(reason));
   }
 
   function conclusion() {
     if (state.outcome === 'verified-handoff') return {
-      title: 'Verified, then executed',
-      text: 'You checked the relay and inspected the cleanup script before running it. The session was contained with the strongest available chain of evidence.',
+      title: t('Verified, then executed'),
+      text: t('You checked the relay and inspected the cleanup script before running it. The session was contained with the strongest available chain of evidence.'),
       tone: 'secure',
     };
     if (state.outcome === 'unverified-handoff') return {
-      title: 'Signal trusted; payload unverified',
-      text: 'You followed the backchannel without first inspecting the script. The immediate trace was closed, but the payload’s provenance remains uncertain.',
+      title: t('Signal trusted; payload unverified'),
+      text: t('You followed the backchannel without first inspecting the script. The immediate trace was closed, but the payload’s provenance remains uncertain.'),
       tone: 'caution',
     };
     if (state.outcome === 'contained-exit') return {
-      title: 'Operator contained',
-      text: 'You read the watcher’s session record and isolated pts/1 before cleanup. The remote channel was denied a clean path back into the guest shell.',
+      title: t('Operator contained'),
+      text: t('You read the watcher’s session record and isolated pts/1 before cleanup. The remote channel was denied a clean path back into the guest shell.'),
       tone: 'secure',
     };
     if (state.outcome === 'open-relay-exit') return {
-      title: 'Trace closed; relay left open',
-      text: 'The cleanup removed the active session, but the watcher channel was not isolated first. The trace is quiet, not permanently gone.',
+      title: t('Trace closed; relay left open'),
+      text: t('The cleanup removed the active session, but the watcher channel was not isolated first. The trace is quiet, not permanently gone.'),
       tone: 'caution',
     };
     if (state.outcome === 'session-compromised') return {
-      title: 'Guest session compromised',
-      text: 'The abort request transferred session control to the watcher. The decision and route are preserved in this dossier.',
+      title: t('Guest session compromised'),
+      text: t('The abort request transferred session control to the watcher. The decision and route are preserved in this dossier.'),
       tone: 'caution',
     };
     if (state.outcome === 'locked-out') return {
-      title: 'Partition lockout',
-      text: 'Three rejected keys closed access to the partition. The evidence collected before lockout remains in the board.',
+      title: t('Partition lockout'),
+      text: t('Three rejected keys closed access to the partition. The evidence collected before lockout remains in the board.'),
       tone: 'caution',
     };
     if (state.outcome === 'trace-complete') return {
-      title: 'Trace completed',
-      text: 'The monitoring request completed before the investigation could finish.',
+      title: t('Trace completed'),
+      text: t('The monitoring request completed before the investigation could finish.'),
       tone: 'caution',
     };
     if (!state.route) return {
-      title: 'No route selected',
-      text: 'The operators have not been chosen yet. Trust is a recorded decision, not proof of identity.',
+      title: t('No route selected'),
+      text: t('The operators have not been chosen yet. Trust is a recorded decision, not proof of identity.'),
       tone: 'neutral',
     };
     if (state.route === 'watcher' && state.watcherIsolated) return {
-      title: 'Watcher channel contained',
-      text: 'You chose the watcher, then used the session log to isolate his connection. Keep the distinction between a useful lead and a trusted operator.',
+      title: t('Watcher channel contained'),
+      text: t('You chose the watcher, then used the session log to isolate his connection. Keep the distinction between a useful lead and a trusted operator.'),
       tone: 'secure',
     };
     if (state.route === 'unknown' && state.relayVerified && state.ghostScriptInspected) return {
-      title: 'Backchannel corroborated',
-      text: 'The relay was checked and the script was inspected. Independent checks support the handoff, although the author is still unknown.',
+      title: t('Backchannel corroborated'),
+      text: t('The relay was checked and the script was inspected. Independent checks support the handoff, although the author is still unknown.'),
       tone: 'secure',
     };
     return {
-      title: 'Investigation in progress',
-      text: 'Collect artifacts and compare their sources. A confident message is not the same thing as corroborated evidence.',
+      title: t('Investigation in progress'),
+      text: t('Collect artifacts and compare their sources. A confident message is not the same thing as corroborated evidence.'),
       tone: 'neutral',
     };
   }

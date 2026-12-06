@@ -1,5 +1,6 @@
 import { sourcePartThree, whisperSourcePart } from './source.js';
 import { formatClock } from './util.js';
+import { t } from './i18n.js';
 import { topologyState, topologyLines } from './topology.js';
 import { isAbortError } from './session.js';
 import { createRegistry } from './commands.js';
@@ -57,7 +58,9 @@ export function createLevel01(ctx) {
     integrityFailed = true;
   }
   const sourceFiles = Object.fromEntries(Object.entries(LEVEL01_SOURCE_FILES)
-    .map(([name, file]) => [name, { ...file, url: new URL(file.path, import.meta.url) }]));
+    // `page: true` (the markup) reads the page the player is on, so /cs/ shows /cs/index.html (phase 10); the
+    // stylesheet and the script are shared files and resolve from this module.
+    .map(([name, file]) => [name, { ...file, url: file.page ? new URL('index.html', location.href) : new URL(file.path, import.meta.url) }]));
   let echoElement = null;
   let echoFadeTimer = 0;
   let echoRemoveTimer = 0;
@@ -78,7 +81,7 @@ export function createLevel01(ctx) {
     const echo = document.createElement('div');
     echo.className = 'elliot-echo';
     echo.setAttribute('role', 'img');
-    echo.setAttribute('aria-label', 'A shadowed, hooded figure appears in the background.');
+    echo.setAttribute('aria-label', t('A shadowed, hooded figure appears in the background.'));
     const image = document.createElement('img');
     image.src = new URL('../elliot-echo.svg', import.meta.url);
     image.alt = '';
@@ -86,7 +89,7 @@ export function createLevel01(ctx) {
     image.addEventListener('error', () => {
       if (echoElement !== echo) return;
       removeElliotEcho();
-      line('elliot echo: image could not be loaded.', 'warn');
+      line(t('elliot echo: image could not be loaded.'), 'warn');
     }, { once: true });
     echo.appendChild(image);
     echoElement = echo;
@@ -126,10 +129,10 @@ export function createLevel01(ctx) {
     async run(args, env) {
       audio.play('file-read');
       const file = (args[0] || '').replace(/^\.?\/?(~\/)?/, '');
-      if (!args[0]) { line('usage: cat <file>', 'dim'); return; }
+      if (!args[0]) { line(t('usage: {usage}', { usage: 'cat <file>' }), 'dim'); return; }
       const requiredRoute = LEVEL01_FILE_ROUTE[file];
       if (requiredRoute && requiredRoute !== env.trusted) {
-        line(`cat: ${args[0]}: No such file or directory`, 'warn');
+        line(t('cat: {file}: No such file or directory', { file: args[0] }), 'warn');
       } else if (LEVEL01_FILES[file] || SYSTEM_FILES[file]) {
         (LEVEL01_FILES[file] ?? SYSTEM_FILES[file])({ attempts: env.play.attempts }).forEach((entry) => line(entry || ' '));
         if (LEVEL01_FILE_EVIDENCE[file]) caseFile.discover(LEVEL01_FILE_EVIDENCE[file]);
@@ -143,12 +146,12 @@ export function createLevel01(ctx) {
           if (clues.length) {
             clues.forEach((entry) => line(entry, 'dim'));
             caseFile.discover(sourceFiles[file].evidence);
-          } else line('source clue not found in this file.', 'warn');
+          } else line(t('source clue not found in this file.'), 'warn');
         } catch (error) {
           if (isAbortError(error)) throw error;
-          line(`source: could not read ${file}: ${error.message}`, 'warn');
+          line(t('source: could not read {file}: {error}', { file, error: error.message }), 'warn');
         }
-      } else line(`cat: ${args[0]}: No such file or directory`, 'warn');
+      } else line(t('cat: {file}: No such file or directory', { file: args[0] }), 'warn');
     },
   });
 
@@ -156,7 +159,7 @@ export function createLevel01(ctx) {
     name: 'unlock', usage: 'unlock <key>', summary: 'try a key on sdb9', chip: { fill: true }, // never a key chip
     async run(args, env) {
       const guess = args.join(' ').toLowerCase().replace(/[\s_]+/g, '-');
-      if (!guess) { line('usage: unlock <key>', 'dim'); return; }
+      if (!guess) { line(t('usage: {usage}', { usage: 'unlock <key>' }), 'dim'); return; }
       if (guess === 'elliot') {
         audio.play('elliot-echo');
         showElliotEcho();
@@ -175,24 +178,24 @@ export function createLevel01(ctx) {
       if (parts.length === key.length) {
         line(`  [${key.map((part, index) => (parts[index] === part ? 'ok' : '--')).join('] [')}]`, 'dim');
       }
-      line(`unlock: invalid key. attempts left: ${env.play.attempts}`, 'warn');
+      line(t('unlock: invalid key. attempts left: {n}', { n: env.play.attempts }), 'warn');
       await gfx('rgb');
       if (env.play.attempts <= 0) env.play.over = 'LOCKED OUT';
     },
   });
 
   registry.register({
-    name: 'hint', usage: 'hint', summary: `ask for help (-${TRACE.hintCost}s)`, chip: {},
+    name: 'hint', usage: 'hint', summary: 'ask for help (-{cost}s)', summaryVars: { cost: TRACE.hintCost }, chip: {},
     async run(_args, env) {
       audio.play('hint');
       caseFile.markHint();
-      if (env.play.hints >= LEVEL01_HINTS.length) { line('no more hints.', 'dim'); return; }
+      if (env.play.hints >= LEVEL01_HINTS.length) { line(t('no more hints.'), 'dim'); return; }
       env.trace.set(Math.max(5, env.trace.left() - TRACE.hintCost));
-      line(`[trace -${TRACE.hintCost}s]`, 'warn');
+      line(t('[trace -{secs}s]', { secs: TRACE.hintCost }), 'warn');
       await say(LEVEL01_HINTS[env.play.hints++], { speed: 35 });
       if (env.play.hints === LEVEL01_HINTS.length) {
         revealSourcePart();
-        caseFile.discover('page-script', 'The final fragment was revealed by the hint sequence.');
+        caseFile.discover('page-script', t('The final fragment was revealed by the hint sequence.'));
       }
     },
   });
@@ -204,9 +207,9 @@ export function createLevel01(ctx) {
       const left = env.trace.left();
       const closing = left < 120;
       const state = topologyState(left);
-      line(`trace:  ${closing ? 'CLOSING' : 'ACTIVE'}`, closing ? 'warn' : '');
-      line(`eta:    ${formatClock(left)}`, 'dim');
-      line(`relays: ${state.relaysReached} / ${CASE.hops}`, 'dim');
+      line(t(closing ? 'trace:  CLOSING' : 'trace:  ACTIVE'), closing ? 'warn' : '');
+      line(t('eta:    {clock}', { clock: formatClock(left) }), 'dim');
+      line(t('relays: {n} / {total}', { n: state.relaysReached, total: CASE.hops }), 'dim');
       if (args.includes('--status')) topologyLines(left).forEach((row) => line(row, 'dim'));
     },
   });
@@ -228,23 +231,23 @@ export function createLevel01(ctx) {
       if (!args[0] || args[0] === 'map') {
         env.play.sourceMapped = true; // the quick-action bar may now offer the page files to `cat` and `source`
         LEVEL01_SOURCE_MAP.forEach((text) => line(text, 'dim'));
-        line('read each with: cat page/<file>   or view it with: source <file>', 'dim');
+        line(t('read each with: cat page/<file>   or view it with: source <file>'), 'dim');
         return;
       }
       // phase 9.3: the viewer. The key value is redacted until its layer was found the normal way (cat, hints).
       const name = `page/${args[0].replace(/^\.?\/?(page\/)?/, '')}`.replace('page/source.js', 'page/js/source.js');
       const file = sourceFiles[name];
-      if (!file) { line(`source: ${args[0]}: no such page file (try: source map)`, 'warn'); return; }
+      if (!file) { line(t('source: {file}: no such page file (try: source map)', { file: args[0] }), 'warn'); return; }
       try {
         const response = await fetch(file.url);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const raw = await response.text();
         session.throwIfAborted();
         const text = discovered(file.evidence) ? raw : redact(raw, file.redact);
-        line(`[viewer] ${name} :: q or Esc closes it`, 'dim');
+        line(t('[viewer] {name} :: q or Esc closes it', { name }), 'dim');
         // phase 9.4: a margin note ([!]) in the file is new evidence the first time the viewer shows it
-        if (file.margin && raw.includes(MARGIN_MARK) && caseFile.discover(file.margin, `found in the source viewer (${name})`)) {
-          line(`${MARGIN_MARK} margin note found: added to the case file`, 'ok');
+        if (file.margin && raw.includes(MARGIN_MARK) && caseFile.discover(file.margin, t('found in the source viewer ({name})', { name }))) {
+          line(t('{mark} margin note found: added to the case file', { mark: MARGIN_MARK }), 'ok');
         }
         env.play.viewer = new AbortController(); // the trace running out closes it (trace.onEnd)
         await openSourceViewer({ name, text, session, signal: env.play.viewer.signal });
@@ -254,7 +257,7 @@ export function createLevel01(ctx) {
         session.throwIfAborted();
       } catch (error) {
         if (isAbortError(error)) throw error;
-        line(`source: could not read ${name}: ${error.message}`, 'warn');
+        line(t('source: could not read {file}: {error}', { file: name, error: error.message }), 'warn');
       }
     },
   });
@@ -269,12 +272,12 @@ export function createLevel01(ctx) {
     name: 'verify', usage: 'verify relay', summary: 'validate the backchannel (read its note first)', chip: { text: 'verify relay' },
     listed: (env) => env.trusted === 'unknown',
     run(args, env) {
-      if (args[0]?.toLowerCase() !== 'relay' || env.trusted !== 'unknown') line('usage: verify relay', 'dim');
-      else if (!discovered('route-note')) line('relay: read inbox/001.msg before you validate its claim.', 'warn');
+      if (args[0]?.toLowerCase() !== 'relay' || env.trusted !== 'unknown') line(t('usage: {usage}', { usage: 'verify relay' }), 'dim');
+      else if (!discovered('route-note')) line(t('relay: read inbox/001.msg before you validate its claim.'), 'warn');
       else {
         caseFile.verifyRelay();
-        line('[route] abort maps to pts/0; the backchannel recommends inspected cleanup.', 'ok');
-        line('[branch] `cat ghost.sh` is still the only way to inspect the payload.', 'dim');
+        line(t('[route] abort maps to pts/0; the backchannel recommends inspected cleanup.'), 'ok');
+        line(t('[branch] `cat ghost.sh` is still the only way to inspect the payload.'), 'dim');
       }
     },
   });
@@ -283,12 +286,12 @@ export function createLevel01(ctx) {
     name: 'isolate', usage: 'isolate watcher', summary: 'quarantine pts/1 (read its log first)', chip: { text: 'isolate watcher' },
     listed: (env) => env.trusted === 'watcher',
     run(args, env) {
-      if (args[0]?.toLowerCase() !== 'watcher' || env.trusted !== 'watcher') line('usage: isolate watcher', 'dim');
-      else if (!discovered('watcher-log')) line('isolate: inspect watcher/session.log before changing the route.', 'warn');
+      if (args[0]?.toLowerCase() !== 'watcher' || env.trusted !== 'watcher') line(t('usage: {usage}', { usage: 'isolate watcher' }), 'dim');
+      else if (!discovered('watcher-log')) line(t('isolate: inspect watcher/session.log before changing the route.'), 'warn');
       else {
         caseFile.isolateWatcher();
-        line('[route] pts/1 quarantined. guest shell remains under local control.', 'ok');
-        line('[branch] abort would still hand control to the remote operator.', 'dim');
+        line(t('[route] pts/1 quarantined. guest shell remains under local control.'), 'ok');
+        line(t('[branch] abort would still hand control to the remote operator.'), 'dim');
       }
     },
   });
@@ -307,7 +310,7 @@ export function createLevel01(ctx) {
   return async function playLevel01(trace, trusted) {
     const play = { over: null, solved: false, attempts: 3, hints: 0 };
     const env = { trusted, trace, play };
-    if (integrityFailed) line('sdb9: integrity check failed, using sealed key', 'warn');
+    if (integrityFailed) line(t('sdb9: integrity check failed, using sealed key'), 'warn');
 
     trace.onEnd = () => {
       play.over = 'TRACE COMPLETE';

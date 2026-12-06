@@ -1,7 +1,8 @@
 import { ALIASES, BEDS, CUES, DEFAULT_JITTER, REACTIVE, SCENES } from './audio/patches.js';
 import { createRenderer, patchDuration } from './audio/render.js';
 
-const HELLO_CLIP_URL = CUES['hello-friend'].patch.url;
+// Resolved from the site root (this module's folder's parent), not the page, so /cs/ finds the same clip (phase 10).
+const HELLO_CLIP_URL = new URL(CUES['hello-friend'].patch.url, new URL('../', import.meta.url)).href;
 const MASTER_GAIN = 0.52;
 /** Shape of the soft clip at the end of the master chain (unity gain near zero, rounds off towards the top). */
 const CEILING = 0.89;

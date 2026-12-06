@@ -2,18 +2,26 @@
 // ../engine.js), so a story file reads like a script and stays easy to validate. DOM-free: importable in Node.
 
 import { rand } from '../util.js';
+import { tx } from '../i18n.js';
+
+// Language (phase 10): `line`, `type`, `say`, `bar` and `parts` translate their LITERAL text with `tx` (see
+// ../i18n.js), so story files keep their English inline and the Czech page gets the table's text. Text made by a
+// function at run time must call `t()` with a template itself. System output never translates: `log` (a line of
+// a machine log), `klog`, `svc`, `probe`, `memtest` and `cmd` (commands stay English, owner decision 2026-12-06).
 
 const withStyle = (node, style) => (style ? { ...node, style } : node);
 
 /** `extra`: `{ ref: 'name' }` keeps the printed element for later `run` nodes (flow.refs.name). */
-export const line = (text, style, extra = {}) => ({ ...withStyle({ type: 'line', text }, style), ...extra });
+export const line = (text, style, extra = {}) => ({ ...withStyle({ type: 'line', text: tx(text) }, style), ...extra });
+/** A `line` that is never translated: machine output such as the BIOS and boot log. */
+export const log = (text, style, extra = {}) => ({ ...withStyle({ type: 'line', text }, style), ...extra });
 export const blank = () => ({ type: 'blank' });
-export const type = (text, style, speed) => ({ ...withStyle({ type: 'type', text }, style), ...(speed ? { speed } : {}) });
+export const type = (text, style, speed) => ({ ...withStyle({ type: 'type', text: tx(text) }, style), ...(speed ? { speed } : {}) });
 /** A message from a voice (see voices.js). `options`: speed, typoAt, cls, floating, ref. */
-export const say = (who, text, options = {}) => ({ type: 'say', who, text, ...options });
+export const say = (who, text, options = {}) => ({ type: 'say', who, text: tx(text), ...options });
 export const typing = (ms, who) => ({ type: 'typing', ms, ...(who ? { who } : {}) });
 export const cmd = (text, options = {}) => ({ type: 'cmd', text, ...options });
-export const bar = (label, ms, cls) => ({ type: 'bar', label, ...(ms ? { ms } : {}), ...(cls ? { cls } : {}) });
+export const bar = (label, ms, cls) => ({ type: 'bar', label: tx(label), ...(ms ? { ms } : {}), ...(cls ? { cls } : {}) });
 /** A kernel log line with an explicit timestamp in seconds. */
 export const klog = (t, text, style) => ({ ...withStyle({ type: 'klog', t, text }, style) });
 export const svc = (text, state, ms) => ({ type: 'svc', text, ...(state ? { state } : {}), ...(ms ? { ms } : {}) });
@@ -47,4 +55,4 @@ export const run = (fn, note) => ({ type: 'run', fn, ...(note ? { note } : {}) }
 export const end = () => ({ type: 'end' });
 
 /** A message made of parts, e.g. `parts(['<unknown>', 'ok'], ' has been lying to you.')`. */
-export const parts = (...items) => items.map((item) => (Array.isArray(item) ? { t: item[0], cls: item[1] } : { t: item }));
+export const parts = (...items) => items.map((item) => (Array.isArray(item) ? { t: tx(item[0]), cls: item[1] } : { t: tx(item) }));

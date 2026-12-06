@@ -7,11 +7,14 @@
 // A real press is needed in tests (the hold uses pointer capture): see tools/README.md.
 
 import { SKIP_HOLD_MS } from './story-data/constants.js';
+import { t } from './i18n.js';
 
+// `label` and `name` are whole phrases so the Czech can reorder them (phase 10); tests match the label's last word.
 const WORDS = {
-  boot: { label: 'BOOT', name: 'boot sequence' },
-  intro: { label: 'INTRO', name: 'story intro' },
-  traced: { label: 'SEQUENCE', name: 'trace sequence' }, // the TRACED game over, from its second showing (phase 6.5)
+  boot: { label: 'HOLD TO SKIP BOOT', name: 'Hold for {seconds} seconds to skip the boot sequence' },
+  intro: { label: 'HOLD TO SKIP INTRO', name: 'Hold for {seconds} seconds to skip the story intro' },
+  // the TRACED game over, from its second showing (phase 6.5)
+  traced: { label: 'HOLD TO SKIP SEQUENCE', name: 'Hold for {seconds} seconds to skip the trace sequence' },
 };
 
 /**
@@ -36,8 +39,8 @@ export function createSkipControl({ element, session, holdMs = SKIP_HOLD_MS }) {
   }
 
   function show(kind) {
-    label.textContent = `HOLD TO SKIP ${WORDS[kind].label}`;
-    element.setAttribute('aria-label', `Hold for ${seconds} seconds to skip the ${WORDS[kind].name}`);
+    label.textContent = t(WORDS[kind].label);
+    element.setAttribute('aria-label', t(WORDS[kind].name, { seconds }));
     setVisible(true);
     element.classList.remove('done');
     element.style.setProperty('--hold-progress', '0');
